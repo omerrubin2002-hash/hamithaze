@@ -1761,7 +1761,7 @@ textarea::placeholder {
 .d20-photo-card {
   position: relative;
   width: 100%;
-  height: 256px;
+  height: 280px;
   border-radius: 24px;
   overflow: hidden;
   border: 2px solid rgba(245, 158, 11, 0.55);
@@ -1819,14 +1819,110 @@ textarea::placeholder {
 }
 
 .d20-timer-pill {
-  padding: 5px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
-  font-size: 0.92rem;
+  font-size: 0.86rem;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-  background: rgba(9, 11, 20, 0.85);
-  border: 1.5px solid #fbbf24;
+  background: rgba(9, 11, 20, 0.82);
+  border: 1.5px solid rgba(251, 191, 36, 0.75);
   color: #fde68a;
+  cursor: pointer;
+}
+
+.d20-panel-card {
+  padding: 13px 14px;
+}
+
+.d20-panel-card .section-head {
+  margin-bottom: 10px;
+}
+
+.d20-stepper-row {
+  display: grid;
+  grid-template-columns: 54px 1fr 54px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.d20-step-btn {
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.d20-step-btn:active {
+  transform: scale(0.94);
+  background: rgba(16, 185, 129, 0.25);
+}
+
+.d20-price-display {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #6ee7b7;
+  font-variant-numeric: tabular-nums;
+}
+
+.d20-quick-prices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.d20-quick-prices .pill-btn {
+  min-width: 44px;
+  padding: 8px 10px;
+  font-size: 0.84rem;
+}
+
+.d20-quick-prices .pill-btn.active {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #10b981;
+  color: #fff;
+}
+
+.d20-select-card {
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(24, 30, 54, 0.92), rgba(14, 18, 34, 0.96));
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  text-align: right;
+  transition: border-color 0.16s, box-shadow 0.16s, transform 0.1s;
+}
+
+.d20-select-card:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.d20-select-card.is-selected {
+  border-color: #10b981;
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.25), rgba(14, 24, 38, 0.96));
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.55), 0 10px 24px rgba(16, 185, 129, 0.22);
+}
+
+.d20-select-card:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.d20-auction-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
 }
 
 .d20-timer-pill.is-hot {
