@@ -6,6 +6,15 @@
 import { WAVELENGTH_SPECTRUMS, BOMB_PROMPTS, DRAFT20_THEMES } from './data/party-games.js';
 import { shuffle } from './engine.js';
 import { feedback } from './feedback.js';
+import {
+  NANO_BANANA_MODELS,
+  getSavedGeminiKey,
+  saveGeminiKey,
+  getSavedNbModel,
+  saveNbModel,
+  buildDraft20CompositePrompt,
+  generateNanoBananaImage,
+} from './nano-banana.js';
 
 const CX = 160;
 const CY = 164;
@@ -688,10 +697,17 @@ export function createDraft20Controller({
     showdownEmoji: $('d20ShowdownEmoji'),
     showdownTitle: $('d20ShowdownTitle'),
     showdownSub: $('d20ShowdownSub'),
+    btnGenAllNb: $('d20BtnGenAllNb'),
+    btnNbSettings: $('d20BtnNbSettings'),
     finalCards: $('d20FinalCards'),
     btnShare: $('d20BtnShare'),
     btnPlayAgain: $('d20BtnPlayAgain'),
     btnExit: $('d20BtnExit'),
+    modalNb: $('modalNanoBanana'),
+    nbKeyInput: $('nbApiKeyInput'),
+    nbModelSelect: $('nbModelSelect'),
+    btnClearNbKey: $('btnClearNbKey'),
+    btnSaveNbKey: $('btnSaveNbKey'),
   };
 
   const OPTIONAL_TIMER_MS = 5000;
@@ -699,10 +715,11 @@ export function createDraft20Controller({
   let itemsQueue = [];
   let lotIndex = 0;
   let maxItems = 5;
-  let participants = []; // { id, name, budget, items: [{ emoji, name, price, photoUrl, bg }] }
+  let participants = []; // { id, name, budget, items: [{ emoji, name, price, photoUrl, bg }], nbImage, nbModel, nbLoading }
   let selectedPlayerId = null;
   let selectedPrice = 1;
   let winnerId = null;
+  let pendingNbAction = null; // null | 'all' | playerId
   let countdownInterval = null;
   let countdownEnd = 0;
   let lastBeepSec = 6;
@@ -941,9 +958,64 @@ export function createDraft20Controller({
 
     dom.showdownEmoji.textContent = '🏆';
     dom.showdownTitle.textContent = 'מי בנה את ההרכב הכי מטורף ב-$20?!';
-    dom.showdownSub.textContent = 'השוו בין כרטיסי התמונות והכתירו מנצח (+3 נק׳ לטבלה)!';
+    dom.showdownSub.textContent = 'ייצרו תמונות AI אמיתיות עם Nano Banana 3 של כל הרכב — והשוו מי ניצח!';
 
     renderFinalCards();
+  }
+
+  function openNbSettingsModal(afterSaveAction = null) {
+    pendingNbAction = afterSaveAction;
+    dom.nbKeyInput.value = getSavedGeminiKey();
+    const savedModel = getSavedNbModel();
+    dom.nbModelSelect.innerHTML = NANO_BANANA_MODELS.map(
+      (m) =>
+        `<option value="${m.id}" ${m.id === savedModel ? 'selected' : ''}>${escapeHtml(m.label)}</option>`
+    ).join('');
+    dom.modalNb.classList.remove('hidden');
+  }
+
+  async function generateForPlayer(player) {
+    const apiKey = getSavedGeminiKey();
+    if (!apiKey) {
+      openNbSettingsModal(player.id);
+      return;
+    }
+    if (player.nbLoading) return;
+    player.nbLoading = true;
+    renderFinalCards();
+
+    try {
+      const prompt = buildDraft20CompositePrompt(theme, player);
+      const result = await generateNanoBananaImage({
+        apiKey,
+        preferredModel: getSavedNbModel(),
+        prompt,
+      });
+      player.nbImage = result.dataUrl;
+      player.nbModel = result.modelUsed;
+      feedback.reveal();
+      showToast(`🍌 התמונה של ${player.name} מוכנה!`, 2000);
+    } catch (err) {
+      feedback.error();
+      const msg =
+        err.status === 401 || err.status === 403
+          ? 'מפתח ה-Gemini אינו תקין — בדוק ב-🔑 מפתח AI'
+          : `שגיאה ביצירת תמונה: ${err.message || 'נסה שוב'}`;
+      showToast(msg, 3600);
+    } finally {
+      player.nbLoading = false;
+      renderFinalCards();
+    }
+  }
+
+  async function generateForAllPlayers() {
+    const apiKey = getSavedGeminiKey();
+    if (!apiKey) {
+      openNbSettingsModal('all');
+      return;
+    }
+    showToast('🍌 Nano Banana 3 מצייר את ההרכבים של כולם...', 2600);
+    await Promise.all(participants.map((p) => generateForPlayer(p)));
   }
 
   function renderFinalCards() {
@@ -968,13 +1040,37 @@ export function createDraft20Controller({
                 )
                 .join('');
 
+        let nbBlockHtml = '';
+        if (p.nbLoading) {
+          nbBlockHtml = `
+            <div class="d20-nb-loading">
+              <span style="font-size:2rem;">🍌✨</span>
+              <span>Nano Banana 3 מצייר את התוצאה של ${escapeHtml(p.name)}...</span>
+            </div>`;
+        } else if (p.nbImage) {
+          nbBlockHtml = `
+            <div class="d20-nb-result-wrap">
+              <span class="d20-nb-badge">🍌 ${escapeHtml(p.nbModel || 'Nano Banana 3')}</span>
+              <img class="d20-nb-result-img" src="${p.nbImage}" alt="תמונת AI של ${escapeHtml(p.name)}" />
+            </div>`;
+        }
+
         return `
           <div class="d20-final-card ${isWin ? 'is-winner' : ''}">
             <div class="d20-final-head">
               <span class="d20-final-name">${isWin ? '👑 ' : ''}${escapeHtml(p.name)}</span>
               <span class="badge badge-subtle">נותר $${p.budget}</span>
             </div>
+            ${nbBlockHtml}
             <div class="d20-final-photo-grid">${tilesHtml}</div>
+            <div class="d20-card-nb-actions">
+              <button type="button" class="btn btn-secondary btn-sm" data-d20-gen="${escapeHtml(p.id)}" ${p.nbLoading ? 'disabled' : ''}>
+                ${p.nbImage ? '🔄 צייר מחדש (Nano Banana 3)' : '🍌 צור תמונת Nano Banana 3'}
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" data-d20-prompt="${escapeHtml(p.id)}" title="העתק פרומפט ל-Gemini">
+                📋 פרומפט
+              </button>
+            </div>
             ${
               winnerId
                 ? ''
@@ -1042,7 +1138,73 @@ export function createDraft20Controller({
     openShowdown();
   });
 
-  dom.finalCards.addEventListener('click', (e) => {
+  dom.btnGenAllNb.addEventListener('click', () => {
+    feedback.tap();
+    generateForAllPlayers();
+  });
+
+  dom.btnNbSettings.addEventListener('click', () => {
+    feedback.tap();
+    openNbSettingsModal(null);
+  });
+
+  dom.btnClearNbKey.addEventListener('click', () => {
+    saveGeminiKey('');
+    dom.nbKeyInput.value = '';
+    feedback.tap();
+    showToast('מפתח ה-Gemini נמחק מהטלפון');
+  });
+
+  dom.btnSaveNbKey.addEventListener('click', () => {
+    const key = dom.nbKeyInput.value.trim();
+    const model = dom.nbModelSelect.value;
+    saveNbModel(model);
+    if (key) saveGeminiKey(key);
+    dom.modalNb.classList.add('hidden');
+    feedback.tap();
+
+    if (!key) {
+      showToast('לא הוזן מפתח — אפשר עדיין להעתיק פרומפט בלחיצה על 📋');
+      return;
+    }
+    showToast('המפתח נשמר מקומית בטלפון 🍌', 1800);
+    const action = pendingNbAction;
+    pendingNbAction = null;
+    if (action === 'all') {
+      generateForAllPlayers();
+    } else if (action) {
+      const target = participants.find((p) => p.id === action);
+      if (target) generateForPlayer(target);
+    }
+  });
+
+  dom.finalCards.addEventListener('click', async (e) => {
+    const genBtn = e.target.closest('[data-d20-gen]');
+    if (genBtn && !genBtn.disabled) {
+      const p = participants.find((x) => x.id === genBtn.dataset.d20Gen);
+      if (p) {
+        feedback.tap();
+        generateForPlayer(p);
+      }
+      return;
+    }
+
+    const promptBtn = e.target.closest('[data-d20-prompt]');
+    if (promptBtn) {
+      const p = participants.find((x) => x.id === promptBtn.dataset.d20Prompt);
+      if (p) {
+        const promptText = buildDraft20CompositePrompt(theme, p);
+        feedback.tap();
+        try {
+          await navigator.clipboard.writeText(promptText);
+          showToast(`הפרומפט של ${p.name} הועתק! הדבק ב-Gemini / Nano Banana 📋`, 2800);
+        } catch {
+          showToast('לא ניתן להעתיק בדפדפן הזה');
+        }
+      }
+      return;
+    }
+
     const btn = e.target.closest('[data-d20-win]');
     if (!btn || winnerId) return;
     const pid = btn.dataset.d20Win;
@@ -1125,6 +1287,9 @@ export function createDraft20Controller({
       name: p.name,
       budget: 20,
       items: [],
+      nbImage: null,
+      nbModel: null,
+      nbLoading: false,
     }));
 
     prefetchThemePhotos(itemsQueue);
