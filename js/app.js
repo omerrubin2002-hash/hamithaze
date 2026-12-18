@@ -26,6 +26,7 @@ import {
   parseImportedPackJson,
   exportCustomPackJson,
 } from './ai-pack.js';
+import { createWavelengthController, createBombController } from './party-modes.js';
 
 const TIMER_CIRCUMFERENCE = 2 * Math.PI * 78; // ~490.09
 
@@ -61,6 +62,8 @@ const screens = {
   vote: $('screen-vote'),
   elim: $('screen-elim'),
   summary: $('screen-summary'),
+  wavelength: $('screen-wavelength'),
+  bomb: $('screen-bomb'),
 };
 
 const el = {
@@ -88,6 +91,8 @@ const el = {
   poolStatus: $('poolStatus'),
   btnOpenCustomFromCats: $('btnOpenCustomFromCats'),
   btnResetHistory: $('btnResetHistory'),
+  roundOptionsCard: $('roundOptionsCard'),
+  impostorCountRow: $('impostorCountRow'),
   impostorCountGroup: $('impostorCountGroup'),
   impostorHint: $('impostorHint'),
   blindImpostorRow: $('blindImpostorRow'),
@@ -96,7 +101,12 @@ const el = {
   toggleBlindCategoryHint: $('toggleBlindCategoryHint'),
   impostorsKnowRow: $('impostorsKnowRow'),
   toggleImpostorsKnow: $('toggleImpostorsKnow'),
+  timerSettingRow: $('timerSettingRow'),
   timerOptions: $('timerOptions'),
+  bombSpeedRow: $('bombSpeedRow'),
+  bombSpeedOptions: $('bombSpeedOptions'),
+  bombFilterRow: $('bombFilterRow'),
+  bombFilterOptions: $('bombFilterOptions'),
   btnStartGame: $('btnStartGame'),
 
   // Reveal
@@ -252,21 +262,23 @@ function switchScreen(name) {
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
 
-  if (name === 'discuss') {
+  if (name === 'discuss' || name === 'wavelength' || name === 'bomb') {
     acquireWakeLock();
   } else {
     releaseWakeLock();
   }
 
   const subtitles = {
-    setup: 'משחק מסיבות בעברית',
+    setup: '5 משחקי מסיבה בעברית',
     reveal: 'חשיפת קלפים אישית',
     discuss: 'דיון וחקירה',
     vote: 'הצבעה להדחה',
     elim: 'חשיפת המודח',
     summary: 'סיכום סיבוב וניקוד',
+    wavelength: 'על הסקאלה — Wavelength',
+    bomb: 'הפצצה — תפוח אדמה לוהט',
   };
-  el.topbarSubtitle.textContent = subtitles[name] || 'משחק מסיבות בעברית';
+  el.topbarSubtitle.textContent = subtitles[name] || '5 משחקי מסיבה בעברית';
 }
 
 async function acquireWakeLock() {
@@ -342,8 +354,17 @@ function renderModeSelector() {
     btn.classList.toggle('selected', isSelected);
     btn.setAttribute('aria-checked', String(isSelected));
   });
+
   const isUndercover = mode === 'undercover';
+  const isPartyQuick = mode === 'wavelength' || mode === 'bomb';
+  const isBomb = mode === 'bomb';
   const isBlind = Boolean(state.settings.blindImpostor);
+
+  el.categoriesCard.classList.toggle('hidden', isPartyQuick);
+  el.roundOptionsCard.classList.toggle('hidden', mode === 'wavelength');
+
+  el.impostorCountRow.classList.toggle('hidden', isPartyQuick);
+  el.timerSettingRow.classList.toggle('hidden', isPartyQuick);
   el.blindImpostorRow.classList.toggle('hidden', !isUndercover);
   el.toggleBlindImpostor.checked = isBlind;
 
@@ -351,9 +372,27 @@ function renderModeSelector() {
   el.toggleBlindCategoryHint.checked = Boolean(state.settings.blindCategoryHint);
 
   const canKnowFellows =
-    (state.settings.impostorCount || 1) >= 2 && (mode === 'spyfall' || isBlind);
+    !isPartyQuick && (state.settings.impostorCount || 1) >= 2 && (mode === 'spyfall' || isBlind);
   el.impostorsKnowRow.classList.toggle('hidden', !canKnowFellows);
   el.toggleImpostorsKnow.checked = Boolean(state.settings.impostorsKnowEachOther);
+
+  el.bombSpeedRow.classList.toggle('hidden', !isBomb);
+  el.bombFilterRow.classList.toggle('hidden', !isBomb);
+  renderBombOptions();
+
+  const minPlayers = isPartyQuick ? 2 : 3;
+  el.btnStartGame.disabled = state.players.length < minPlayers;
+}
+
+function renderBombOptions() {
+  const speed = state.settings.bombSpeed || 'normal';
+  const filter = state.settings.bombFilter || 'all';
+  Array.from(el.bombSpeedOptions.querySelectorAll('.pill-btn')).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.speed === speed);
+  });
+  Array.from(el.bombFilterOptions.querySelectorAll('.pill-btn')).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.bfilter === filter);
+  });
 }
 
 function renderPlayers() {
@@ -1441,10 +1480,18 @@ function switchCustomTab(tabName) {
 function bindEvents() {
   // Topbar
   el.btnBrandHome.addEventListener('click', () => {
-    if (activeRound && !screens.setup.classList.contains('active') && !screens.summary.classList.contains('active')) {
+    const inActiveDeduction =
+      activeRound &&
+      (screens.reveal.classList.contains('active') ||
+        screens.discuss.classList.contains('active') ||
+        screens.vote.classList.contains('active') ||
+        screens.elim.classList.contains('active'));
+    if (inActiveDeduction) {
       if (!confirm('לעצור את הסיבוב הנוכחי ולחזור להגדרות?')) return;
     }
     stopTimer();
+    wavelengthCtrl.stop();
+    bombCtrl.stop();
     feedback.tap();
     renderSetup();
     switchScreen('setup');
@@ -1705,8 +1752,50 @@ function bindEvents() {
     renderTimerOptions();
   });
 
-  // Start Game
-  el.btnStartGame.addEventListener('click', startNewRound);
+  // Bomb options
+  el.bombSpeedOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    state.settings.bombSpeed = btn.dataset.speed;
+    persist();
+    feedback.tap();
+    renderBombOptions();
+  });
+
+  el.bombFilterOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill-btn');
+    if (!btn) return;
+    state.settings.bombFilter = btn.dataset.bfilter;
+    persist();
+    feedback.tap();
+    renderBombOptions();
+  });
+
+  // Start Game (dispatches all 5 game modes)
+  el.btnStartGame.addEventListener('click', () => {
+    const mode = state.settings.mode;
+    if (mode === 'wavelength') {
+      if (state.players.length < 2) {
+        feedback.error();
+        showToast('צריך לפחות 2 שחקנים למשחק על הסקאלה!');
+        return;
+      }
+      feedback.nextPlayer();
+      wavelengthCtrl.start();
+      return;
+    }
+    if (mode === 'bomb') {
+      if (state.players.length < 2) {
+        feedback.error();
+        showToast('צריך לפחות 2 שחקנים למשחק הפצצה!');
+        return;
+      }
+      feedback.nextPlayer();
+      bombCtrl.start();
+      return;
+    }
+    startNewRound();
+  });
 
   // Reveal Card hold mechanics (Pointer Events + Keyboard fallback)
   el.secretCard.addEventListener('pointerdown', startHoldReveal);
@@ -2145,6 +2234,29 @@ function registerServiceWorker() {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 }
+
+const exitPartyModeToSetup = () => {
+  renderSetup();
+  switchScreen('setup');
+};
+
+const wavelengthCtrl = createWavelengthController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  launchConfetti,
+  onExit: exitPartyModeToSetup,
+});
+
+const bombCtrl = createBombController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  escapeHtml,
+  onExit: exitPartyModeToSetup,
+});
 
 bindEvents();
 renderSetup();
