@@ -1,0 +1,28 @@
+{
+  "name": "המתחזה — משחק מסיבות בעברית",
+  "short_name": "המתחזה",
+  "description": "משחק מסיבות חברתי בעברית עם שני מצבים: המתחזה (מילים דומות) ומיקום סודי (Spyfall). עובד אופליין בטלפון אחד.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b14",
+  "theme_color": "#090b14",
+  "categories": ["games", "entertainment", "social"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
