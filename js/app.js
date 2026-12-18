@@ -8,6 +8,7 @@ import { loadAppState, saveAppState, generateId } from './storage.js';
 import { feedback } from './feedback.js';
 import { LocalPassAndPlayTransport } from './transport.js';
 import {
+  shuffle,
   getMaxImpostors,
   getAvailablePool,
   createRound,
@@ -17,6 +18,7 @@ import {
   resolveImpostorGuess,
   applyRoundToScores,
   isExactSecretMatch,
+  buildShareableSummaryText,
 } from './engine.js';
 import {
   buildHebrewPackPrompt,
@@ -62,11 +64,14 @@ const el = {
   muteIcon: $('muteIcon'),
 
   // Setup
+  confettiCanvas: $('confettiCanvas'),
   modeCards: Array.from(document.querySelectorAll('.mode-card')),
   addPlayerForm: $('addPlayerForm'),
   playerNameInput: $('playerNameInput'),
   playersList: $('playersList'),
   playerCountBadge: $('playerCountBadge'),
+  btnShufflePlayers: $('btnShufflePlayers'),
+  btnClearPlayers: $('btnClearPlayers'),
   categoriesGrid: $('categoriesGrid'),
   poolStatus: $('poolStatus'),
   btnOpenCustomFromCats: $('btnOpenCustomFromCats'),
@@ -75,6 +80,10 @@ const el = {
   impostorHint: $('impostorHint'),
   blindImpostorRow: $('blindImpostorRow'),
   toggleBlindImpostor: $('toggleBlindImpostor'),
+  blindCategoryHintRow: $('blindCategoryHintRow'),
+  toggleBlindCategoryHint: $('toggleBlindCategoryHint'),
+  impostorsKnowRow: $('impostorsKnowRow'),
+  toggleImpostorsKnow: $('toggleImpostorsKnow'),
   timerOptions: $('timerOptions'),
   btnStartGame: $('btnStartGame'),
 
@@ -106,6 +115,7 @@ const el = {
   btnAddTime: $('btnAddTime'),
   impostorsLeftBadge: $('impostorsLeftBadge'),
   discussPlayersList: $('discussPlayersList'),
+  btnOpenPeekModal: $('btnOpenPeekModal'),
   spyfallTools: $('spyfallTools'),
   btnShowLocationsList: $('btnShowLocationsList'),
   btnEarlySpyGuess: $('btnEarlySpyGuess'),
@@ -136,6 +146,7 @@ const el = {
   winnerEmoji: $('winnerEmoji'),
   winnerTitle: $('winnerTitle'),
   winnerReason: $('winnerReason'),
+  btnShareSummary: $('btnShareSummary'),
   summaryCategoryBadge: $('summaryCategoryBadge'),
   summarySecretContent: $('summarySecretContent'),
   summaryRolesList: $('summaryRolesList'),
@@ -149,6 +160,19 @@ const el = {
   modalScores: $('modalScores'),
   modalLocations: $('modalLocations'),
   modalHowTo: $('modalHowTo'),
+  modalPeekCard: $('modalPeekCard'),
+  peekSelectStep: $('peekSelectStep'),
+  peekHoldStep: $('peekHoldStep'),
+  peekPlayersGrid: $('peekPlayersGrid'),
+  peekTargetName: $('peekTargetName'),
+  btnPeekBackList: $('btnPeekBackList'),
+  peekSecretCard: $('peekSecretCard'),
+  peekRolePill: $('peekRolePill'),
+  peekMainValue: $('peekMainValue'),
+  peekSubBlock: $('peekSubBlock'),
+  peekSubLabel: $('peekSubLabel'),
+  peekSubValue: $('peekSubValue'),
+  peekHelperNote: $('peekHelperNote'),
   modalLeaderboard: $('modalLeaderboard'),
   btnResetScoresModal: $('btnResetScoresModal'),
   possibleLocationsGrid: $('possibleLocationsGrid'),
@@ -261,8 +285,18 @@ function renderModeSelector() {
     btn.classList.toggle('selected', isSelected);
     btn.setAttribute('aria-checked', String(isSelected));
   });
-  el.blindImpostorRow.classList.toggle('hidden', mode !== 'undercover');
-  el.toggleBlindImpostor.checked = Boolean(state.settings.blindImpostor);
+  const isUndercover = mode === 'undercover';
+  const isBlind = Boolean(state.settings.blindImpostor);
+  el.blindImpostorRow.classList.toggle('hidden', !isUndercover);
+  el.toggleBlindImpostor.checked = isBlind;
+
+  el.blindCategoryHintRow.classList.toggle('hidden', !(isUndercover && isBlind));
+  el.toggleBlindCategoryHint.checked = Boolean(state.settings.blindCategoryHint);
+
+  const canKnowFellows =
+    (state.settings.impostorCount || 1) >= 2 && (mode === 'spyfall' || isBlind);
+  el.impostorsKnowRow.classList.toggle('hidden', !canKnowFellows);
+  el.toggleImpostorsKnow.checked = Boolean(state.settings.impostorsKnowEachOther);
 }
 
 function renderPlayers() {
@@ -305,6 +339,7 @@ function renderPlayers() {
   }
 
   el.btnStartGame.disabled = players.length < 3;
+  renderModeSelector();
 }
 
 function getCategoryCount(catId) {
@@ -403,6 +438,72 @@ function startNewRound() {
   }
 }
 
+function populateSecretCard(cardDom, card) {
+  cardDom.card.classList.remove('is-holding', 'theme-word', 'theme-location', 'theme-impostor');
+
+  if (card.mode === 'undercover') {
+    if (card.isBlind) {
+      cardDom.card.classList.add('theme-impostor');
+      cardDom.rolePill.textContent = '🕵️ אתה המתחזה!';
+      cardDom.mainValue.textContent = 'אין לך מילה!';
+
+      const subParts = [];
+      if (card.showCategoryHint) {
+        subParts.push(`קטגוריה: ${getCategoryEmoji(card.category)} ${getCategoryName(card.category)}`);
+      }
+      if (card.fellowImpostors && card.fellowImpostors.length > 0) {
+        subParts.push(`שותפים למתחזה: ${card.fellowImpostors.join(', ')}`);
+      }
+
+      if (subParts.length > 0) {
+        cardDom.subBlock.classList.remove('hidden');
+        cardDom.subLabel.textContent = 'מידע סודי למתחזה';
+        cardDom.subValue.textContent = subParts.join(' • ');
+      } else {
+        cardDom.subBlock.classList.add('hidden');
+      }
+
+      cardDom.helperNote.textContent =
+        'אתה מתחזה עיוור — הקשב טוב לרמזים של כולם, תשתלב ואלתר בלי שיחשדו בך!';
+    } else {
+      // במצב מילים דומות רגיל, האזרח והמתחזה רואים עיצוב זהה לגמרי!
+      cardDom.card.classList.add('theme-word');
+      cardDom.subBlock.classList.add('hidden');
+      cardDom.rolePill.textContent = '🔐 המילה הסודית שלך';
+      cardDom.mainValue.textContent = card.word;
+      cardDom.helperNote.textContent =
+        'תן רמז חכם שמראה שאתה יודע את המילה — בלי להסגיר אותה למתחזה!';
+    }
+  } else {
+    // Spyfall
+    if (card.isImpostor) {
+      cardDom.card.classList.add('theme-impostor');
+      cardDom.rolePill.textContent = '🕵️ אתה המתחזה!';
+      cardDom.mainValue.textContent = 'המיקום לא ידוע';
+
+      if (card.fellowImpostors && card.fellowImpostors.length > 0) {
+        cardDom.subBlock.classList.remove('hidden');
+        cardDom.subLabel.textContent = 'שותפים למתחזה';
+        cardDom.subValue.textContent = card.fellowImpostors.join(', ');
+      } else {
+        cardDom.subBlock.classList.add('hidden');
+      }
+
+      cardDom.helperNote.textContent =
+        'הקשב לשאלות והתשובות כדי להבין איפה אתם נמצאים — ונחש את המקום לפני שיתפסו אותך!';
+    } else {
+      cardDom.card.classList.add('theme-location');
+      cardDom.subBlock.classList.remove('hidden');
+      cardDom.rolePill.textContent = '📍 המיקום הסודי';
+      cardDom.mainValue.textContent = card.location;
+      cardDom.subLabel.textContent = 'התפקיד שלך במקום';
+      cardDom.subValue.textContent = card.role;
+      cardDom.helperNote.textContent =
+        'שאל וענה על שאלות בהתאם לתפקיד שלך — בלי לחשוף את המקום למתחזה!';
+    }
+  }
+}
+
 function renderRevealStep() {
   const idx = activeRound.revealIndex;
   const total = activeRound.assignments.length;
@@ -411,7 +512,6 @@ function renderRevealStep() {
 
   hasViewedCurrentCard = false;
   isHoldingCard = false;
-  el.secretCard.classList.remove('is-holding', 'theme-word', 'theme-location', 'theme-impostor');
 
   el.revealProgressBar.style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
   el.revealStepLabel.textContent = `שחקן ${idx + 1} מתוך ${total}`;
@@ -423,43 +523,18 @@ function renderRevealStep() {
       : '🎭 מילים דומות';
   el.revealPlayerName.textContent = current.playerName;
 
-  // מילוי תוכן הקלף הסודי (מוסתר עד החזקה ממושכת)
-  if (card.mode === 'undercover') {
-    el.cardSubBlock.classList.add('hidden');
-    if (card.isBlind) {
-      el.secretCard.classList.add('theme-impostor');
-      el.cardRolePill.textContent = '🕵️ אתה המתחזה!';
-      el.cardMainValue.textContent = 'אין לך מילה!';
-      el.cardHelperNote.textContent =
-        'אתה מתחזה עיוור — הקשב טוב לרמזים של כולם, תשתלב ואלתר בלי שיחשדו בך!';
-    } else {
-      // במצב מילים דומות רגיל, האזרח והמתחזה רואים עיצוב זהה לגמרי!
-      el.secretCard.classList.add('theme-word');
-      el.cardRolePill.textContent = '🔐 המילה הסודית שלך';
-      el.cardMainValue.textContent = card.word;
-      el.cardHelperNote.textContent =
-        'תן רמז חכם שמראה שאתה יודע את המילה — בלי להסגיר אותה למתחזה!';
-    }
-  } else {
-    // Spyfall
-    if (card.isImpostor) {
-      el.secretCard.classList.add('theme-impostor');
-      el.cardSubBlock.classList.add('hidden');
-      el.cardRolePill.textContent = '🕵️ אתה המתחזה!';
-      el.cardMainValue.textContent = 'המיקום לא ידוע';
-      el.cardHelperNote.textContent =
-        'הקשב לשאלות והתשובות כדי להבין איפה אתם נמצאים — ונחש את המקום לפני שיתפסו אותך!';
-    } else {
-      el.secretCard.classList.add('theme-location');
-      el.cardSubBlock.classList.remove('hidden');
-      el.cardRolePill.textContent = '📍 המיקום הסודי';
-      el.cardMainValue.textContent = card.location;
-      el.cardSubLabel.textContent = 'התפקיד שלך במקום';
-      el.cardSubValue.textContent = card.role;
-      el.cardHelperNote.textContent =
-        'שאל וענה על שאלות בהתאם לתפקיד שלך — בלי לחשוף את המקום למתחזה!';
-    }
-  }
+  populateSecretCard(
+    {
+      card: el.secretCard,
+      rolePill: el.cardRolePill,
+      mainValue: el.cardMainValue,
+      subBlock: el.cardSubBlock,
+      subLabel: el.cardSubLabel,
+      subValue: el.cardSubValue,
+      helperNote: el.cardHelperNote,
+    },
+    card
+  );
 
   el.btnNextReveal.disabled = true;
   el.btnNextRevealText.textContent = 'החזק קודם על הקלף כדי לצפות 👆';
@@ -536,13 +611,20 @@ function renderDiscussionUI() {
   el.impostorsLeftBadge.textContent =
     aliveImpostors === 1 ? 'מתחזה 1 במשחק' : `${aliveImpostors} מתחזים במשחק`;
 
-  el.discussPlayersList.innerHTML = activeRound.assignments
+  const orderIds = activeRound.speakingOrder || activeRound.assignments.map((a) => a.playerId);
+  const byId = Object.fromEntries(activeRound.assignments.map((a) => [a.playerId, a]));
+  const orderedAssignments = orderIds.map((id) => byId[id]).filter(Boolean);
+  let turnNum = 0;
+
+  el.discussPlayersList.innerHTML = orderedAssignments
     .map((a) => {
       const classes = ['discuss-pill'];
-      if (a.playerId === activeRound.starterPlayerId && !a.eliminated) classes.push('is-starter');
+      if (!a.eliminated) turnNum += 1;
+      const isFirstAlive = !a.eliminated && a.playerId === activeRound.starterPlayerId;
+      if (isFirstAlive) classes.push('is-starter');
       if (a.eliminated) classes.push('is-out');
-      const icon = a.eliminated ? '❌ ' : a.playerId === activeRound.starterPlayerId ? '🎤 ' : '';
-      return `<span class="${classes.join(' ')}">${icon}${escapeHtml(a.playerName)}</span>`;
+      const prefix = a.eliminated ? '❌ ' : isFirstAlive ? '1. 🎤 ' : `${turnNum}. `;
+      return `<span class="${classes.join(' ')}">${prefix}${escapeHtml(a.playerName)}</span>`;
     })
     .join('');
 
@@ -613,9 +695,13 @@ function rerollStarter() {
   if (!activeRound) return;
   const alive = getAlivePlayers(activeRound);
   if (alive.length <= 1) return;
-  const others = alive.filter((a) => a.playerId !== activeRound.starterPlayerId);
-  const next = others[Math.floor(Math.random() * others.length)] || alive[0];
-  activeRound.starterPlayerId = next.playerId;
+  const eliminated = activeRound.assignments.filter((a) => a.eliminated);
+  let nextAlive = shuffle(alive);
+  if (nextAlive[0].playerId === activeRound.starterPlayerId && nextAlive.length > 1) {
+    [nextAlive[0], nextAlive[1]] = [nextAlive[1], nextAlive[0]];
+  }
+  activeRound.speakingOrder = [...nextAlive, ...eliminated].map((a) => a.playerId);
+  activeRound.starterPlayerId = nextAlive[0].playerId;
   feedback.tap();
   renderDiscussionUI();
 }
@@ -894,6 +980,69 @@ function showSummaryScreen() {
 
   renderLeaderboard(el.summaryLeaderboard);
   switchScreen('summary');
+  launchConfetti(civiliansWon);
+}
+
+// ============================================================
+// CONFETTI CELEBRATION (LIGHTWEIGHT CANVAS)
+// ============================================================
+function launchConfetti(civiliansWon) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = el.confettiCanvas;
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const palette = civiliansWon
+    ? ['#10b981', '#38bdf8', '#a78bfa', '#fbbf24', '#f8fafc']
+    : ['#f43f5e', '#fb923c', '#f59e0b', '#c084fc', '#fda4af'];
+
+  const pieces = Array.from({ length: 75 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: -20 - Math.random() * 140,
+    w: 6 + Math.random() * 6,
+    h: 9 + Math.random() * 8,
+    vx: (Math.random() - 0.5) * 4.5,
+    vy: 2.8 + Math.random() * 4.5,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.22,
+    color: palette[Math.floor(Math.random() * palette.length)],
+  }));
+
+  const start = performance.now();
+  const duration = 2300;
+
+  function frame(now) {
+    const elapsed = now - start;
+    const alpha = elapsed > 1600 ? Math.max(0, 1 - (elapsed - 1600) / 700) : 1;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (const p of pieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+
+    if (elapsed < duration) {
+      requestAnimationFrame(frame);
+    } else {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+  requestAnimationFrame(frame);
 }
 
 function renderLeaderboard(containerEl) {
@@ -1093,6 +1242,25 @@ function bindEvents() {
     renderPlayers();
   });
 
+  // Shuffle & clear players
+  el.btnShufflePlayers.addEventListener('click', () => {
+    if (state.players.length < 2) return;
+    state.players = shuffle(state.players);
+    persist();
+    feedback.tap();
+    renderPlayers();
+    showToast('סדר השחקנים עורבב 🔀', 1500);
+  });
+
+  el.btnClearPlayers.addEventListener('click', () => {
+    if (state.players.length === 0) return;
+    if (!confirm('למחוק את כל רשימת השחקנים?')) return;
+    state.players = [];
+    persist();
+    feedback.tap();
+    renderPlayers();
+  });
+
   // Categories selection
   el.categoriesGrid.addEventListener('click', (e) => {
     const chip = e.target.closest('[data-cat]');
@@ -1150,9 +1318,22 @@ function bindEvents() {
     renderPlayers();
   });
 
-  // Blind impostor toggle
+  // Blind impostor & smart option toggles
   el.toggleBlindImpostor.addEventListener('change', () => {
     state.settings.blindImpostor = el.toggleBlindImpostor.checked;
+    persist();
+    feedback.tap();
+    renderModeSelector();
+  });
+
+  el.toggleBlindCategoryHint.addEventListener('change', () => {
+    state.settings.blindCategoryHint = el.toggleBlindCategoryHint.checked;
+    persist();
+    feedback.tap();
+  });
+
+  el.toggleImpostorsKnow.addEventListener('change', () => {
+    state.settings.impostorsKnowEachOther = el.toggleImpostorsKnow.checked;
     persist();
     feedback.tap();
   });
@@ -1239,6 +1420,91 @@ function bindEvents() {
   el.btnGoToVote.addEventListener('click', () => {
     feedback.tap();
     openVotingScreen();
+  });
+
+  // Safe Re-Peek Modal ("שכחתי את הקלף שלי")
+  const endPeekHold = () => {
+    if (el.peekSecretCard.classList.contains('is-holding')) {
+      el.peekSecretCard.classList.remove('is-holding');
+      feedback.hide();
+    }
+  };
+
+  el.btnOpenPeekModal.addEventListener('click', () => {
+    if (!activeRound) return;
+    el.peekSelectStep.classList.remove('hidden');
+    el.peekHoldStep.classList.add('hidden');
+    endPeekHold();
+    const alive = getAlivePlayers(activeRound);
+    el.peekPlayersGrid.innerHTML = alive
+      .map(
+        (a) =>
+          `<button type="button" class="peek-player-btn" data-peek-id="${escapeHtml(a.playerId)}">${escapeHtml(a.playerName)}</button>`
+      )
+      .join('');
+    openModal(el.modalPeekCard);
+  });
+
+  el.peekPlayersGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-peek-id]');
+    if (!btn || !activeRound) return;
+    const card = transport.getPrivateCardForPlayer(activeRound, btn.dataset.peekId);
+    if (!card) return;
+    el.peekTargetName.textContent = card.playerName;
+    populateSecretCard(
+      {
+        card: el.peekSecretCard,
+        rolePill: el.peekRolePill,
+        mainValue: el.peekMainValue,
+        subBlock: el.peekSubBlock,
+        subLabel: el.peekSubLabel,
+        subValue: el.peekSubValue,
+        helperNote: el.peekHelperNote,
+      },
+      card
+    );
+    el.peekSelectStep.classList.add('hidden');
+    el.peekHoldStep.classList.remove('hidden');
+    feedback.tap();
+  });
+
+  el.btnPeekBackList.addEventListener('click', () => {
+    endPeekHold();
+    el.peekHoldStep.classList.add('hidden');
+    el.peekSelectStep.classList.remove('hidden');
+    feedback.tap();
+  });
+
+  el.peekSecretCard.addEventListener('pointerdown', (e) => {
+    if (e.cancelable) e.preventDefault();
+    el.peekSecretCard.classList.add('is-holding');
+    feedback.reveal();
+  });
+  el.peekSecretCard.addEventListener('pointerup', endPeekHold);
+  el.peekSecretCard.addEventListener('pointercancel', endPeekHold);
+  el.peekSecretCard.addEventListener('pointerleave', endPeekHold);
+  el.peekSecretCard.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('blur', endPeekHold);
+
+  // Share round summary to WhatsApp / native share
+  el.btnShareSummary.addEventListener('click', async () => {
+    if (!activeRound) return;
+    const text = buildShareableSummaryText(activeRound, state.scores);
+    feedback.tap();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'המתחזה — סיכום סיבוב', text });
+        return;
+      } catch {
+        // user cancelled share sheet or unsupported
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('סיכום הסיבוב הועתק! אפשר להדביק בוואטסאפ 📋', 2800);
+    } catch {
+      showToast('לא ניתן להעתיק אוטומטית בדפדפן הזה');
+    }
   });
 
   // Voting controls
