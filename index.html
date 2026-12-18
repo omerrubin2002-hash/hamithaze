@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
 
@@ -76,7 +77,10 @@
         <div class="card section-card">
           <div class="section-head">
             <h2>שחקנים <span id="playerCountBadge" class="badge badge-accent">0 / 12</span></h2>
-            <span class="hint-text">3 עד 12 שחקנים</span>
+            <div class="inline-actions">
+              <button type="button" class="link-btn" id="btnShufflePlayers" title="ערבב סדר שחקנים">🔀 ערבב</button>
+              <button type="button" class="link-btn muted" id="btnClearPlayers" title="נקה רשימת שחקנים">נקה</button>
+            </div>
           </div>
           <form id="addPlayerForm" class="add-player-row" autocomplete="off">
             <input
@@ -129,6 +133,28 @@
             </div>
             <label class="switch">
               <input type="checkbox" id="toggleBlindImpostor" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row hidden" id="blindCategoryHintRow">
+            <div class="setting-info">
+              <div class="setting-label">רמז קטגוריה למתחזה העיוור 💡</div>
+              <div class="setting-sub">המתחזה יראה את שם הקטגוריה (למשל "אוכל ישראלי") בלי המילה עצמה</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleBlindCategoryHint" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row hidden" id="impostorsKnowRow">
+            <div class="setting-info">
+              <div class="setting-label">מתחזים מכירים אחד את השני 🤝</div>
+              <div class="setting-sub">כשיש 2–3 מתחזים, כל מתחזה יראה על הקלף מי השותף שלו</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleImpostorsKnow" />
               <span class="slider"></span>
             </label>
           </div>
@@ -243,10 +269,13 @@
 
         <div class="card alive-card">
           <div class="section-head">
-            <h3>משתתפים בסיבוב</h3>
+            <h3>סדר הדוברים בסיבוב</h3>
             <span class="badge badge-subtle" id="impostorsLeftBadge">1 מתחזה במשחק</span>
           </div>
           <div id="discussPlayersList" class="discuss-players"></div>
+          <div class="discuss-quick-row">
+            <button type="button" class="link-btn" id="btnOpenPeekModal">🙈 שכחתי את הקלף שלי</button>
+          </div>
         </div>
 
         <div id="spyfallTools" class="spyfall-tools hidden">
@@ -327,6 +356,9 @@
           <div class="winner-emoji" id="winnerEmoji">🎉</div>
           <h1 class="winner-title" id="winnerTitle">האזרחים ניצחו!</h1>
           <p class="winner-reason" id="winnerReason">תפסתם את כל המתחזים בזמן.</p>
+          <button type="button" class="btn btn-secondary btn-sm share-btn" id="btnShareSummary">
+            📤 שתף תוצאה לוואטסאפ
+          </button>
         </div>
 
         <div class="card secret-reveal-card">
@@ -489,6 +521,44 @@
         <div class="howto-block">
           <h3>👆 חשיפה בטוחה</h3>
           <p>מעבירים את הטלפון מאחד לשני. <b>לוחצים ומחזיקים</b> על הקלף כדי לצפות, וברגע שעוזבים את האצבע — הקלף מוסתר מיד.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAFE RE-PEEK (FORGOT MY CARD) -->
+  <div id="modalPeekCard" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="peekModalTitle">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-head">
+        <h2 id="peekModalTitle">🙈 הצצה חוזרת בקלף</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalPeekCard" aria-label="סגור">✕</button>
+      </div>
+      <div id="peekSelectStep">
+        <p class="modal-hint">בחר את השם שלך בלבד — הטלפון יפתח קלף מוסתר שייחשף רק בהחזקה ממושכת.</p>
+        <div id="peekPlayersGrid" class="peek-players-grid"></div>
+      </div>
+      <div id="peekHoldStep" class="hidden">
+        <div class="peek-player-banner">
+          הקלף של <b id="peekTargetName"></b>
+          <button type="button" class="link-btn muted" id="btnPeekBackList">החלף שחקן</button>
+        </div>
+        <div id="peekSecretCard" class="secret-card secret-card-compact" role="button" tabindex="0">
+          <div class="secret-card-front">
+            <div class="fingerprint-ring fingerprint-ring-sm">
+              <span class="fingerprint-icon" aria-hidden="true">👆</span>
+            </div>
+            <div class="hold-title">החזק לחוץ להצצה</div>
+            <div class="hold-subtitle">שחרור האצבע מסתיר מיד</div>
+          </div>
+          <div class="secret-card-back">
+            <div class="role-pill" id="peekRolePill"></div>
+            <div class="card-main-value" id="peekMainValue"></div>
+            <div class="card-sub-block hidden" id="peekSubBlock">
+              <span class="card-sub-label" id="peekSubLabel"></span>
+              <span class="card-sub-value" id="peekSubValue"></span>
+            </div>
+            <div class="card-helper-note" id="peekHelperNote"></div>
+          </div>
         </div>
       </div>
     </div>
