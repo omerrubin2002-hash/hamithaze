@@ -13,15 +13,19 @@ const DEFAULT_PLAYERS = [
 const DEFAULT_STATE = {
   players: DEFAULT_PLAYERS,
   settings: {
-    mode: 'undercover', // 'undercover' | 'spyfall' | 'questions' | 'wavelength' | 'bomb'
+    mode: 'undercover', // 'undercover' | 'spyfall' | 'questions' | 'wavelength' | 'bomb' | 'draft20'
     categories: ['all'],
+    questionCategory: 'all',
+    wavelengthCategory: 'all',
+    draft20Theme: 'random',
+    draft20MaxItems: 5,
     impostorCount: 1,
     blindImpostor: false,
     blindCategoryHint: true,
     impostorsKnowEachOther: false,
     timerMinutes: 4,
     bombSpeed: 'normal', // 'fast' | 'normal' | 'long'
-    bombFilter: 'all', // 'all' | 'funny' | 'letters'
+    bombFilter: 'all',
     muted: false,
   },
   usedIds: {
