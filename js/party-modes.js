@@ -621,10 +621,7 @@ async function fetchItemPhotoUrl(item) {
     );
     if (res.ok) {
       const data = await res.json();
-      let url = data?.thumbnail?.source || data?.originalimage?.source || null;
-      if (url && url.includes('/thumb/')) {
-        url = url.replace(/\/\d+px-/, '/700px-');
-      }
+      const url = data?.thumbnail?.source || data?.originalimage?.source || null;
       if (url && !url.endsWith('.svg') && !url.endsWith('.svg.png')) {
         photoCache.set(slug, url);
         return url;
