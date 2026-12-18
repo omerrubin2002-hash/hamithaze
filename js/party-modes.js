@@ -594,8 +594,33 @@ export function createBombController({
 }
 
 // ============================================================
-// CONTROLLER 3: $20 DRAFT / משחק ה-20 דולר (מכירה פומבית)
+// CONTROLLER 3: $20 DRAFT / משחק ה-20 דולר (Bid Duel עם תמונות וטיימר ביד!)
 // ============================================================
+const photoCache = new Map();
+
+async function fetchWikiPhoto(slug) {
+  if (!slug) return null;
+  if (photoCache.has(slug)) return photoCache.get(slug);
+  try {
+    const res = await fetch(
+      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`
+    );
+    if (!res.ok) {
+      photoCache.set(slug, null);
+      return null;
+    }
+    const data = await res.json();
+    let url = data?.thumbnail?.source || data?.originalimage?.source || null;
+    if (url && url.includes('/thumb/')) {
+      url = url.replace(/\/\d+px-/, '/640px-');
+    }
+    photoCache.set(slug, url);
+    return url;
+  } catch {
+    return null;
+  }
+}
+
 export function createDraft20Controller({
   state,
   persist,
@@ -609,12 +634,15 @@ export function createDraft20Controller({
   const dom = {
     themeName: $('d20ThemeName'),
     lotCounter: $('d20LotCounter'),
-    themeDesc: $('d20ThemeDesc'),
     auctionStage: $('d20AuctionStage'),
     showdownStage: $('d20ShowdownStage'),
     itemCard: $('d20ItemCard'),
-    itemTag: $('d20ItemTag'),
+    photoBackdrop: $('d20PhotoBackdrop'),
     itemEmoji: $('d20ItemEmoji'),
+    itemPhoto: $('d20ItemPhoto'),
+    itemTag: $('d20ItemTag'),
+    timerPill: $('d20TimerPill'),
+    timerFill: $('d20TimerFill'),
     itemName: $('d20ItemName'),
     bidBox: $('d20BidBox'),
     bidStatus: $('d20BidStatus'),
@@ -624,7 +652,6 @@ export function createDraft20Controller({
     btnSold: $('d20BtnSold'),
     btnSkip: $('d20BtnSkip'),
     btnFinishEarly: $('d20BtnFinishEarly'),
-    liveInventories: $('d20LiveInventories'),
     showdownEmoji: $('d20ShowdownEmoji'),
     showdownTitle: $('d20ShowdownTitle'),
     showdownSub: $('d20ShowdownSub'),
@@ -634,14 +661,69 @@ export function createDraft20Controller({
     btnExit: $('d20BtnExit'),
   };
 
+  const BID_DURATION_MS = 5000;
   let theme = DRAFT20_THEMES[0];
   let itemsQueue = [];
   let lotIndex = 0;
   let maxItems = 5;
-  let participants = []; // { id, name, budget, items: [{ emoji, name, price }] }
+  let participants = []; // { id, name, budget, items: [{ emoji, name, price, photoUrl, bg }] }
   let currentBid = 0;
   let leadingBidderId = null;
+  let passedIds = new Set();
   let winnerId = null;
+  let bidDeadline = 0;
+  let bidTimerInterval = null;
+  let lastBeepSec = 6;
+  let currentPhotoToken = 0;
+
+  function clearBidTimer() {
+    if (bidTimerInterval) {
+      clearInterval(bidTimerInterval);
+      bidTimerInterval = null;
+    }
+    dom.timerPill.classList.add('hidden');
+    dom.timerPill.classList.remove('is-hot');
+    dom.timerFill.style.width = '0%';
+  }
+
+  function startBidCountdown() {
+    clearBidTimer();
+    bidDeadline = Date.now() + BID_DURATION_MS;
+    lastBeepSec = 6;
+    dom.timerPill.classList.remove('hidden');
+
+    const tick = () => {
+      const leftMs = Math.max(0, bidDeadline - Date.now());
+      const pct = (leftMs / BID_DURATION_MS) * 100;
+      const secs = leftMs / 1000;
+
+      dom.timerFill.style.width = `${pct.toFixed(1)}%`;
+      dom.timerPill.textContent = `⏱️ ${secs.toFixed(1)}`;
+      dom.timerPill.classList.toggle('is-hot', secs <= 2.2);
+
+      const wholeSec = Math.ceil(secs);
+      if (wholeSec <= 3 && wholeSec > 0 && wholeSec < lastBeepSec) {
+        lastBeepSec = wholeSec;
+        feedback.tick();
+      }
+
+      if (leftMs <= 0) {
+        clearBidTimer();
+        completeSale();
+      }
+    };
+
+    tick();
+    bidTimerInterval = setInterval(tick, 90);
+  }
+
+  function maxBidAllowed(player) {
+    const emptySlots = maxItems - player.items.length;
+    if (emptySlots <= 0) return 0;
+    // חוק השריון הויראלי: משאירים לפחות $1 לכל סלוט ריק שנשאר אחרי הפריט הזה
+    const reserve = Math.max(0, emptySlots - 1);
+    return Math.max(0, player.budget - reserve);
+  }
 
   function pickTheme(forceDifferentFromId = null) {
     const chosenId = state.settings.draft20Theme || 'random';
@@ -656,10 +738,43 @@ export function createDraft20Controller({
   }
 
   function someoneCanStillBid() {
-    return participants.some((p) => p.budget >= 1 && p.items.length < maxItems);
+    return participants.some((p) => maxBidAllowed(p) >= 1);
+  }
+
+  function prefetchThemePhotos(items) {
+    items.forEach((it) => {
+      if (it.wiki && !photoCache.has(it.wiki)) {
+        fetchWikiPhoto(it.wiki).then((url) => {
+          if (url) {
+            const img = new Image();
+            img.src = url;
+          }
+        });
+      }
+    });
+  }
+
+  function loadItemPhoto(item) {
+    const token = ++currentPhotoToken;
+    dom.itemPhoto.classList.add('hidden');
+    dom.itemPhoto.removeAttribute('src');
+    dom.photoBackdrop.style.background = `radial-gradient(circle at 50% 35%, ${item.bg || '#4c1d95'}, #090b14 82%)`;
+
+    if (!item.wiki) return;
+    fetchWikiPhoto(item.wiki).then((url) => {
+      if (token !== currentPhotoToken || !url) return;
+      dom.itemPhoto.onload = () => {
+        if (token === currentPhotoToken) dom.itemPhoto.classList.remove('hidden');
+      };
+      dom.itemPhoto.onerror = () => {
+        dom.itemPhoto.classList.add('hidden');
+      };
+      dom.itemPhoto.src = url;
+    });
   }
 
   function renderCurrentLot() {
+    clearBidTimer();
     if (lotIndex >= itemsQueue.length || !someoneCanStillBid()) {
       openShowdown();
       return;
@@ -668,22 +783,68 @@ export function createDraft20Controller({
     const item = itemsQueue[lotIndex];
     currentBid = 0;
     leadingBidderId = null;
+    passedIds = new Set();
 
     dom.themeName.textContent = `${theme.emoji} ${theme.name}`;
-    dom.themeDesc.textContent = theme.desc;
-    dom.lotCounter.textContent = `פריט ${lotIndex + 1} / ${itemsQueue.length}`;
-
+    dom.lotCounter.textContent = `${lotIndex + 1} / ${itemsQueue.length}`;
     dom.itemTag.textContent = item.tag || 'פריט';
     dom.itemEmoji.textContent = item.emoji || '🎁';
     dom.itemName.textContent = item.name;
 
-    // Retrigger card entrance animation
+    loadItemPhoto(item);
+
     dom.itemCard.style.animation = 'none';
     dom.itemCard.offsetHeight;
     dom.itemCard.style.animation = '';
 
     renderBidState();
-    renderInventories();
+  }
+
+  function checkAutoCloseAfterAction() {
+    const eligibleChallengers = participants.filter((p) => {
+      if (p.id === leadingBidderId) return false;
+      if (passedIds.has(p.id)) return false;
+      return maxBidAllowed(p) >= currentBid + 1;
+    });
+
+    if (leadingBidderId && eligibleChallengers.length === 0) {
+      // אף אחד אחר לא יכול או לא רוצה לעקוף — נמכר אוטומטית!
+      clearBidTimer();
+      setTimeout(() => completeSale(), 260);
+      return;
+    }
+
+    if (!leadingBidderId) {
+      const anyActive = participants.some((p) => !passedIds.has(p.id) && maxBidAllowed(p) >= 1);
+      if (!anyActive) {
+        showToast('כולם ויתרו — מדלגים לפריט הבא ⏭️', 1300);
+        lotIndex += 1;
+        setTimeout(() => renderCurrentLot(), 280);
+      }
+    }
+  }
+
+  function completeSale() {
+    if (!leadingBidderId || currentBid <= 0) return;
+    const leader = participants.find((p) => p.id === leadingBidderId);
+    const item = itemsQueue[lotIndex];
+    if (!leader || !item) return;
+
+    const photoUrl = item.wiki ? photoCache.get(item.wiki) || null : null;
+    leader.budget -= currentBid;
+    leader.items.push({
+      emoji: item.emoji,
+      name: item.name,
+      price: currentBid,
+      photoUrl,
+      bg: item.bg || '#1e293b',
+    });
+
+    feedback.gavelSold();
+    showToast(`🔨 נמכר ל-${leader.name} ב-$${currentBid}!`, 1700);
+
+    lotIndex += 1;
+    renderCurrentLot();
   }
 
   function renderBidState() {
@@ -691,73 +852,65 @@ export function createDraft20Controller({
 
     if (leader && currentBid > 0) {
       dom.bidBox.classList.add('has-bid');
-      dom.bidStatus.textContent = `🔨 הצעה מובילה: $${currentBid} — ${leader.name}`;
+      dom.bidStatus.textContent = `🔨 מוביל: ${leader.name} — $${currentBid}`;
       dom.bumpRow.classList.remove('hidden');
-      dom.btnSold.disabled = false;
-      dom.btnSold.textContent = `🔨 נמכר ל-${leader.name} ב-$${currentBid}!`;
     } else {
       dom.bidBox.classList.remove('has-bid');
-      dom.bidStatus.textContent = 'לחצו על שחקן כדי לפתוח בהצעה מ-$1!';
+      dom.bidStatus.textContent = 'לחצו BID $1 כדי להתחיל את הטיימר!';
       dom.bumpRow.classList.add('hidden');
-      dom.btnSold.disabled = true;
-      dom.btnSold.textContent = '🔨 נמכר! (בחר מציע קודם)';
     }
 
-    const minNeededForOthers = currentBid + 1;
+    const nextBid = currentBid + 1;
 
     dom.biddersGrid.innerHTML = participants
       .map((p) => {
         const isLeading = p.id === leadingBidderId;
+        const isPassed = passedIds.has(p.id);
+        const maxBid = maxBidAllowed(p);
         const isFull = p.items.length >= maxItems;
-        const cantAfford = isLeading ? false : p.budget < minNeededForOthers;
-        const disabled = isFull || cantAfford;
-        return `
-          <button
-            type="button"
-            class="d20-bidder-btn ${isLeading ? 'is-leading' : ''}"
-            data-bidder-id="${escapeHtml(p.id)}"
-            ${disabled ? 'disabled' : ''}
-          >
-            <div class="d20-bidder-top">
-              <span class="d20-bidder-name">${isLeading ? '👑 ' : ''}${escapeHtml(p.name)}</span>
-              <span class="d20-bidder-money">$${p.budget}</span>
-            </div>
-            <div class="d20-bidder-slots">${
-              isFull ? 'מלא (סגור)' : `${p.items.length} / ${maxItems} פריטים`
-            }</div>
-          </button>`;
-      })
-      .join('');
-  }
+        const canBid = !isFull && !isPassed && maxBid >= nextBid;
+        const canPass = !isFull && !isPassed && !isLeading && maxBid >= 1;
 
-  function renderInventories() {
-    dom.liveInventories.innerHTML = participants
-      .map((p) => {
-        const listText =
-          p.items.length === 0
-            ? 'עדיין לא קנה כלום'
-            : p.items.map((it) => `${it.emoji} ${it.name} ($${it.price})`).join(' · ');
+        const slotsHtml = Array.from({ length: maxItems }, (_, i) => {
+          const owned = p.items[i];
+          if (!owned) return `<div class="d20-slot-thumb"></div>`;
+          if (owned.photoUrl) {
+            return `<div class="d20-slot-thumb filled"><img src="${escapeHtml(owned.photoUrl)}" alt="" /></div>`;
+          }
+          return `<div class="d20-slot-thumb filled" style="background:${owned.bg};">${owned.emoji}</div>`;
+        }).join('');
+
         return `
-          <div class="d20-inv-row">
-            <div class="d20-inv-head">
-              <span>${escapeHtml(p.name)}</span>
-              <span style="color:#6ee7b7;">נותר $${p.budget}</span>
+          <div class="d20-duel-card ${isLeading ? 'is-leading' : ''} ${isPassed || isFull ? 'is-passed' : ''}">
+            <div class="d20-duel-head">
+              <span class="d20-duel-name">${isLeading ? '👑 ' : ''}${escapeHtml(p.name)}</span>
+              <span class="d20-duel-cash">$${p.budget}</span>
             </div>
-            <div class="d20-inv-items">${escapeHtml(listText)}</div>
+            <div class="d20-slots-strip" style="grid-template-columns:repeat(${maxItems},1fr);">${slotsHtml}</div>
+            <div class="d20-duel-btns">
+              <button type="button" class="d20-bid-btn" data-d20-bid="${escapeHtml(p.id)}" ${canBid ? '' : 'disabled'}>
+                ${isFull ? 'מלא ✓' : isPassed ? 'ויתר' : isLeading ? `מוביל ($${currentBid})` : `BID $${nextBid}`}
+              </button>
+              <button type="button" class="d20-pass-btn" data-d20-pass="${escapeHtml(p.id)}" ${canPass ? '' : 'disabled'}>
+                ויתר
+              </button>
+            </div>
+            <div class="d20-max-note">${isFull ? 'הרכב הושלם!' : `מקס׳ ביד: $${maxBid}`}</div>
           </div>`;
       })
       .join('');
   }
 
   function openShowdown() {
+    clearBidTimer();
     dom.auctionStage.classList.add('hidden');
     dom.showdownStage.classList.remove('hidden');
     dom.lotCounter.textContent = 'שיפוט 🏆';
     winnerId = null;
 
     dom.showdownEmoji.textContent = '🏆';
-    dom.showdownTitle.textContent = 'זמן לשפוט — למי יצאה התוצאה הכי טובה?!';
-    dom.showdownSub.textContent = 'השוו בין כל ההרכבים ובחרו מנצח שיקבל +3 נק׳ בטבלת הניקוד!';
+    dom.showdownTitle.textContent = 'מי בנה את ההרכב הכי מטורף ב-$20?!';
+    dom.showdownSub.textContent = 'השוו בין כרטיסי התמונות והכתירו מנצח (+3 נק׳ לטבלה)!';
 
     renderFinalCards();
   }
@@ -766,26 +919,35 @@ export function createDraft20Controller({
     dom.finalCards.innerHTML = participants
       .map((p) => {
         const isWin = winnerId === p.id;
-        const itemsHtml =
+        const tilesHtml =
           p.items.length === 0
-            ? `<li><span>לא קנה שום פריט 😅</span><span class="d20-item-price">$0</span></li>`
+            ? `<div class="empty-players" style="grid-column:1/-1;">לא קנה אף פריט 😅</div>`
             : p.items
                 .map(
-                  (it) =>
-                    `<li><span>${it.emoji} ${escapeHtml(it.name)}</span><span class="d20-item-price">$${it.price}</span></li>`
+                  (it) => `
+                  <div class="d20-final-tile" style="background:radial-gradient(circle,${it.bg},#090b14);">
+                    <span class="d20-final-tile-price">$${it.price}</span>
+                    ${
+                      it.photoUrl
+                        ? `<img src="${escapeHtml(it.photoUrl)}" alt="${escapeHtml(it.name)}" />`
+                        : `<div class="d20-final-tile-emoji">${it.emoji}</div>`
+                    }
+                    <div class="d20-final-tile-label">${escapeHtml(it.name)}</div>
+                  </div>`
                 )
                 .join('');
+
         return `
           <div class="d20-final-card ${isWin ? 'is-winner' : ''}">
             <div class="d20-final-head">
               <span class="d20-final-name">${isWin ? '👑 ' : ''}${escapeHtml(p.name)}</span>
               <span class="badge badge-subtle">נותר $${p.budget}</span>
             </div>
-            <ul class="d20-final-list">${itemsHtml}</ul>
+            <div class="d20-final-photo-grid">${tilesHtml}</div>
             ${
               winnerId
                 ? ''
-                : `<button type="button" class="btn btn-warning btn-sm btn-full" data-d20-win="${escapeHtml(p.id)}">👑 בחר ב-${escapeHtml(p.name)} כמנצח (+3 נק׳)</button>`
+                : `<button type="button" class="btn btn-warning btn-sm btn-full" data-d20-win="${escapeHtml(p.id)}">👑 הכרז על ${escapeHtml(p.name)} כמנצח (+3 נק׳)</button>`
             }
           </div>`;
       })
@@ -794,28 +956,31 @@ export function createDraft20Controller({
 
   // Event bindings
   dom.biddersGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-bidder-id]');
-    if (!btn || btn.disabled) return;
-    const pid = btn.dataset.bidderId;
-    const p = participants.find((x) => x.id === pid);
-    if (!p || p.items.length >= maxItems) return;
+    const bidBtn = e.target.closest('[data-d20-bid]');
+    if (bidBtn && !bidBtn.disabled) {
+      const pid = bidBtn.dataset.d20Bid;
+      const p = participants.find((x) => x.id === pid);
+      const nextBid = currentBid + 1;
+      if (!p || maxBidAllowed(p) < nextBid) return;
 
-    if (leadingBidderId === pid) {
-      // לחיצה חוזרת על המוביל מעלה בעוד $1 אם יש תקציב
-      if (currentBid + 1 <= p.budget) {
-        currentBid += 1;
-        feedback.bidTick();
-        renderBidState();
-      }
+      leadingBidderId = pid;
+      currentBid = nextBid;
+      passedIds.delete(pid);
+      feedback.bidTick();
+      startBidCountdown();
+      renderBidState();
+      checkAutoCloseAfterAction();
       return;
     }
 
-    const nextBid = currentBid + 1;
-    if (p.budget < nextBid) return;
-    leadingBidderId = pid;
-    currentBid = nextBid;
-    feedback.bidTick();
-    renderBidState();
+    const passBtn = e.target.closest('[data-d20-pass]');
+    if (passBtn && !passBtn.disabled) {
+      const pid = passBtn.dataset.d20Pass;
+      passedIds.add(pid);
+      feedback.tap();
+      renderBidState();
+      checkAutoCloseAfterAction();
+    }
   });
 
   dom.bumpRow.addEventListener('click', (e) => {
@@ -823,39 +988,37 @@ export function createDraft20Controller({
     if (!btn || !leadingBidderId) return;
     const leader = participants.find((p) => p.id === leadingBidderId);
     if (!leader) return;
-    const bump = btn.dataset.bump;
-    if (bump === 'allin') {
-      currentBid = leader.budget;
-    } else {
-      currentBid = Math.min(leader.budget, currentBid + Number(bump));
+    const maxAllowed = maxBidAllowed(leader);
+    const next = Math.min(maxAllowed, currentBid + Number(btn.dataset.bump));
+    if (next <= currentBid) {
+      feedback.error();
+      showToast(`הגעת למקסימום הביד המותר ($${maxAllowed}) כדי לשמור $1 לסלוטים הבאים!`, 2200);
+      return;
     }
+    currentBid = next;
     feedback.bidTick();
+    startBidCountdown();
     renderBidState();
-  });
-
-  dom.btnResetBid.addEventListener('click', () => {
-    currentBid = 0;
-    leadingBidderId = null;
-    feedback.tap();
-    renderBidState();
+    checkAutoCloseAfterAction();
   });
 
   dom.btnSold.addEventListener('click', () => {
     if (!leadingBidderId || currentBid <= 0) return;
-    const leader = participants.find((p) => p.id === leadingBidderId);
-    const item = itemsQueue[lotIndex];
-    if (!leader || !item) return;
+    clearBidTimer();
+    completeSale();
+  });
 
-    leader.budget -= currentBid;
-    leader.items.push({ emoji: item.emoji, name: item.name, price: currentBid });
-    feedback.gavelSold();
-    showToast(`🔨 נמכר ל-${leader.name} ב-$${currentBid}!`, 1700);
-
-    lotIndex += 1;
-    renderCurrentLot();
+  dom.btnResetBid.addEventListener('click', () => {
+    clearBidTimer();
+    currentBid = 0;
+    leadingBidderId = null;
+    passedIds = new Set();
+    feedback.tap();
+    renderBidState();
   });
 
   dom.btnSkip.addEventListener('click', () => {
+    clearBidTimer();
     feedback.tap();
     lotIndex += 1;
     renderCurrentLot();
@@ -906,16 +1069,16 @@ export function createDraft20Controller({
             p.items.length ? p.items.map((i) => `${i.emoji} ${i.name} ($${i.price})`).join(', ') : 'כלום 😅'
           }`
       ),
-    ].filter((l) => l !== null && l !== undefined);
+    ];
 
-    const text = lines.join('\n').trim();
+    const text = lines.filter(Boolean).join('\n');
     feedback.tap();
     if (navigator.share) {
       try {
         await navigator.share({ title: 'משחק ה-20 דולר', text });
         return;
       } catch {
-        // fallback to clipboard
+        // fallback
       }
     }
     try {
@@ -932,11 +1095,13 @@ export function createDraft20Controller({
   });
 
   dom.btnExit.addEventListener('click', () => {
+    clearBidTimer();
     feedback.tap();
     onExit();
   });
 
   function startGame(prevThemeId = null) {
+    clearBidTimer();
     theme = pickTheme(prevThemeId);
     maxItems = Number(state.settings.draft20MaxItems) || 5;
     itemsQueue = shuffle(theme.items);
@@ -949,6 +1114,8 @@ export function createDraft20Controller({
       items: [],
     }));
 
+    prefetchThemePhotos(itemsQueue);
+
     dom.auctionStage.classList.remove('hidden');
     dom.showdownStage.classList.add('hidden');
     renderCurrentLot();
@@ -959,7 +1126,9 @@ export function createDraft20Controller({
     start() {
       startGame(null);
     },
-    stop() {},
+    stop() {
+      clearBidTimer();
+    },
   };
 }
 
