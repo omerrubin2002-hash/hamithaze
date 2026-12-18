@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamithaze-v8';
+const CACHE_NAME = 'hamithaze-v9';
 
 const CORE_ASSETS = [
   './',
@@ -19,6 +19,18 @@ const CORE_ASSETS = [
   './js/data/locations.js',
   './js/data/questions.js',
   './js/data/party-games.js',
+  './assets/d20/steak.jpg',
+  './assets/d20/shawarma.jpg',
+  './assets/d20/pizza.jpg',
+  './assets/d20/sushi.jpg',
+  './assets/d20/burger.jpg',
+  './assets/d20/falafel.jpg',
+  './assets/d20/knafeh.jpg',
+  './assets/d20/souffle.jpg',
+  './assets/d20/ferrari.jpg',
+  './assets/d20/pool.jpg',
+  './assets/d20/gamingpc.jpg',
+  './assets/d20/maldives.jpg',
 ];
 
 self.addEventListener('install', (event) => {
