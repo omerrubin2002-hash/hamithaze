@@ -675,7 +675,7 @@
         </div>
       </section>
 
-      <!-- SCREEN 9: $20 DRAFT (משחק ה-20 דולר — Bid Duel עם תמונות!) -->
+      <!-- SCREEN 9: $20 DRAFT (משחק ה-20 דולר — מכירה פומבית עם תמונות!) -->
       <section id="screen-draft20" class="screen" aria-label="משחק ה-20 דולר">
         <div class="d20-mini-bar">
           <div class="d20-theme-chip" id="d20ThemeName">🍽️ ארוחת הערב המושלמת</div>
@@ -687,7 +687,7 @@
 
         <!-- Auction Live Phase -->
         <div id="d20AuctionStage" class="d20-stage">
-          <!-- Full-Bleed Photo Spotlight Card -->
+          <!-- Full-Bleed Studio Product Photo Card -->
           <div class="d20-photo-card" id="d20ItemCard">
             <div class="d20-photo-backdrop" id="d20PhotoBackdrop">
               <span class="d20-fallback-emoji" id="d20ItemEmoji">🥩</span>
@@ -697,13 +697,15 @@
 
             <div class="d20-photo-top">
               <span class="badge badge-warning" id="d20ItemTag">יוקרה</span>
-              <span class="d20-timer-pill hidden" id="d20TimerPill">⏱️ 5.0</span>
+              <button type="button" class="d20-timer-pill" id="d20BtnCountdown" title="הפעל ספירה לאחור 5 שניות">
+                ⏱️ 5 שנ׳
+              </button>
             </div>
 
             <div class="d20-photo-bottom">
               <h1 class="d20-photo-title" id="d20ItemName">סטייק אנטריקוט עסיסי</h1>
               <div class="d20-bid-box" id="d20BidBox">
-                <span id="d20BidStatus">לחצו BID $1 כדי לפתוח במכירה!</span>
+                <span id="d20BidStatus">בחרו שחקן ומחיר — ואז לחצו נמכר!</span>
               </div>
             </div>
 
@@ -712,20 +714,49 @@
             </div>
           </div>
 
-          <!-- Quick Raise Bar (shown once bidding started) -->
-          <div id="d20BumpRow" class="d20-bump-row hidden">
-            <button type="button" class="pill-btn" data-bump="1">+$1</button>
-            <button type="button" class="pill-btn" data-bump="2">+$2</button>
-            <button type="button" class="pill-btn" data-bump="5">+$5</button>
-            <button type="button" class="pill-btn d20-sell-now-pill" id="d20BtnSold">🔨 מכור!</button>
+          <!-- Step 1: Pick ANY Player (selecting does NOT auto-bid!) -->
+          <div class="card d20-panel-card">
+            <div class="section-head">
+              <h3>1. מי זוכה בפריט? 🙋</h3>
+              <span class="hint-text">בחר שחקן אחד</span>
+            </div>
+            <div id="d20BiddersGrid" class="d20-duel-grid"></div>
           </div>
 
-          <!-- Head-to-Head Player Duel Cards (BID / PASS + Visual Mini-Slots) -->
-          <div id="d20BiddersGrid" class="d20-duel-grid"></div>
+          <!-- Step 2: Pick Exact Bid Price -->
+          <div class="card d20-panel-card">
+            <div class="section-head">
+              <h3>2. בכמה דולר נסגר הביד? 💵</h3>
+              <span class="hint-text" id="d20MaxHint">בחר שחקן כדי לראות תקציב</span>
+            </div>
 
-          <div class="d20-bottom-tools">
-            <button type="button" class="btn btn-secondary btn-sm" id="d20BtnSkip">⏭️ דלג פריט (כולם ויתרו)</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="d20BtnResetBid">↩️ אפס ביד</button>
+            <div class="d20-stepper-row">
+              <button type="button" class="d20-step-btn" id="d20BtnMinus" aria-label="הורד דולר">−</button>
+              <div class="d20-price-display" id="d20PriceDisplay">$1</div>
+              <button type="button" class="d20-step-btn" id="d20BtnPlus" aria-label="העלה דולר">+</button>
+            </div>
+
+            <div class="d20-quick-prices" id="d20QuickPrices">
+              <button type="button" class="pill-btn" data-price="0">$0</button>
+              <button type="button" class="pill-btn active" data-price="1">$1</button>
+              <button type="button" class="pill-btn" data-price="2">$2</button>
+              <button type="button" class="pill-btn" data-price="3">$3</button>
+              <button type="button" class="pill-btn" data-price="4">$4</button>
+              <button type="button" class="pill-btn" data-price="5">$5</button>
+              <button type="button" class="pill-btn" data-price="7">$7</button>
+              <button type="button" class="pill-btn" data-price="10">$10</button>
+              <button type="button" class="pill-btn" data-price="max">MAX 🔥</button>
+            </div>
+          </div>
+
+          <!-- Confirm Sale or Skip -->
+          <div class="d20-auction-actions">
+            <button type="button" class="btn btn-success btn-xl" id="d20BtnSold" disabled>
+              🔨 בחר שחקן כדי לסגור מכירה
+            </button>
+            <button type="button" class="btn btn-secondary btn-full" id="d20BtnSkip">
+              ⏭️ אף אחד לא קנה — דלג לפריט הבא
+            </button>
           </div>
         </div>
 
