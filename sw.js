@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamithaze-v2';
+const CACHE_NAME = 'hamithaze-v3';
 
 const CORE_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './js/data/categories.js',
   './js/data/pairs.js',
   './js/data/locations.js',
+  './js/data/questions.js',
 ];
 
 self.addEventListener('install', (event) => {
