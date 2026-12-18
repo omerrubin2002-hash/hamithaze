@@ -335,6 +335,73 @@ textarea {
   color: var(--text-muted);
 }
 
+.mode-card-wide {
+  grid-column: 1 / -1;
+}
+
+.mode-wide-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-new {
+  background: linear-gradient(135deg, #f59e0b, #f43f5e);
+  color: #fff;
+  font-size: 0.7rem;
+  padding: 2px 8px;
+}
+
+.saved-groups-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.saved-group-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+  font-size: 0.79rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saved-group-pill:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+
+.saved-group-del {
+  background: rgba(0, 0, 0, 0.28);
+  border: none;
+  color: #fda4af;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  font-size: 0.68rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.player-chip-name {
+  cursor: pointer;
+}
+
+.player-chip-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Inputs & Buttons */
 input[type='text'],
 textarea {
@@ -1033,6 +1100,171 @@ textarea::placeholder {
   flex-direction: column;
   gap: 10px;
   margin-top: 8px;
+}
+
+.question-answer-box {
+  background: rgba(18, 23, 42, 0.9);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 16px;
+  padding: 12px 14px;
+  animation: fadeSlideIn 0.2s ease-out;
+}
+
+.question-answer-box .field-label {
+  margin-top: 0;
+  color: #ddd6fe;
+}
+
+.question-board-card {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: linear-gradient(150deg, rgba(56, 189, 248, 0.16), rgba(18, 23, 42, 0.96));
+}
+
+.question-board-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #7dd3fc;
+  margin-bottom: 6px;
+}
+
+.question-board-text {
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.35;
+  margin-bottom: 12px;
+}
+
+.question-answers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.q-answer-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(9, 11, 20, 0.65);
+  border: 1px solid var(--border);
+}
+
+.q-answer-player {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.q-answer-val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f8fafc;
+  word-break: break-word;
+}
+
+.q-answer-val.oral {
+  color: var(--text-dim);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.prompt-helper-card {
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.prompt-helper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.prompt-helper-text {
+  font-size: 0.86rem;
+  color: #e2e8f0;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.vote-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: rgba(9, 11, 20, 0.65);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+
+.secret-voter-banner {
+  text-align: center;
+  border-color: rgba(139, 92, 246, 0.55);
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.2), rgba(16, 20, 38, 0.95));
+  padding: 14px;
+}
+
+.secret-voter-kicker {
+  font-size: 0.78rem;
+  color: #c4b5fd;
+  font-weight: 700;
+}
+
+.secret-voter-name {
+  font-size: 1.55rem;
+  font-weight: 900;
+  margin: 4px 0;
+}
+
+.secret-voter-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.vote-tally-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tally-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tally-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.tally-bar-bg {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.tally-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6, #f43f5e);
+  transition: width 0.5s ease;
+}
+
+.leader-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background: rgba(139, 92, 246, 0.22);
+  color: #ddd6fe;
 }
 
 .center-link {
