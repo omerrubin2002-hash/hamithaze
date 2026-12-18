@@ -25,11 +25,13 @@ const DEFAULT_STATE = {
   usedIds: {
     undercover: [],
     spyfall: [],
+    questions: [],
   },
   customPack: {
     pairs: [],
     locations: [],
   },
+  playerGroups: [],
   scores: {},
 };
 
@@ -56,11 +58,13 @@ export function loadAppState() {
       usedIds: {
         undercover: Array.isArray(parsed.usedIds?.undercover) ? parsed.usedIds.undercover : [],
         spyfall: Array.isArray(parsed.usedIds?.spyfall) ? parsed.usedIds.spyfall : [],
+        questions: Array.isArray(parsed.usedIds?.questions) ? parsed.usedIds.questions : [],
       },
       customPack: {
         pairs: Array.isArray(parsed.customPack?.pairs) ? parsed.customPack.pairs : [],
         locations: Array.isArray(parsed.customPack?.locations) ? parsed.customPack.locations : [],
       },
+      playerGroups: Array.isArray(parsed.playerGroups) ? parsed.playerGroups : [],
       scores: parsed.scores && typeof parsed.scores === 'object' ? parsed.scores : {},
     };
   } catch {
