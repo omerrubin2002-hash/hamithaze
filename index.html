@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="המתחזה — משחק מסיבות חברתי בעברית עם שני מצבים: מילים דומות ומיקום סודי." />
+  <title>המתחזה | משחק מסיבות בעברית</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <button id="btnBrandHome" class="brand" type="button" aria-label="חזרה להגדרות המשחק">
+        <span class="brand-icon" aria-hidden="true">🕵️</span>
+        <span class="brand-text">
+          <span class="brand-title">המתחזה</span>
+          <span class="brand-sub" id="topbarSubtitle">משחק מסיבות בעברית</span>
+        </span>
+      </button>
+
+      <div class="topbar-actions">
+        <button id="btnScoresModal" class="icon-btn" type="button" title="טבלת ניקוד" aria-label="טבלת ניקוד">
+          <span>🏆</span>
+        </button>
+        <button id="btnCustomPacks" class="icon-btn" type="button" title="חבילה מותאמת אישית" aria-label="חבילה מותאמת אישית">
+          <span>✨</span>
+        </button>
+        <button id="btnHowToPlay" class="icon-btn" type="button" title="איך משחקים?" aria-label="איך משחקים?">
+          <span>❓</span>
+        </button>
+        <button id="btnMute" class="icon-btn" type="button" title="צלילים ורטט" aria-label="השתקת צלילים ורטט" aria-pressed="false">
+          <span id="muteIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Container -->
+    <main class="main-stage" id="mainStage">
+
+      <!-- SCREEN 1: SETUP -->
+      <section id="screen-setup" class="screen active" aria-label="הגדרת משחק">
+        <!-- Mode Selector -->
+        <div class="card section-card">
+          <div class="section-head">
+            <h2>בחר מצב משחק</h2>
+            <span class="badge badge-subtle">טלפון אחד</span>
+          </div>
+          <div class="mode-grid" role="radiogroup" aria-label="מצב משחק">
+            <button type="button" class="mode-card selected" data-mode="undercover" role="radio" aria-checked="true">
+              <div class="mode-emoji">🎭</div>
+              <div class="mode-title">המתחזה</div>
+              <div class="mode-desc">מילים דומות — כולם מקבלים מילה זהה, המתחזה מקבל מילה מבלבלת (או עיוור).</div>
+            </button>
+            <button type="button" class="mode-card" data-mode="spyfall" role="radio" aria-checked="false">
+              <div class="mode-emoji">📍</div>
+              <div class="mode-title">מיקום סודי</div>
+              <div class="mode-desc">כולם באותו מקום עם תפקיד — המתחזה לא יודע איפה הוא וצריך לגלות!</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Players Card -->
+        <div class="card section-card">
+          <div class="section-head">
+            <h2>שחקנים <span id="playerCountBadge" class="badge badge-accent">0 / 12</span></h2>
+            <span class="hint-text">3 עד 12 שחקנים</span>
+          </div>
+          <form id="addPlayerForm" class="add-player-row" autocomplete="off">
+            <input
+              id="playerNameInput"
+              type="text"
+              maxlength="22"
+              placeholder="הוסף שם שחקן..."
+              aria-label="שם שחקן חדש"
+            />
+            <button type="submit" class="btn btn-secondary btn-add" id="btnAddPlayer">+ הוסף</button>
+          </form>
+          <ul id="playersList" class="players-chips" aria-label="רשימת שחקנים"></ul>
+        </div>
+
+        <!-- Categories Card -->
+        <div class="card section-card">
+          <div class="section-head">
+            <h2>קטגוריות תוכן</h2>
+            <div class="inline-actions">
+              <button type="button" class="link-btn" id="btnOpenCustomFromCats">+ חבילה אישית</button>
+              <button type="button" class="link-btn muted" id="btnResetHistory">איפוס מילים ששוחקו</button>
+            </div>
+          </div>
+          <div id="categoriesGrid" class="categories-grid" role="group" aria-label="בחירת קטגוריות"></div>
+          <div class="pool-status" id="poolStatus"></div>
+        </div>
+
+        <!-- Game Options Card -->
+        <div class="card section-card">
+          <div class="section-head">
+            <h2>הגדרות סיבוב</h2>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">מספר מתחזים</div>
+              <div class="setting-sub" id="impostorHint">מומלץ מתחזה 1 ל-3–5 שחקנים</div>
+            </div>
+            <div class="segmented" id="impostorCountGroup" role="group" aria-label="מספר מתחזים">
+              <button type="button" class="seg-btn active" data-impostors="1">1</button>
+              <button type="button" class="seg-btn" data-impostors="2">2</button>
+              <button type="button" class="seg-btn" data-impostors="3">3</button>
+            </div>
+          </div>
+
+          <div class="setting-row" id="blindImpostorRow">
+            <div class="setting-info">
+              <div class="setting-label">מתחזה עיוור 🙈</div>
+              <div class="setting-sub">המתחזה לא מקבל מילה בכלל — רק "אתה המתחזה!" וצריך לאלתר</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleBlindImpostor" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">טיימר לדיון</div>
+              <div class="setting-sub">התראה עדינה בסיום הזמן</div>
+            </div>
+            <div class="timer-pills" id="timerOptions" role="group" aria-label="משך טיימר דיון">
+              <button type="button" class="pill-btn" data-minutes="0">ללא</button>
+              <button type="button" class="pill-btn" data-minutes="2">2 דק׳</button>
+              <button type="button" class="pill-btn active" data-minutes="4">4 דק׳</button>
+              <button type="button" class="pill-btn" data-minutes="6">6 דק׳</button>
+              <button type="button" class="pill-btn" data-minutes="8">8 דק׳</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Future Multiplayer Teaser (clean architecture hook) -->
+        <div class="setup-footer-spacer"></div>
+        <div class="sticky-cta">
+          <button id="btnStartGame" type="button" class="btn btn-primary btn-xl">
+            <span>התחל משחק</span>
+            <span class="btn-arrow" aria-hidden="true">🚀</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: CARD REVEAL (PASS & PLAY) -->
+      <section id="screen-reveal" class="screen" aria-label="חשיפת קלפים">
+        <div class="reveal-header">
+          <div class="progress-track">
+            <div class="progress-fill" id="revealProgressBar"></div>
+          </div>
+          <div class="reveal-meta">
+            <span id="revealStepLabel">שחקן 1 מתוך 5</span>
+            <span id="revealModeBadge" class="badge badge-subtle">המתחזה</span>
+          </div>
+        </div>
+
+        <div class="pass-banner">
+          <span class="pass-label">העבר את הטלפון אל</span>
+          <h1 class="pass-player-name" id="revealPlayerName">דני</h1>
+          <p class="pass-warning">ודא שאף אחד אחר לא מציץ למסך 👀</p>
+        </div>
+
+        <div class="hold-card-wrapper">
+          <div
+            id="secretCard"
+            class="secret-card"
+            role="button"
+            tabindex="0"
+            aria-label="החזק לחוץ לחשיפת הקלף שלך"
+          >
+            <div class="secret-card-front">
+              <div class="fingerprint-ring">
+                <span class="fingerprint-icon" aria-hidden="true">👆</span>
+              </div>
+              <div class="hold-title">החזק לחוץ לחשיפה</div>
+              <div class="hold-subtitle">ברגע שתשחרר את האצבע הקלף יוסתר מיד</div>
+            </div>
+
+            <div class="secret-card-back" id="secretCardBack">
+              <div class="role-pill" id="cardRolePill">אזרח</div>
+              <div class="card-main-value" id="cardMainValue">פלאפל</div>
+              <div class="card-sub-block" id="cardSubBlock">
+                <span class="card-sub-label" id="cardSubLabel">התפקיד שלך</span>
+                <span class="card-sub-value" id="cardSubValue">בודק ביטחוני</span>
+              </div>
+              <div class="card-helper-note" id="cardHelperNote">תאר את המילה בלי להסגיר אותה יותר מדי!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reveal-footer">
+          <button id="btnNextReveal" type="button" class="btn btn-primary btn-xl" disabled>
+            <span id="btnNextRevealText">החזק קודם על הקלף כדי לצפות</span>
+          </button>
+          <button id="btnAbortRound" type="button" class="link-btn muted center-link">ביטול וחזרה להגדרות</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: DISCUSSION & TIMER -->
+      <section id="screen-discuss" class="screen" aria-label="מסך דיון">
+        <div class="card starter-card">
+          <div class="starter-label">הגרלת פותח הדיון 🎲</div>
+          <div class="starter-row">
+            <div class="starter-name" id="starterPlayerName">נועה</div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnRerollStarter" title="הגרל שוב">🔄</button>
+          </div>
+          <div class="starter-hint" id="discussModeHint">כל שחקן נותן רמז אחד או שואל שאלה — בלי להסגיר את המילה!</div>
+        </div>
+
+        <div class="card timer-card" id="timerCard">
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 180 180" aria-hidden="true">
+              <circle class="timer-bg" cx="90" cy="90" r="78" />
+              <circle class="timer-progress" id="timerRing" cx="90" cy="90" r="78" />
+            </svg>
+            <div class="timer-center">
+              <div class="timer-digits" id="timerDisplay">04:00</div>
+              <div class="timer-status" id="timerStatus">זמן דיון</div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn btn-secondary" id="btnToggleTimer">⏸ השהה</button>
+            <button type="button" class="btn btn-ghost" id="btnAddTime">+30 שנ׳</button>
+          </div>
+        </div>
+
+        <div class="card alive-card">
+          <div class="section-head">
+            <h3>משתתפים בסיבוב</h3>
+            <span class="badge badge-subtle" id="impostorsLeftBadge">1 מתחזה במשחק</span>
+          </div>
+          <div id="discussPlayersList" class="discuss-players"></div>
+        </div>
+
+        <div id="spyfallTools" class="spyfall-tools hidden">
+          <button type="button" class="btn btn-secondary btn-full" id="btnShowLocationsList">
+            🗺️ רשימת מיקומים אפשריים
+          </button>
+          <button type="button" class="btn btn-warning btn-full" id="btnEarlySpyGuess">
+            🎯 המתחזה רוצה לנחש את המיקום עכשיו
+          </button>
+        </div>
+
+        <div class="sticky-cta">
+          <button type="button" class="btn btn-danger btn-xl" id="btnGoToVote">
+            <span>עבור להצבעה והדחה</span>
+            <span aria-hidden="true">🗳️</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: VOTING -->
+      <section id="screen-vote" class="screen" aria-label="מסך הצבעה">
+        <div class="vote-header">
+          <h1>את מי מדיחים? 🗳️</h1>
+          <p class="vote-sub">בחרו את השחקן שקיבל את רוב הקולות — והחליטו בביטחון!</p>
+        </div>
+
+        <div id="voteGrid" class="vote-grid"></div>
+
+        <div class="vote-actions">
+          <button type="button" class="btn btn-danger btn-xl" id="btnConfirmEliminate" disabled>
+            בחר שחקן להדחה
+          </button>
+          <button type="button" class="btn btn-ghost btn-full" id="btnBackToDiscuss">
+            חזרה לדיון
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: ELIMINATION REVEAL & LAST GUESS -->
+      <section id="screen-elim" class="screen" aria-label="חשיפת מודח">
+        <div class="elim-card card" id="elimCard">
+          <div class="elim-badge-emoji" id="elimEmoji">🕵️</div>
+          <div class="elim-kicker" id="elimKicker">השחקן שהודח</div>
+          <h1 class="elim-player-name" id="elimPlayerName">יוסי</h1>
+          <div class="elim-verdict" id="elimVerdict">הוא היה המתחזה!</div>
+          <p class="elim-detail" id="elimDetail"></p>
+        </div>
+
+        <!-- Last Guess Box (shown for Blind Impostor or Spyfall when caught) -->
+        <div class="card last-guess-card hidden" id="lastGuessCard">
+          <div class="section-head">
+            <h3>🎯 ניחוש אחרון למתחזה!</h3>
+            <span class="badge badge-warning">הזדמנות אחרונה</span>
+          </div>
+          <p class="last-guess-desc" id="lastGuessDesc">
+            תפסתם את המתחזה, אבל יש לו ניחוש אחד אחרון! אם הוא מנחש נכון את המילה הסודית — הוא גונב את הניצחון!
+          </p>
+          <div class="last-guess-input-wrap">
+            <input type="text" id="lastGuessInput" placeholder="הקלד את הניחוש (אופציונלי)..." autocomplete="off" />
+            <div id="lastGuessSuggestions" class="guess-suggestions hidden"></div>
+          </div>
+          <div class="last-guess-buttons">
+            <button type="button" class="btn btn-warning btn-lg" id="btnGuessCorrect">
+              🔥 ניחש נכון! המתחזה ניצח
+            </button>
+            <button type="button" class="btn btn-success btn-lg" id="btnGuessWrong">
+              ❌ טעה! האזרחים ניצחו
+            </button>
+          </div>
+        </div>
+
+        <div id="elimNextActions" class="elim-actions"></div>
+      </section>
+
+      <!-- SCREEN 6: ROUND SUMMARY & SCOREBOARD -->
+      <section id="screen-summary" class="screen" aria-label="סיכום סיבוב">
+        <div class="card winner-banner" id="winnerBanner">
+          <div class="winner-emoji" id="winnerEmoji">🎉</div>
+          <h1 class="winner-title" id="winnerTitle">האזרחים ניצחו!</h1>
+          <p class="winner-reason" id="winnerReason">תפסתם את כל המתחזים בזמן.</p>
+        </div>
+
+        <div class="card secret-reveal-card">
+          <div class="section-head">
+            <h3>מה היה סוד הסיבוב?</h3>
+            <span class="badge badge-subtle" id="summaryCategoryBadge">אוכל ישראלי</span>
+          </div>
+          <div id="summarySecretContent" class="summary-secrets"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>תפקידים וניקוד בסיבוב</h3>
+          </div>
+          <ul id="summaryRolesList" class="summary-roles-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h3>🏆 טבלת ניקוד מצטברת</h3>
+            <button type="button" class="link-btn muted" id="btnResetScoresSummary">איפוס ניקוד</button>
+          </div>
+          <ol id="summaryLeaderboard" class="leaderboard-list"></ol>
+        </div>
+
+        <div class="summary-spacer"></div>
+        <div class="sticky-cta sticky-cta-dual">
+          <button type="button" class="btn btn-primary btn-xl" id="btnNewRoundQuick">
+            <span>סיבוב חדש</span>
+            <span aria-hidden="true">⚡</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-lg" id="btnBackToSetup">
+            הגדרות
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: CUSTOM PACKS & AI PREP -->
+  <div id="modalCustomPack" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="customModalTitle">✨ חבילה מותאמת אישית</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalCustomPack" aria-label="סגור">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="pairs">מילים דומות</button>
+        <button type="button" class="tab-btn" data-tab="locations">מיקומים סודיים</button>
+        <button type="button" class="tab-btn" data-tab="ai">יצירה עם AI ✨</button>
+      </div>
+
+      <!-- Tab: Custom Pairs -->
+      <div id="tab-pairs" class="tab-panel active">
+        <p class="modal-hint">הוסיפו בדיחות פרטיות, שמות של חברים או זוגות מילים משלכם. נשמר אוטומטית במכשיר.</p>
+        <form id="customPairForm" class="custom-form">
+          <input type="hidden" id="editPairId" value="" />
+          <div class="form-row-2">
+            <input type="text" id="customWordA" placeholder="מילה א׳ (למשל: פלאפל)" maxlength="36" required />
+            <input type="text" id="customWordB" placeholder="מילה ב׳ (למשל: שווארמה)" maxlength="36" required />
+          </div>
+          <div class="form-actions-row">
+            <button type="submit" class="btn btn-primary btn-sm" id="btnSaveCustomPair">+ הוסף זוג מילים</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="btnCancelEditPair">ביטול עריכה</button>
+          </div>
+        </form>
+        <ul id="customPairsList" class="custom-items-list"></ul>
+      </div>
+
+      <!-- Tab: Custom Locations -->
+      <div id="tab-locations" class="tab-panel">
+        <p class="modal-hint">הוסיפו מיקומים סודיים (למצב Spyfall) עם רשימת תפקידים מופרדים בפסיק.</p>
+        <form id="customLocationForm" class="custom-form">
+          <input type="hidden" id="editLocationId" value="" />
+          <input type="text" id="customLocName" placeholder="שם המקום (למשל: המשרד שלנו)" maxlength="40" required />
+          <input type="text" id="customLocRoles" placeholder="תפקידים בפסיק (למשל: מנהל, מתכנת, מאבטח, אורח)" required />
+          <div class="form-actions-row">
+            <button type="submit" class="btn btn-primary btn-sm" id="btnSaveCustomLoc">+ הוסף מיקום</button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="btnCancelEditLoc">ביטול עריכה</button>
+          </div>
+        </form>
+        <ul id="customLocationsList" class="custom-items-list"></ul>
+      </div>
+
+      <!-- Tab: AI Pack Generator Prep + Instant JSON Import -->
+      <div id="tab-ai" class="tab-panel">
+        <p class="modal-hint">
+          רוצים חבילה לפי נושא חופשי (למשל: ״הטיול לדרום אמריקה״ או ״החבר׳ה מהתיכון״)?
+          הקלידו נושא, העתיקו את הפרומפט לכל AI והדביקו כאן את ה-JSON — החבילה תיטען מיד!
+        </p>
+        <div class="ai-box">
+          <label class="field-label" for="aiTopicInput">נושא החבילה</label>
+          <div class="add-player-row">
+            <input type="text" id="aiTopicInput" placeholder="למשל: סדרות אנימה / החבר׳ה מהצבא / בישול" maxlength="60" />
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyAiPrompt">📋 העתק פרומפט</button>
+          </div>
+          <label class="field-label" for="aiJsonImport">ייבוא חבילה (הדבק JSON מה-AI)</label>
+          <textarea id="aiJsonImport" rows="4" placeholder='{"pairs":[["מילה 1","מילה 2"]],"locations":[{"name":"מקום","roles":["תפקיד 1","תפקיד 2"]}]}'></textarea>
+          <div class="form-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnImportAiJson">⬇️ ייבא לחבילה האישית</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnExportCustomJson">⬆️ ייצא גיבוי</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCOREBOARD -->
+  <div id="modalScores" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="scoresModalTitle">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-head">
+        <h2 id="scoresModalTitle">🏆 טבלת ניקוד מצטברת</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalScores" aria-label="סגור">✕</button>
+      </div>
+      <div class="scoring-rules-mini">
+        <span>👤 אזרחים מנצחים: <b>+2</b></span>
+        <span>🕵️ מתחזה מנצח: <b>+3</b></span>
+        <span>🎯 ניחוש אחרון: <b>+4</b></span>
+      </div>
+      <ol id="modalLeaderboard" class="leaderboard-list"></ol>
+      <div class="modal-footer-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetScoresModal">איפוס טבלת ניקוד</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalScores">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: POSSIBLE LOCATIONS (SPYFALL) -->
+  <div id="modalLocations" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="locsModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="locsModalTitle">🗺️ מיקומים אפשריים בסיבוב</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalLocations" aria-label="סגור">✕</button>
+      </div>
+      <p class="modal-hint">המיקום הסודי נמצא איפשהו ברשימה הזו (מתוך הקטגוריות שנבחרו).</p>
+      <div id="possibleLocationsGrid" class="locations-pill-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: HOW TO PLAY -->
+  <div id="modalHowTo" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="howToTitle">❓ איך משחקים?</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalHowTo" aria-label="סגור">✕</button>
+      </div>
+      <div class="howto-content">
+        <div class="howto-block">
+          <h3>🎭 מצב 1: המתחזה (מילים דומות)</h3>
+          <p>כל האזרחים מקבלים את אותה המילה (למשל <b>פלאפל</b>), והמתחזה מקבל מילה דומה ומבלבלת (למשל <b>שווארמה</b>). במצב <b>מתחזה עיוור</b> — המתחזה לא רואה מילה בכלל וצריך לאלתר!</p>
+          <p>בתורות, כל שחקן אומר משפט או מילת רמז אחת על המילה שלו. המטרה של האזרחים היא לגלות מי לא באותו כיוון — בלי להסגיר את המילה למתחזה!</p>
+        </div>
+        <div class="howto-block">
+          <h3>📍 מצב 2: מיקום סודי (Spyfall)</h3>
+          <p>כולם מקבלים את אותו המקום + תפקיד בו (למשל <b>נתב״ג — בודק ביטחוני</b>), חוץ מהמתחזה שלא יודע איפה הוא.</p>
+          <p>שואלים זה את זה שאלות קצרות (״מה לובשים לפה?״, ״יקר שם?״). האזרחים מחפשים מי נותן תשובות מתחמקות, והמתחזה מנסה להבין מה המיקום ולנחש אותו!</p>
+        </div>
+        <div class="howto-block">
+          <h3>👆 חשיפה בטוחה</h3>
+          <p>מעבירים את הטלפון מאחד לשני. <b>לוחצים ומחזיקים</b> על הקלף כדי לצפות, וברגע שעוזבים את האצבע — הקלף מוסתר מיד.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
