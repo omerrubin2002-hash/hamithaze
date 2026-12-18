@@ -70,6 +70,14 @@
               <div class="mode-title">מיקום סודי</div>
               <div class="mode-desc">כולם באותו מקום עם תפקיד — המתחזה לא יודע איפה הוא וצריך לגלות!</div>
             </button>
+            <button type="button" class="mode-card mode-card-wide" data-mode="questions" role="radio" aria-checked="false">
+              <div class="mode-wide-head">
+                <span class="mode-emoji">❓</span>
+                <span class="mode-title">שאלה סודית</span>
+                <span class="badge badge-new">חדש 🔥</span>
+              </div>
+              <div class="mode-desc">כולם עונים על שאלה אחת והמתחזה מקבל שאלה מבלבלת — ואז חושפים את השאלה האמיתית ומגלים מי ענה הזוי!</div>
+            </button>
           </div>
         </div>
 
@@ -78,6 +86,7 @@
           <div class="section-head">
             <h2>שחקנים <span id="playerCountBadge" class="badge badge-accent">0 / 12</span></h2>
             <div class="inline-actions">
+              <button type="button" class="link-btn" id="btnSaveGroup" title="שמור קבוצת שחקנים">💾 שמור קבוצה</button>
               <button type="button" class="link-btn" id="btnShufflePlayers" title="ערבב סדר שחקנים">🔀 ערבב</button>
               <button type="button" class="link-btn muted" id="btnClearPlayers" title="נקה רשימת שחקנים">נקה</button>
             </div>
@@ -93,10 +102,11 @@
             <button type="submit" class="btn btn-secondary btn-add" id="btnAddPlayer">+ הוסף</button>
           </form>
           <ul id="playersList" class="players-chips" aria-label="רשימת שחקנים"></ul>
+          <div id="savedGroupsRow" class="saved-groups-row hidden"></div>
         </div>
 
         <!-- Categories Card -->
-        <div class="card section-card">
+        <div class="card section-card" id="categoriesCard">
           <div class="section-head">
             <h2>קטגוריות תוכן</h2>
             <div class="inline-actions">
@@ -231,6 +241,16 @@
         </div>
 
         <div class="reveal-footer">
+          <div id="questionAnswerBox" class="question-answer-box hidden">
+            <label class="field-label" for="questionAnswerInput">התשובה הקצרה שלך (תיחשף בדיון מול כולם!)</label>
+            <input
+              type="text"
+              id="questionAnswerInput"
+              maxlength="60"
+              placeholder="למשל: 4 / פלאפל / עומר... (או השאר ריק לבעל פה)"
+              autocomplete="off"
+            />
+          </div>
           <button id="btnNextReveal" type="button" class="btn btn-primary btn-xl" disabled>
             <span id="btnNextRevealText">החזק קודם על הקלף כדי לצפות</span>
           </button>
@@ -240,6 +260,13 @@
 
       <!-- SCREEN 3: DISCUSSION & TIMER -->
       <section id="screen-discuss" class="screen" aria-label="מסך דיון">
+        <!-- Revealed Question & Answers Board (Questions Mode Only) -->
+        <div id="questionBoardCard" class="card question-board-card hidden">
+          <div class="question-board-label">❓ השאלה האמיתית של האזרחים</div>
+          <div class="question-board-text" id="revealedRealQuestion"></div>
+          <div id="questionAnswersGrid" class="question-answers-grid"></div>
+        </div>
+
         <div class="card starter-card">
           <div class="starter-label">הגרלת פותח הדיון 🎲</div>
           <div class="starter-row">
@@ -247,6 +274,13 @@
             <button type="button" class="btn btn-ghost btn-sm" id="btnRerollStarter" title="הגרל שוב">🔄</button>
           </div>
           <div class="starter-hint" id="discussModeHint">כל שחקן נותן רמז אחד או שואל שאלה — בלי להסגיר את המילה!</div>
+        </div>
+
+        <div class="card prompt-helper-card">
+          <div class="prompt-helper-row">
+            <span class="prompt-helper-text" id="discussionPromptText">נתקעתם? לחצו לרעיון לשאלה או רמז חכם!</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnNextPrompt">💡 רעיון</button>
+          </div>
         </div>
 
         <div class="card timer-card" id="timerCard">
@@ -298,8 +332,26 @@
       <!-- SCREEN 4: VOTING -->
       <section id="screen-vote" class="screen" aria-label="מסך הצבעה">
         <div class="vote-header">
-          <h1>את מי מדיחים? 🗳️</h1>
-          <p class="vote-sub">בחרו את השחקן שקיבל את רוב הקולות — והחליטו בביטחון!</p>
+          <h1 id="voteTitle">את מי מדיחים? 🗳️</h1>
+          <p class="vote-sub" id="voteSub">בחרו את השחקן שקיבל את רוב הקולות — והחליטו בביטחון!</p>
+        </div>
+
+        <div class="vote-mode-tabs" id="voteModeTabs">
+          <button type="button" class="tab-btn active" data-vote-mode="open">⚡ הצבעה פתוחה</button>
+          <button type="button" class="tab-btn" data-vote-mode="secret">🔒 הצבעה חשאית</button>
+        </div>
+
+        <div id="secretVoterBanner" class="card secret-voter-banner hidden">
+          <div class="secret-voter-kicker" id="secretVoterStep">מצביע 1 מתוך 5</div>
+          <div class="secret-voter-name" id="secretVoterName">עומר</div>
+          <div class="secret-voter-hint">העבר את הטלפון ובחר בחשאי במי אתה חושד!</div>
+        </div>
+
+        <div id="voteTallyCard" class="card vote-tally-card hidden">
+          <div class="section-head">
+            <h3>📊 תוצאות ההצבעה החשאית</h3>
+          </div>
+          <ul id="voteTallyList" class="vote-tally-list"></ul>
         </div>
 
         <div id="voteGrid" class="vote-grid"></div>
@@ -517,6 +569,11 @@
           <h3>📍 מצב 2: מיקום סודי (Spyfall)</h3>
           <p>כולם מקבלים את אותו המקום + תפקיד בו (למשל <b>נתב״ג — בודק ביטחוני</b>), חוץ מהמתחזה שלא יודע איפה הוא.</p>
           <p>שואלים זה את זה שאלות קצרות (״מה לובשים לפה?״, ״יקר שם?״). האזרחים מחפשים מי נותן תשובות מתחמקות, והמתחזה מנסה להבין מה המיקום ולנחש אותו!</p>
+        </div>
+        <div class="howto-block">
+          <h3>❓ מצב 3: שאלה סודית</h3>
+          <p>כל האזרחים מקבלים את אותה השאלה (למשל <b>״כמה שעות ישבת בפקק?״</b>) והמתחזה מקבל שאלה דומה ומבלבלת (למשל <b>״כמה שעות ישנת ברצף?״</b>).</p>
+          <p>כל אחד כותב תשובה קצרה — ואז חושפים על המסך את השאלה האמיתית ואת כל התשובות! עכשיו המתחזה חייב להסביר למה הוא ענה תשובה הזויה...</p>
         </div>
         <div class="howto-block">
           <h3>👆 חשיפה בטוחה</h3>
