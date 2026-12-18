@@ -267,6 +267,8 @@ textarea {
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .badge-subtle {
@@ -555,6 +557,7 @@ textarea::placeholder {
   font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .link-btn.muted {
@@ -1333,6 +1336,73 @@ textarea::placeholder {
 .wl-score-pill b {
   font-size: 1.18rem;
   color: #fbbf24;
+}
+
+.wl-stats-group {
+  display: flex;
+  gap: 6px;
+}
+
+.wl-streak-pill b {
+  color: #fb7185;
+}
+
+.wl-clue-input-wrap {
+  margin-top: 10px;
+}
+
+.wl-clue-banner {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(139, 92, 246, 0.22);
+  border: 1px solid rgba(139, 92, 246, 0.55);
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #f5f3ff;
+}
+
+.bomb-holder-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.2);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  font-size: 0.9rem;
+  color: #fef3c7;
+}
+
+.bomb-holder-banner b {
+  font-size: 1.1rem;
+  color: #ffffff;
+}
+
+.bomb-boom-board {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.bomb-boom-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(244, 63, 94, 0.16);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fecdd3;
+}
+
+.peek-player-btn.is-highlighted {
+  border-color: var(--danger);
+  background: rgba(244, 63, 94, 0.26);
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.55);
 }
 
 .wl-phase-hint {
