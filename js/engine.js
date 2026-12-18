@@ -31,12 +31,14 @@ export function getMaxImpostors(playerCount) {
  * אוסף את כל הפריטים הזמינים בהתאם למצב המשחק והקטגוריות שנבחרו.
  */
 export function getAvailablePool(mode, selectedCategories, customPack) {
-  if (mode === 'questions') {
-    return [...BUILTIN_QUESTIONS];
-  }
-
   const cats = new Set(selectedCategories && selectedCategories.length ? selectedCategories : ['all']);
   const includeAll = cats.has('all');
+
+  if (mode === 'questions') {
+    if (includeAll) return [...BUILTIN_QUESTIONS];
+    return BUILTIN_QUESTIONS.filter((q) => cats.has(q.category));
+  }
+
   const includeCustom = includeAll || cats.has('custom');
 
   const builtinSource = mode === 'spyfall' ? BUILTIN_LOCATIONS : BUILTIN_PAIRS;
@@ -96,7 +98,9 @@ export function drawNextItem(mode, selectedCategories, customPack, usedIdsMap) {
  */
 export function createRound({ players, settings, customPack, usedIds }) {
   const mode = settings.mode;
-  const draw = drawNextItem(mode, settings.categories, customPack, usedIds);
+  const activeCats =
+    mode === 'questions' ? [settings.questionCategory || 'all'] : settings.categories;
+  const draw = drawNextItem(mode, activeCats, customPack, usedIds);
   if (!draw.item) {
     throw new Error('אין תוכן זמין בקטגוריות שנבחרו. בחר קטגוריה נוספת או הוסף פריטים לחבילה האישית.');
   }
