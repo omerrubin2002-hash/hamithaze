@@ -1558,6 +1558,7 @@ function bindEvents() {
     stopTimer();
     wavelengthCtrl.stop();
     bombCtrl.stop();
+    draft20Ctrl.stop();
     feedback.tap();
     renderSetup();
     switchScreen('setup');
