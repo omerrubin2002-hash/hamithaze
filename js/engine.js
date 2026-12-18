@@ -12,6 +12,7 @@ export const SCORE_RULES = {
 };
 
 export function shuffle(list) {
+  if (!Array.isArray(list)) return [];
   const arr = [...list];
   for (let i = arr.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
