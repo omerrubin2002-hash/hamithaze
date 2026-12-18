@@ -1,0 +1,519 @@
+/**
+ * בקרים עצמאיים ומודולריים לשני משחקי המסיבה המהירים:
+ * 1. 🎯 על הסקאלה (Wavelength)
+ * 2. 💣 הפצצה (Pass the Bomb)
+ */
+import { WAVELENGTH_SPECTRUMS, BOMB_PROMPTS } from './data/party-games.js';
+import { shuffle } from './engine.js';
+import { feedback } from './feedback.js';
+
+const CX = 160;
+const CY = 164;
+const ARC_R = 134;
+const NEEDLE_R = 128;
+
+function polar(val, radius) {
+  const clamped = Math.max(0, Math.min(100, val));
+  const rad = (clamped / 100) * Math.PI;
+  return {
+    x: CX + radius * Math.cos(rad),
+    y: CY - radius * Math.sin(rad),
+  };
+}
+
+/**
+ * מחזיר SVG Path לקשת בין vLow (ימין) ל-vHigh (שמאל) על חצי המעגל העליון.
+ */
+export function buildArcPath(vLow, vHigh, radius = ARC_R) {
+  const a = Math.max(0, Math.min(100, vLow));
+  const b = Math.max(0, Math.min(100, vHigh));
+  const start = polar(b, radius); // צד שמאל יותר
+  const end = polar(a, radius); // צד ימין יותר
+  return `M ${start.x.toFixed(1)} ${start.y.toFixed(1)} A ${radius} ${radius} 0 0 1 ${end.x.toFixed(1)} ${end.y.toFixed(1)}`;
+}
+
+export function evaluateWavelengthScore(target, guess) {
+  const diff = Math.abs(target - guess);
+  if (diff <= 4) {
+    return { points: 4, tier: 'hit-bull', emoji: '🎯🔥', title: 'בול בפוני! +4 נק׳', sub: 'פגעתם בדיוק במרכז המטרה!' };
+  }
+  if (diff <= 9.5) {
+    return { points: 3, tier: 'hit-mid', emoji: '⚡', title: 'קרוב אש! +3 נק׳', sub: `סטייה של ${Math.round(diff)} אחוזים בלבד.` };
+  }
+  if (diff <= 16) {
+    return { points: 2, tier: 'hit-outer', emoji: '👍', title: 'באזור! +2 נק׳', sub: `סטייה של ${Math.round(diff)} אחוזים — יפה מאוד!` };
+  }
+  return { points: 0, tier: 'hit-miss', emoji: '😬', title: 'פספוס! 0 נק׳', sub: `המטרה הייתה ב-${Math.round(target)}% (ניחשתם ${Math.round(guess)}%).` };
+}
+
+// ============================================================
+// CONTROLLER 1: WAVELENGTH (על הסקאלה)
+// ============================================================
+export function createWavelengthController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  launchConfetti,
+  onExit,
+}) {
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    psychicName: $('wlPsychicName'),
+    teamScore: $('wlTeamScore'),
+    phaseHint: $('wlPhaseHint'),
+    poleRight: $('wlPoleRight'),
+    poleLeft: $('wlPoleLeft'),
+    btnSwapAxis: $('wlBtnSwapAxis'),
+    dialWrap: $('wlDialWrap'),
+    targetGroup: $('wlTargetGroup'),
+    arcOuter: $('wlArcOuter'),
+    arcMid: $('wlArcMid'),
+    arcBull: $('wlArcBull'),
+    needleLine: $('wlNeedleLine'),
+    coverBadge: $('wlCoverBadge'),
+    sliderWrap: $('wlSliderWrap'),
+    slider: $('wlSlider'),
+    sliderRightLabel: $('wlSliderRightLabel'),
+    sliderLeftLabel: $('wlSliderLeftLabel'),
+    sliderValue: $('wlSliderValue'),
+    resultBox: $('wlResultBox'),
+    resultEmoji: $('wlResultEmoji'),
+    resultTitle: $('wlResultTitle'),
+    resultSub: $('wlResultSub'),
+    btnHoldPeek: $('wlBtnHoldPeek'),
+    btnReadyForGuess: $('wlBtnReadyForGuess'),
+    btnLockGuess: $('wlBtnLockGuess'),
+    btnNextTurn: $('wlBtnNextTurn'),
+    btnExit: $('wlBtnExit'),
+  };
+
+  let deck = [];
+  let psychicIdx = 0;
+  let teamScore = 0;
+  let phase = 'peek'; // 'peek' | 'guess' | 'reveal'
+  let currentAxis = WAVELENGTH_SPECTRUMS[0];
+  let targetValue = 50;
+  let guessValue = 50;
+  let hasPeeked = false;
+
+  function drawAxis() {
+    if (deck.length === 0) {
+      deck = shuffle(WAVELENGTH_SPECTRUMS);
+    }
+    const pair = deck.pop();
+    return Math.random() < 0.5 ? pair : [pair[1], pair[0]];
+  }
+
+  function updateNeedle(val) {
+    guessValue = Math.max(0, Math.min(100, Math.round(val)));
+    const tip = polar(guessValue, NEEDLE_R);
+    dom.needleLine.setAttribute('x2', tip.x.toFixed(1));
+    dom.needleLine.setAttribute('y2', tip.y.toFixed(1));
+    dom.slider.value = String(guessValue);
+    dom.sliderValue.textContent = `${guessValue}%`;
+  }
+
+  function renderTargetArcs() {
+    dom.arcOuter.setAttribute('d', buildArcPath(targetValue - 16, targetValue + 16));
+    dom.arcMid.setAttribute('d', buildArcPath(targetValue - 9.5, targetValue + 9.5));
+    dom.arcBull.setAttribute('d', buildArcPath(targetValue - 4, targetValue + 4));
+  }
+
+  function setupTurn(keepAxis = false) {
+    const players = state.players.length ? state.players : [{ name: 'מנחה' }];
+    const psychic = players[psychicIdx % players.length];
+
+    if (!keepAxis) {
+      currentAxis = drawAxis();
+    }
+    targetValue = 14 + Math.floor(Math.random() * 73); // 14..86
+    phase = 'peek';
+    hasPeeked = false;
+
+    dom.psychicName.textContent = psychic.name;
+    dom.teamScore.textContent = String(teamScore);
+    dom.poleRight.textContent = currentAxis[0];
+    dom.poleLeft.textContent = currentAxis[1];
+    dom.sliderRightLabel.textContent = currentAxis[0];
+    dom.sliderLeftLabel.textContent = currentAxis[1];
+
+    renderTargetArcs();
+    updateNeedle(50);
+
+    dom.targetGroup.classList.add('hidden');
+    dom.coverBadge.classList.remove('hidden');
+    dom.coverBadge.textContent = '🔒 המטרה מוסתרת';
+    dom.sliderWrap.classList.add('hidden');
+    dom.resultBox.classList.add('hidden');
+    dom.btnSwapAxis.classList.remove('hidden');
+
+    dom.phaseHint.textContent =
+      `העבר ל-${psychic.name}! החזק לחוץ כדי לראות איפה המטרה הסודית — ותחשוב על רמז אחד חד!`;
+
+    dom.btnHoldPeek.classList.remove('hidden');
+    dom.btnReadyForGuess.classList.remove('hidden');
+    dom.btnReadyForGuess.disabled = true;
+    dom.btnLockGuess.classList.add('hidden');
+    dom.btnNextTurn.classList.add('hidden');
+  }
+
+  function enterGuessPhase() {
+    phase = 'guess';
+    dom.targetGroup.classList.add('hidden');
+    dom.coverBadge.classList.add('hidden');
+    dom.sliderWrap.classList.remove('hidden');
+    dom.btnSwapAxis.classList.add('hidden');
+    dom.btnHoldPeek.classList.add('hidden');
+    dom.btnReadyForGuess.classList.add('hidden');
+    dom.btnLockGuess.classList.remove('hidden');
+    dom.phaseHint.textContent =
+      'המנחה אומר רמז אחד בקול! עכשיו שאר הקבוצה מזיזה את המחוג ונועלת ניחוש 🎯';
+    feedback.nextPlayer();
+  }
+
+  function lockAndReveal() {
+    phase = 'reveal';
+    const res = evaluateWavelengthScore(targetValue, guessValue);
+    teamScore += res.points;
+    dom.teamScore.textContent = String(teamScore);
+
+    // עדכון טבלת הניקוד המצטברת למנחה הסיבוב
+    if (res.points > 0 && state.players.length > 0) {
+      const psychic = state.players[psychicIdx % state.players.length];
+      const prev = state.scores[psychic.name] || { points: 0, wins: 0, rounds: 0, impostorWins: 0, civilianWins: 0 };
+      state.scores[psychic.name] = {
+        ...prev,
+        points: prev.points + res.points,
+        wins: prev.wins + (res.points >= 3 ? 1 : 0),
+        rounds: prev.rounds + 1,
+      };
+      persist();
+    }
+
+    dom.targetGroup.classList.remove('hidden');
+    dom.sliderWrap.classList.add('hidden');
+    dom.btnLockGuess.classList.add('hidden');
+    dom.btnNextTurn.classList.remove('hidden');
+
+    dom.resultBox.className = `wl-result-box ${res.tier}`;
+    dom.resultEmoji.textContent = res.emoji;
+    dom.resultTitle.textContent = res.title;
+    dom.resultSub.textContent = res.sub;
+    dom.phaseHint.textContent =
+      res.points >= 3 ? 'איזה תיאום מוחות מטורף!! 🔥' : 'יאללה, לתור המנחה הבא!';
+
+    if (res.points >= 3) {
+      feedback.winCivilians();
+      launchConfetti(true);
+    } else if (res.points > 0) {
+      feedback.reveal();
+    } else {
+      feedback.dramatic(false);
+    }
+  }
+
+  // Event bindings
+  const startPeek = (e) => {
+    if (phase !== 'peek') return;
+    if (e && e.cancelable) e.preventDefault();
+    dom.targetGroup.classList.remove('hidden');
+    dom.coverBadge.classList.add('hidden');
+    feedback.reveal();
+    if (!hasPeeked) {
+      hasPeeked = true;
+      dom.btnReadyForGuess.disabled = false;
+    }
+  };
+
+  const endPeek = () => {
+    if (phase !== 'peek') return;
+    dom.targetGroup.classList.add('hidden');
+    dom.coverBadge.classList.remove('hidden');
+  };
+
+  dom.btnHoldPeek.addEventListener('pointerdown', startPeek);
+  dom.btnHoldPeek.addEventListener('pointerup', endPeek);
+  dom.btnHoldPeek.addEventListener('pointercancel', endPeek);
+  dom.btnHoldPeek.addEventListener('pointerleave', endPeek);
+  dom.btnHoldPeek.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('blur', endPeek);
+
+  dom.btnSwapAxis.addEventListener('click', () => {
+    if (phase !== 'peek') return;
+    feedback.tap();
+    currentAxis = drawAxis();
+    setupTurn(true);
+    showToast('הציר הוחלף 🔀', 1200);
+  });
+
+  dom.btnReadyForGuess.addEventListener('click', enterGuessPhase);
+
+  dom.slider.addEventListener('input', () => {
+    if (phase !== 'guess') return;
+    updateNeedle(Number(dom.slider.value));
+  });
+
+  // Allow direct tap/drag on SVG dial too
+  const handleDialPointer = (e) => {
+    if (phase !== 'guess') return;
+    const rect = dom.dialWrap.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * 320;
+    const relY = ((e.clientY - rect.top) / rect.height) * 184;
+    const dx = relX - CX;
+    const dy = Math.max(0, CY - relY);
+    const angle = Math.atan2(dy, dx);
+    const val = (angle / Math.PI) * 100;
+    updateNeedle(val);
+  };
+
+  let draggingDial = false;
+  dom.dialWrap.addEventListener('pointerdown', (e) => {
+    if (phase !== 'guess') return;
+    draggingDial = true;
+    handleDialPointer(e);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (draggingDial) handleDialPointer(e);
+  });
+  window.addEventListener('pointerup', () => {
+    draggingDial = false;
+  });
+
+  dom.btnLockGuess.addEventListener('click', lockAndReveal);
+
+  dom.btnNextTurn.addEventListener('click', () => {
+    psychicIdx += 1;
+    feedback.nextPlayer();
+    setupTurn(false);
+  });
+
+  dom.btnExit.addEventListener('click', () => {
+    feedback.tap();
+    onExit();
+  });
+
+  return {
+    start() {
+      teamScore = 0;
+      psychicIdx = 0;
+      setupTurn(false);
+      switchScreen('wavelength');
+    },
+    stop() {
+      draggingDial = false;
+    },
+  };
+}
+
+// ============================================================
+// CONTROLLER 2: PASS THE BOMB (הפצצה!)
+// ============================================================
+export function createBombController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  escapeHtml,
+  onExit,
+}) {
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    stageCard: $('bombStageCard'),
+    speedBadge: $('bombSpeedBadge'),
+    comboBadge: $('bombComboBadge'),
+    emoji: $('bombEmoji'),
+    promptLabel: $('bombPromptLabel'),
+    promptText: $('bombPromptText'),
+    readyTools: $('bombReadyTools'),
+    btnSkipPrompt: $('bombBtnSkipPrompt'),
+    loserBox: $('bombLoserBox'),
+    loserGrid: $('bombLoserGrid'),
+    btnIgnite: $('bombBtnIgnite'),
+    btnPass: $('bombBtnPass'),
+    btnNextRound: $('bombBtnNextRound'),
+    btnExit: $('bombBtnExit'),
+  };
+
+  let deck = [];
+  let currentPrompt = null;
+  let running = false;
+  let passes = 0;
+  let fuseEndAt = 0;
+  let fuseTotalMs = 30000;
+  let tickTimerId = null;
+  let explosionTimerId = null;
+  let loserRecorded = false;
+
+  const SPEED_RANGES = {
+    fast: { min: 12000, max: 24000, label: '⚡ פתיל קצר' },
+    normal: { min: 20000, max: 42000, label: '💣 פתיל רגיל' },
+    long: { min: 30000, max: 55000, label: '⏳ פתיל ארוך' },
+  };
+
+  function clearTimers() {
+    running = false;
+    if (tickTimerId) {
+      clearTimeout(tickTimerId);
+      tickTimerId = null;
+    }
+    if (explosionTimerId) {
+      clearTimeout(explosionTimerId);
+      explosionTimerId = null;
+    }
+  }
+
+  function getFilteredPool() {
+    const f = state.settings.bombFilter || 'all';
+    if (f === 'funny') return BOMB_PROMPTS.filter((p) => p.cat === 'funny');
+    if (f === 'letters') return BOMB_PROMPTS.filter((p) => p.cat === 'letters');
+    return BOMB_PROMPTS;
+  }
+
+  function drawPrompt() {
+    if (deck.length === 0) {
+      deck = shuffle(getFilteredPool());
+    }
+    return deck.pop();
+  }
+
+  function prepareRound() {
+    clearTimers();
+    passes = 0;
+    loserRecorded = false;
+    currentPrompt = drawPrompt();
+
+    const speedKey = state.settings.bombSpeed || 'normal';
+    const cfg = SPEED_RANGES[speedKey] || SPEED_RANGES.normal;
+
+    dom.stageCard.className = 'card bomb-stage-card';
+    dom.speedBadge.textContent = cfg.label;
+    dom.comboBadge.textContent = '🔥 העברות: 0';
+    dom.emoji.textContent = '💣';
+    dom.promptLabel.textContent = 'האתגר לסיבוב הזה:';
+    dom.promptText.textContent = currentPrompt.text;
+
+    dom.readyTools.classList.remove('hidden');
+    dom.loserBox.classList.add('hidden');
+    dom.btnIgnite.classList.remove('hidden');
+    dom.btnPass.classList.add('hidden');
+    dom.btnNextRound.classList.add('hidden');
+  }
+
+  function scheduleNextTick() {
+    if (!running) return;
+    const leftMs = fuseEndAt - Date.now();
+    if (leftMs <= 0) return;
+
+    const progress = Math.max(0, Math.min(1, 1 - leftMs / fuseTotalMs));
+    dom.stageCard.classList.toggle('is-urgent', progress > 0.68);
+    feedback.bombTick(progress);
+
+    // קצב התקתוק מואץ בהדרגה מ-850ms ל-190ms
+    const nextDelay = Math.round(850 - progress * 660);
+    tickTimerId = setTimeout(scheduleNextTick, nextDelay);
+  }
+
+  function igniteBomb() {
+    clearTimers();
+    const speedKey = state.settings.bombSpeed || 'normal';
+    const cfg = SPEED_RANGES[speedKey] || SPEED_RANGES.normal;
+
+    fuseTotalMs = cfg.min + Math.floor(Math.random() * (cfg.max - cfg.min));
+    fuseEndAt = Date.now() + fuseTotalMs;
+    running = true;
+    passes = 0;
+
+    dom.stageCard.className = 'card bomb-stage-card is-ticking';
+    dom.emoji.textContent = '🧨';
+    dom.promptLabel.textContent = 'זרקו תשובה והעבירו מהר!!';
+    dom.readyTools.classList.add('hidden');
+    dom.btnIgnite.classList.add('hidden');
+    dom.btnPass.classList.remove('hidden');
+
+    scheduleNextTick();
+    explosionTimerId = setTimeout(explodeBomb, fuseTotalMs);
+  }
+
+  function explodeBomb() {
+    clearTimers();
+    feedback.bombExplode();
+
+    dom.stageCard.className = 'card bomb-stage-card is-exploded';
+    dom.emoji.textContent = '💥';
+    dom.promptLabel.textContent = `הפצצה התפוצצה אחרי ${passes} העברות!`;
+    dom.btnPass.classList.add('hidden');
+    dom.btnNextRound.classList.remove('hidden');
+
+    if (state.players.length >= 2) {
+      dom.loserBox.classList.remove('hidden');
+      dom.loserGrid.innerHTML = state.players
+        .map(
+          (p) =>
+            `<button type="button" class="peek-player-btn" data-bomb-loser="${escapeHtml(p.name)}">💥 ${escapeHtml(p.name)}</button>`
+        )
+        .join('');
+    }
+  }
+
+  // Event bindings
+  dom.btnSkipPrompt.addEventListener('click', () => {
+    if (running) return;
+    feedback.tap();
+    currentPrompt = drawPrompt();
+    dom.promptText.textContent = currentPrompt.text;
+  });
+
+  dom.btnIgnite.addEventListener('click', igniteBomb);
+
+  dom.btnPass.addEventListener('click', () => {
+    if (!running) return;
+    passes += 1;
+    dom.comboBadge.textContent = `🔥 העברות: ${passes}`;
+    feedback.bombPass();
+  });
+
+  dom.loserGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-bomb-loser]');
+    if (!btn || loserRecorded) return;
+    loserRecorded = true;
+    const loserName = btn.dataset.bombLoser;
+
+    for (const p of state.players) {
+      const prev = state.scores[p.name] || { points: 0, wins: 0, rounds: 0, impostorWins: 0, civilianWins: 0 };
+      const survived = p.name !== loserName;
+      state.scores[p.name] = {
+        ...prev,
+        points: prev.points + (survived ? 1 : 0),
+        wins: prev.wins + (survived ? 1 : 0),
+        rounds: prev.rounds + 1,
+      };
+    }
+    persist();
+    feedback.winCivilians();
+    dom.loserBox.classList.add('hidden');
+    showToast(`💥 ${loserName} התפוצץ! כל השאר קיבלו +1 נק׳ בטבלה!`, 2800);
+  });
+
+  dom.btnNextRound.addEventListener('click', () => {
+    feedback.tap();
+    prepareRound();
+  });
+
+  dom.btnExit.addEventListener('click', () => {
+    clearTimers();
+    feedback.tap();
+    onExit();
+  });
+
+  return {
+    start() {
+      deck = [];
+      prepareRound();
+      switchScreen('bomb');
+    },
+    stop() {
+      clearTimers();
+    },
+  };
+}
