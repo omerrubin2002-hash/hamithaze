@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamithaze-v1';
+const CACHE_NAME = 'hamithaze-v2';
 
 const CORE_ASSETS = [
   './',
