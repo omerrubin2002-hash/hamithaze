@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamithaze-v9';
+const CACHE_NAME = 'hamithaze-v10';
 
 const CORE_ASSETS = [
   './',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './js/feedback.js',
   './js/transport.js',
   './js/ai-pack.js',
+  './js/nano-banana.js',
   './js/party-modes.js',
   './js/data/categories.js',
   './js/data/pairs.js',
