@@ -88,7 +88,6 @@
             <button type="button" class="mode-card mode-card-party" data-mode="wavelength" role="radio" aria-checked="false">
               <div class="mode-wide-head">
                 <span class="mode-emoji">🎯</span>
-                <span class="badge badge-new">חדש 🔥</span>
               </div>
               <div class="mode-title">על הסקאלה</div>
               <div class="mode-desc">Wavelength — המנחה נותן רמז אחד, הקבוצה מכוונת את המחוג למטרה הסודית!</div>
@@ -96,10 +95,17 @@
             <button type="button" class="mode-card mode-card-party" data-mode="bomb" role="radio" aria-checked="false">
               <div class="mode-wide-head">
                 <span class="mode-emoji">💣</span>
-                <span class="badge badge-new">חדש 🔥</span>
               </div>
               <div class="mode-title">הפצצה!</div>
               <div class="mode-desc">פתיל סודי מתקתק! זורקים תשובה ומעבירים מהר לפני שהפצצה מתפוצצת בידיים!</div>
+            </button>
+            <button type="button" class="mode-card mode-card-party mode-card-wide" data-mode="draft20" role="radio" aria-checked="false">
+              <div class="mode-wide-head">
+                <span class="mode-emoji">💵</span>
+                <span class="mode-title">משחק ה-20 דולר</span>
+                <span class="badge badge-new">חדש ויראלי 🔥</span>
+              </div>
+              <div class="mode-desc">לכל שחקן תקציב $20! פריטים עולים אחד-אחד למכירה פומבית — הציעו מחיר ובנו את ההרכב הכי מטורף!</div>
             </button>
           </div>
         </div>
@@ -220,14 +226,37 @@
 
           <div class="setting-row hidden" id="bombFilterRow">
             <div class="setting-info">
-              <div class="setting-label">סוג אתגרים</div>
-              <div class="setting-sub">קטגוריות ישראליות, אתגרי אותיות או מעורבב</div>
+              <div class="setting-label">קטגוריית אתגרים</div>
+              <div class="setting-sub">בחר סגנון אתגרים לסיבוב</div>
             </div>
-            <div class="timer-pills" id="bombFilterOptions" role="group" aria-label="סוג אתגרי פצצה">
-              <button type="button" class="pill-btn active" data-bfilter="all">🎲 הכול</button>
-              <button type="button" class="pill-btn" data-bfilter="funny">😂 מצחיק</button>
-              <button type="button" class="pill-btn" data-bfilter="spicy">🔥 חריף</button>
-              <button type="button" class="pill-btn" data-bfilter="letters">🔤 אותיות</button>
+            <div class="timer-pills" id="bombFilterOptions" role="group" aria-label="סוג אתגרי פצצה"></div>
+          </div>
+
+          <div class="setting-row hidden" id="wlCategoryRow">
+            <div class="setting-info">
+              <div class="setting-label">קטגוריית סקאלות 🎯</div>
+              <div class="setting-sub">90 צירים ישראליים ב-4 קטגוריות</div>
+            </div>
+            <div class="timer-pills" id="wlCategoryOptions" role="group" aria-label="קטגוריית על הסקאלה"></div>
+          </div>
+
+          <div class="setting-row hidden" id="draft20ThemeRow">
+            <div class="setting-info">
+              <div class="setting-label">נושא המכירה הפומבית 💵</div>
+              <div class="setting-sub">12 נושאים ישראליים — או הגרלה אקראית</div>
+            </div>
+          </div>
+          <div id="draft20ThemeGrid" class="categories-grid hidden" style="margin-bottom:10px;"></div>
+
+          <div class="setting-row hidden" id="draft20CapRow">
+            <div class="setting-info">
+              <div class="setting-label">מקסימום פריטים לשחקן</div>
+              <div class="setting-sub">תקציב קבוע: $20 לכל שחקן</div>
+            </div>
+            <div class="segmented" id="draft20CapGroup" role="group" aria-label="מקסימום פריטים">
+              <button type="button" class="seg-btn" data-dcap="4">4</button>
+              <button type="button" class="seg-btn active" data-dcap="5">5</button>
+              <button type="button" class="seg-btn" data-dcap="6">6</button>
             </div>
           </div>
         </div>
@@ -646,6 +675,80 @@
         </div>
       </section>
 
+      <!-- SCREEN 9: $20 DRAFT (משחק ה-20 דולר) -->
+      <section id="screen-draft20" class="screen" aria-label="משחק ה-20 דולר">
+        <div class="card d20-header-card">
+          <div class="d20-top-row">
+            <div>
+              <div class="d20-kicker">💵 מכירה פומבית — תקציב $20</div>
+              <div class="d20-theme-name" id="d20ThemeName">🍽️ ארוחת הערב המושלמת</div>
+            </div>
+            <span class="badge badge-accent" id="d20LotCounter">פריט 1 / 14</span>
+          </div>
+          <div class="d20-theme-desc" id="d20ThemeDesc">בנו עם $20 את ההרכב הכי מטורף!</div>
+        </div>
+
+        <!-- Auction Live Phase -->
+        <div id="d20AuctionStage" class="d20-stage">
+          <div class="card d20-item-card" id="d20ItemCard">
+            <span class="badge badge-warning" id="d20ItemTag">יוקרה</span>
+            <div class="d20-item-emoji" id="d20ItemEmoji">🥩</div>
+            <h1 class="d20-item-title" id="d20ItemName">סטייק אנטריקוט עסיסי</h1>
+            <div class="d20-bid-box" id="d20BidBox">
+              <span id="d20BidStatus">לחצו על שחקן כדי לפתוח בהצעה מ-$1!</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>מי מציע עכשיו? 🙋</h3>
+              <button type="button" class="link-btn muted" id="d20BtnResetBid">אפס הצעה</button>
+            </div>
+            <div id="d20BiddersGrid" class="d20-bidders-grid"></div>
+            <div id="d20BumpRow" class="d20-bump-row hidden">
+              <button type="button" class="pill-btn" data-bump="1">+$1</button>
+              <button type="button" class="pill-btn" data-bump="2">+$2</button>
+              <button type="button" class="pill-btn" data-bump="5">+$5</button>
+              <button type="button" class="pill-btn" data-bump="allin">🔥 All-In</button>
+            </div>
+          </div>
+
+          <div class="d20-auction-actions">
+            <button type="button" class="btn btn-success btn-xl" id="d20BtnSold" disabled>
+              🔨 נמכר! (בחר מציע קודם)
+            </button>
+            <div class="d20-secondary-row">
+              <button type="button" class="btn btn-secondary" id="d20BtnSkip">⏭️ דלג פריט</button>
+              <button type="button" class="btn btn-ghost" id="d20BtnFinishEarly">🏆 סיים להצבעה</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h3>🛒 מה כל אחד קנה עד עכשיו</h3>
+            </div>
+            <div id="d20LiveInventories" class="d20-inventories"></div>
+          </div>
+        </div>
+
+        <!-- Final Showdown Phase -->
+        <div id="d20ShowdownStage" class="d20-stage hidden">
+          <div class="card d20-showdown-banner" id="d20ShowdownBanner">
+            <div class="winner-emoji" id="d20ShowdownEmoji">🏆</div>
+            <h2 class="d20-showdown-title" id="d20ShowdownTitle">זמן לשפוט — למי יצאה התוצאה הכי טובה?!</h2>
+            <p class="d20-showdown-sub" id="d20ShowdownSub">השוו בין כל ההרכבים ובחרו מנצח שיקבל +3 נק׳ בטבלת הניקוד!</p>
+          </div>
+
+          <div id="d20FinalCards" class="d20-final-cards"></div>
+
+          <div class="d20-showdown-actions">
+            <button type="button" class="btn btn-secondary btn-full" id="d20BtnShare">📤 שתף תוצאות לוואטסאפ</button>
+            <button type="button" class="btn btn-primary btn-xl" id="d20BtnPlayAgain">💵 סיבוב 20$ חדש (נושא חדש) ⚡</button>
+            <button type="button" class="btn btn-ghost btn-full" id="d20BtnExit">חזרה לתפריט המשחקים</button>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -781,6 +884,11 @@
         <div class="howto-block">
           <h3>💣 מצב 5: הפצצה!</h3>
           <p>מדליקים פתיל סודי שמתקתק בקצב עולה. על המסך מופיעה קטגוריה (למשל <b>״תירוצים לאחר לעבודה״</b>). כל שחקן זורק תשובה, לוחץ על הכפתור ומעביר מהר — מי שהפצצה מתפוצצת אצלו בידיים מפסיד את הסיבוב!</p>
+        </div>
+        <div class="howto-block">
+          <h3>💵 מצב 6: משחק ה-20 דולר ($20 Draft)</h3>
+          <p>לכל שחקן יש <b>תקציב של $20</b>. בוחרים נושא (למשל <b>ארוחת הערב המושלמת</b> או <b>אפוקליפסת זומבים</b>), ופריטים עולים אחד-אחד למכירה פומבית!</p>
+          <p>צועקים הצעות מחיר, לוחצים על שם המציע וסוגרים ב-<b>״🔨 נמכר!״</b>. בסוף משווים את ההרכבים של כולם ומכתירים מנצח!</p>
         </div>
         <div class="howto-block">
           <h3>👆 חשיפה בטוחה</h3>
