@@ -4,6 +4,7 @@
 import { CATEGORIES, getCategoryName, getCategoryEmoji } from './data/categories.js';
 import { BUILTIN_PAIRS } from './data/pairs.js';
 import { BUILTIN_LOCATIONS } from './data/locations.js';
+import { DISCUSSION_PROMPTS } from './data/questions.js';
 import { loadAppState, saveAppState, generateId } from './storage.js';
 import { feedback } from './feedback.js';
 import { LocalPassAndPlayTransport } from './transport.js';
@@ -39,6 +40,14 @@ let timerIntervalId = null;
 let toastTimerId = null;
 let scoresAppliedForRoundId = null;
 let isEarlySpyGuessMode = false;
+let wakeLockSentinel = null;
+let promptCycleIndex = 0;
+
+// Secret voting state
+let voteMode = 'open'; // 'open' | 'secret'
+let secretVoterIndex = 0;
+let secretVotes = {}; // { voterId: targetId }
+let secretVotingDone = false;
 
 // ============================================================
 // DOM REFERENCES
@@ -70,8 +79,11 @@ const el = {
   playerNameInput: $('playerNameInput'),
   playersList: $('playersList'),
   playerCountBadge: $('playerCountBadge'),
+  btnSaveGroup: $('btnSaveGroup'),
   btnShufflePlayers: $('btnShufflePlayers'),
   btnClearPlayers: $('btnClearPlayers'),
+  savedGroupsRow: $('savedGroupsRow'),
+  categoriesCard: $('categoriesCard'),
   categoriesGrid: $('categoriesGrid'),
   poolStatus: $('poolStatus'),
   btnOpenCustomFromCats: $('btnOpenCustomFromCats'),
@@ -99,14 +111,21 @@ const el = {
   cardSubLabel: $('cardSubLabel'),
   cardSubValue: $('cardSubValue'),
   cardHelperNote: $('cardHelperNote'),
+  questionAnswerBox: $('questionAnswerBox'),
+  questionAnswerInput: $('questionAnswerInput'),
   btnNextReveal: $('btnNextReveal'),
   btnNextRevealText: $('btnNextRevealText'),
   btnAbortRound: $('btnAbortRound'),
 
   // Discuss
+  questionBoardCard: $('questionBoardCard'),
+  revealedRealQuestion: $('revealedRealQuestion'),
+  questionAnswersGrid: $('questionAnswersGrid'),
   starterPlayerName: $('starterPlayerName'),
   btnRerollStarter: $('btnRerollStarter'),
   discussModeHint: $('discussModeHint'),
+  discussionPromptText: $('discussionPromptText'),
+  btnNextPrompt: $('btnNextPrompt'),
   timerCard: $('timerCard'),
   timerRing: $('timerRing'),
   timerDisplay: $('timerDisplay'),
@@ -122,6 +141,14 @@ const el = {
   btnGoToVote: $('btnGoToVote'),
 
   // Vote
+  voteTitle: $('voteTitle'),
+  voteSub: $('voteSub'),
+  voteModeTabs: $('voteModeTabs'),
+  secretVoterBanner: $('secretVoterBanner'),
+  secretVoterStep: $('secretVoterStep'),
+  secretVoterName: $('secretVoterName'),
+  voteTallyCard: $('voteTallyCard'),
+  voteTallyList: $('voteTallyList'),
   voteGrid: $('voteGrid'),
   btnConfirmEliminate: $('btnConfirmEliminate'),
   btnBackToDiscuss: $('btnBackToDiscuss'),
@@ -225,6 +252,12 @@ function switchScreen(name) {
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
 
+  if (name === 'discuss') {
+    acquireWakeLock();
+  } else {
+    releaseWakeLock();
+  }
+
   const subtitles = {
     setup: 'משחק מסיבות בעברית',
     reveal: 'חשיפת קלפים אישית',
@@ -234,6 +267,30 @@ function switchScreen(name) {
     summary: 'סיכום סיבוב וניקוד',
   };
   el.topbarSubtitle.textContent = subtitles[name] || 'משחק מסיבות בעברית';
+}
+
+async function acquireWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !wakeLockSentinel) {
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel.addEventListener('release', () => {
+        wakeLockSentinel = null;
+      });
+    }
+  } catch {
+    // unsupported or denied
+  }
+}
+
+function releaseWakeLock() {
+  try {
+    if (wakeLockSentinel) {
+      wakeLockSentinel.release();
+      wakeLockSentinel = null;
+    }
+  } catch {
+    // ignore
+  }
 }
 
 function openModal(modalEl) {
@@ -310,12 +367,14 @@ function renderPlayers() {
       .map(
         (p) => `
       <li class="player-chip">
-        <span>${escapeHtml(p.name)}</span>
+        <span class="player-chip-name" data-rename-player="${escapeHtml(p.id)}" title="לחץ לשינוי שם">${escapeHtml(p.name)}</span>
         <button type="button" class="player-chip-remove" data-remove-player="${escapeHtml(p.id)}" aria-label="הסר את ${escapeHtml(p.name)}">✕</button>
       </li>`
       )
       .join('');
   }
+
+  renderSavedGroups();
 
   // עדכון מגבלת מתחזים בהתאם לכמות השחקנים
   const maxImp = getMaxImpostors(players.length);
@@ -342,6 +401,27 @@ function renderPlayers() {
   renderModeSelector();
 }
 
+function renderSavedGroups() {
+  const groups = state.playerGroups || [];
+  if (groups.length === 0) {
+    el.savedGroupsRow.classList.add('hidden');
+    el.savedGroupsRow.innerHTML = '';
+    return;
+  }
+  el.savedGroupsRow.classList.remove('hidden');
+  el.savedGroupsRow.innerHTML =
+    `<span class="hint-text">קבוצות שמורות:</span>` +
+    groups
+      .map(
+        (g) => `
+        <span class="saved-group-pill" data-load-group="${escapeHtml(g.id)}">
+          <span>👥 ${escapeHtml(g.name)} (${g.players.length})</span>
+          <button type="button" class="saved-group-del" data-del-group="${escapeHtml(g.id)}" aria-label="מחק קבוצה">✕</button>
+        </span>`
+      )
+      .join('');
+}
+
 function getCategoryCount(catId) {
   const mode = state.settings.mode;
   const builtin = mode === 'spyfall' ? BUILTIN_LOCATIONS : BUILTIN_PAIRS;
@@ -353,6 +433,24 @@ function getCategoryCount(catId) {
 }
 
 function renderCategories() {
+  const mode = state.settings.mode;
+  const pool = getAvailablePool(mode, state.settings.categories, state.customPack);
+  const usedSet = new Set(state.usedIds[mode] || []);
+  const playedInPool = pool.filter((item) => usedSet.has(item.id)).length;
+
+  if (mode === 'questions') {
+    el.categoriesGrid.classList.add('hidden');
+    el.btnOpenCustomFromCats.classList.add('hidden');
+    el.poolStatus.innerHTML = `
+      <span>❓ זמינות: <b>${pool.length}</b> שאלות ישראליות מצחיקות</span>
+      <span>שוחקו: ${playedInPool} / ${pool.length}</span>
+    `;
+    return;
+  }
+
+  el.categoriesGrid.classList.remove('hidden');
+  el.btnOpenCustomFromCats.classList.remove('hidden');
+
   const selected = new Set(state.settings.categories);
 
   el.categoriesGrid.innerHTML = CATEGORIES.map((cat) => {
@@ -366,11 +464,7 @@ function renderCategories() {
       </button>`;
   }).join('');
 
-  const pool = getAvailablePool(state.settings.mode, state.settings.categories, state.customPack);
-  const usedSet = new Set(state.usedIds[state.settings.mode] || []);
-  const playedInPool = pool.filter((item) => usedSet.has(item.id)).length;
-  const unit = state.settings.mode === 'spyfall' ? 'מיקומים' : 'זוגות מילים';
-
+  const unit = mode === 'spyfall' ? 'מיקומים' : 'זוגות מילים';
   el.poolStatus.innerHTML = `
     <span>זמינים בסיבוב: <b>${pool.length}</b> ${unit}</span>
     <span>שוחקו: ${playedInPool} / ${pool.length}</span>
@@ -474,6 +568,13 @@ function populateSecretCard(cardDom, card) {
       cardDom.helperNote.textContent =
         'תן רמז חכם שמראה שאתה יודע את המילה — בלי להסגיר אותה למתחזה!';
     }
+  } else if (card.mode === 'questions') {
+    cardDom.card.classList.add('theme-word');
+    cardDom.subBlock.classList.add('hidden');
+    cardDom.rolePill.textContent = '❓ השאלה הסודית שלך';
+    cardDom.mainValue.textContent = card.question;
+    cardDom.helperNote.textContent =
+      'ענה תשובה קצרה וכנה לשאלה שלך — התשובות של כולם ייחשפו מיד בדיון!';
   } else {
     // Spyfall
     if (card.isImpostor) {
@@ -518,10 +619,14 @@ function renderRevealStep() {
   el.revealModeBadge.textContent =
     activeRound.mode === 'spyfall'
       ? '📍 מיקום סודי'
+      : activeRound.mode === 'questions'
+      ? '❓ שאלה סודית'
       : activeRound.secret.blindImpostor
       ? '🙈 מתחזה עיוור'
       : '🎭 מילים דומות';
   el.revealPlayerName.textContent = current.playerName;
+  el.questionAnswerBox.classList.add('hidden');
+  el.questionAnswerInput.value = '';
 
   populateSecretCard(
     {
@@ -556,6 +661,9 @@ function startHoldReveal(e) {
     el.btnNextRevealText.textContent = isLast
       ? 'הבנתי — מתחילים בדיון! 🎤'
       : 'הבנתי, השחקן הבא ←';
+    if (activeRound.mode === 'questions') {
+      el.questionAnswerBox.classList.remove('hidden');
+    }
     transport.emit('CARD_VIEWED', {
       playerId: activeRound.assignments[activeRound.revealIndex].playerId,
     });
@@ -572,6 +680,12 @@ function endHoldReveal() {
 function advanceReveal() {
   if (!activeRound || !hasViewedCurrentCard) return;
   endHoldReveal();
+  if (activeRound.mode === 'questions') {
+    const current = activeRound.assignments[activeRound.revealIndex];
+    if (current) {
+      current.answer = el.questionAnswerInput.value.trim();
+    }
+  }
   feedback.nextPlayer();
 
   if (activeRound.revealIndex < activeRound.assignments.length - 1) {
@@ -602,10 +716,32 @@ function renderDiscussionUI() {
   const starter = activeRound.assignments.find((a) => a.playerId === activeRound.starterPlayerId);
   el.starterPlayerName.textContent = starter ? starter.playerName : activeRound.assignments[0].playerName;
 
-  el.discussModeHint.textContent =
-    activeRound.mode === 'spyfall'
-      ? 'שואלים אחד את השני שאלות קצרות כדי לחשוף מי לא באמת מכיר את המקום!'
-      : 'כל שחקן בתורו נותן רמז אחד על המילה — חפשו מי נשמע קצת לא קשור!';
+  if (activeRound.mode === 'questions') {
+    el.questionBoardCard.classList.remove('hidden');
+    el.revealedRealQuestion.textContent = `״${activeRound.secret.civilianQuestion}״`;
+    el.questionAnswersGrid.innerHTML = activeRound.assignments
+      .map(
+        (a) => `
+        <div class="q-answer-item">
+          <div class="q-answer-player">${escapeHtml(a.playerName)}</div>
+          <div class="q-answer-val ${a.answer ? '' : 'oral'}">${
+            a.answer ? escapeHtml(a.answer) : 'ענה בעל פה 💬'
+          }</div>
+        </div>`
+      )
+      .join('');
+    el.discussModeHint.textContent =
+      'חקרו אחד את השני — של מי התשובה לא הגיונית בכלל ביחס לשאלה האמיתית?!';
+  } else {
+    el.questionBoardCard.classList.add('hidden');
+    el.discussModeHint.textContent =
+      activeRound.mode === 'spyfall'
+        ? 'שואלים אחד את השני שאלות קצרות כדי לחשוף מי לא באמת מכיר את המקום!'
+        : 'כל שחקן בתורו נותן רמז אחד על המילה — חפשו מי נשמע קצת לא קשור!';
+  }
+
+  const prompts = DISCUSSION_PROMPTS[activeRound.mode] || DISCUSSION_PROMPTS.undercover;
+  el.discussionPromptText.textContent = `💡 ${prompts[promptCycleIndex % prompts.length]}`;
 
   const aliveImpostors = getAliveImpostors(activeRound).length;
   el.impostorsLeftBadge.textContent =
@@ -713,26 +849,155 @@ function openVotingScreen() {
   stopTimer();
   activeRound.status = 'voting';
   selectedVotePlayerId = null;
+  voteMode = 'open';
+  secretVoterIndex = 0;
+  secretVotes = {};
+  secretVotingDone = false;
 
+  renderVotingUI();
+  switchScreen('vote');
+}
+
+function renderVotingUI() {
   const alive = getAlivePlayers(activeRound);
+
+  Array.from(el.voteModeTabs.querySelectorAll('.tab-btn')).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.voteMode === voteMode);
+  });
+
+  if (voteMode === 'open') {
+    el.voteTitle.textContent = 'את מי מדיחים? 🗳️';
+    el.voteSub.textContent = 'בחרו את השחקן שקיבל את רוב הקולות — והחליטו בביטחון!';
+    el.secretVoterBanner.classList.add('hidden');
+    el.voteTallyCard.classList.add('hidden');
+    renderVoteGrid(alive, null);
+    updateVoteConfirmButton();
+    return;
+  }
+
+  // Secret pass-and-play voting mode
+  if (!secretVotingDone) {
+    const voter = alive[secretVoterIndex];
+    el.voteTitle.textContent = 'הצבעה חשאית 🔒';
+    el.voteSub.textContent = 'כל שחקן בוחר בחשאי את החשוד שלו ומעביר את הטלפון הלאה.';
+    el.secretVoterBanner.classList.remove('hidden');
+    el.voteTallyCard.classList.add('hidden');
+    el.secretVoterStep.textContent = `מצביע ${secretVoterIndex + 1} מתוך ${alive.length}`;
+    el.secretVoterName.textContent = voter.playerName;
+    selectedVotePlayerId = null;
+    renderVoteGrid(alive, voter.playerId);
+    updateVoteConfirmButton();
+  } else {
+    // Tally revealed!
+    el.voteTitle.textContent = 'הקולות נספרו! 📊';
+    el.voteSub.textContent = 'בדקו מי קיבל את מרב הקולות (אפשר לשנות בחירה במקרה של תיקו).';
+    el.secretVoterBanner.classList.add('hidden');
+    el.voteTallyCard.classList.remove('hidden');
+
+    const counts = {};
+    alive.forEach((a) => {
+      counts[a.playerId] = 0;
+    });
+    Object.values(secretVotes).forEach((targetId) => {
+      if (counts[targetId] !== undefined) counts[targetId] += 1;
+    });
+
+    const sorted = [...alive].sort((a, b) => counts[b.playerId] - counts[a.playerId]);
+    const maxVotes = Math.max(1, counts[sorted[0]?.playerId] || 1);
+    const isTie = sorted.length >= 2 && counts[sorted[0].playerId] === counts[sorted[1].playerId];
+
+    el.voteTallyList.innerHTML = sorted
+      .map((a) => {
+        const c = counts[a.playerId] || 0;
+        const pct = Math.round((c / maxVotes) * 100);
+        return `
+          <li class="tally-row">
+            <div class="tally-top">
+              <span>${escapeHtml(a.playerName)}</span>
+              <span>${c} ${c === 1 ? 'קול' : 'קולות'}</span>
+            </div>
+            <div class="tally-bar-bg">
+              <div class="tally-bar-fill" style="width:${pct}%"></div>
+            </div>
+          </li>`;
+      })
+      .join('');
+
+    selectedVotePlayerId = !isTie && sorted[0] ? sorted[0].playerId : null;
+    if (isTie) {
+      showToast('⚖️ יש תיקו בהצבעה! בחרו יחד את מי להדיח', 3200);
+    }
+    renderVoteGrid(alive, null);
+    updateVoteConfirmButton();
+  }
+}
+
+function renderVoteGrid(alive, disabledPlayerId) {
   el.voteGrid.innerHTML = alive
     .map((a) => {
       const initial = escapeHtml(a.playerName.trim().charAt(0) || '?');
+      const isDisabled = disabledPlayerId && a.playerId === disabledPlayerId;
+      const isSel = selectedVotePlayerId === a.playerId;
       return `
-        <button type="button" class="vote-card" data-vote-id="${escapeHtml(a.playerId)}">
+        <button
+          type="button"
+          class="vote-card ${isSel ? 'selected' : ''}"
+          data-vote-id="${escapeHtml(a.playerId)}"
+          ${isDisabled ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''}
+        >
           <div class="vote-avatar">${initial}</div>
-          <div class="vote-name">${escapeHtml(a.playerName)}</div>
+          <div class="vote-name">${escapeHtml(a.playerName)}${isDisabled ? ' (אתה)' : ''}</div>
         </button>`;
     })
     .join('');
+}
 
-  el.btnConfirmEliminate.disabled = true;
-  el.btnConfirmEliminate.textContent = 'בחר שחקן להדחה';
-  switchScreen('vote');
+function updateVoteConfirmButton() {
+  const alive = getAlivePlayers(activeRound);
+  if (voteMode === 'secret' && !secretVotingDone) {
+    if (!selectedVotePlayerId) {
+      el.btnConfirmEliminate.disabled = true;
+      el.btnConfirmEliminate.textContent = 'בחר חשוד להצבעה החשאית 🔒';
+    } else {
+      const isLast = secretVoterIndex === alive.length - 1;
+      el.btnConfirmEliminate.disabled = false;
+      el.btnConfirmEliminate.textContent = isLast
+        ? 'אשר והצג את תוצאות ההצבעה 📊'
+        : 'אשר הצבעה חשאית והעבר טלפון ←';
+    }
+    return;
+  }
+
+  if (!selectedVotePlayerId) {
+    el.btnConfirmEliminate.disabled = true;
+    el.btnConfirmEliminate.textContent = 'בחר שחקן להדחה';
+  } else {
+    const target = activeRound.assignments.find((a) => a.playerId === selectedVotePlayerId);
+    el.btnConfirmEliminate.disabled = false;
+    el.btnConfirmEliminate.textContent = `הדח את ${target ? target.playerName : ''} 🗳️`;
+  }
 }
 
 function confirmElimination() {
   if (!activeRound || !selectedVotePlayerId) return;
+
+  if (voteMode === 'secret' && !secretVotingDone) {
+    const alive = getAlivePlayers(activeRound);
+    const voter = alive[secretVoterIndex];
+    secretVotes[voter.playerId] = selectedVotePlayerId;
+    feedback.nextPlayer();
+
+    if (secretVoterIndex < alive.length - 1) {
+      secretVoterIndex += 1;
+      renderVotingUI();
+    } else {
+      secretVotingDone = true;
+      feedback.dramatic(true);
+      renderVotingUI();
+    }
+    return;
+  }
+
   isEarlySpyGuessMode = false;
 
   const result = eliminatePlayer(activeRound, selectedVotePlayerId);
@@ -924,7 +1189,10 @@ function showSummaryScreen() {
   el.winnerReason.textContent = reasonTexts[activeRound.winReason] || '';
 
   const catId = activeRound.item.category;
-  el.summaryCategoryBadge.textContent = `${getCategoryEmoji(catId)} ${getCategoryName(catId)}`;
+  el.summaryCategoryBadge.textContent =
+    activeRound.mode === 'questions'
+      ? '❓ שאלה סודית'
+      : `${getCategoryEmoji(catId)} ${getCategoryName(catId)}`;
 
   // חשיפת סוד הסיבוב
   if (activeRound.mode === 'undercover') {
@@ -940,6 +1208,16 @@ function showSummaryScreen() {
             ? '🙈 עיוור (ללא מילה)'
             : escapeHtml(activeRound.secret.impostorWord)
         }</div>
+      </div>`;
+  } else if (activeRound.mode === 'questions') {
+    el.summarySecretContent.innerHTML = `
+      <div class="secret-box civilian-box">
+        <div class="secret-box-label">שאלת האזרחים</div>
+        <div class="secret-box-value" style="font-size:1rem;">${escapeHtml(activeRound.secret.civilianQuestion)}</div>
+      </div>
+      <div class="secret-box impostor-box">
+        <div class="secret-box-label">שאלת המתחזה</div>
+        <div class="secret-box-value" style="font-size:1rem;">${escapeHtml(activeRound.secret.impostorQuestion)}</div>
       </div>`;
   } else {
     el.summarySecretContent.innerHTML = `
@@ -960,6 +1238,9 @@ function showSummaryScreen() {
             ? 'מתחזה עיוור (ללא מילה)'
             : `מתחזה • מילה: "${a.word}"`
           : `אזרח • מילה: "${a.word}"`;
+      } else if (activeRound.mode === 'questions') {
+        const ansNote = a.answer ? ` • תשובה: "${a.answer}"` : '';
+        roleDetail = `${a.isImpostor ? 'מתחזה' : 'אזרח'}${ansNote}`;
       } else {
         roleDetail = a.isImpostor ? 'מתחזה • לא ידע את המקום' : `אזרח • תפקיד: ${a.role}`;
       }
@@ -1055,20 +1336,31 @@ function renderLeaderboard(containerEl) {
     return;
   }
 
+  const topImp = [...entries].sort((a, b) => (b.impostorWins || 0) - (a.impostorWins || 0))[0];
+  const topCiv = [...entries].sort((a, b) => (b.civilianWins || 0) - (a.civilianWins || 0))[0];
+
   containerEl.innerHTML = entries
-    .map(
-      (entry, i) => `
+    .map((entry, i) => {
+      let badge = '';
+      if (i === 0 && entry.points > 0) badge = '<span class="leader-badge">👑 מוביל</span>';
+      else if (topImp && topImp.name === entry.name && (entry.impostorWins || 0) >= 2) {
+        badge = '<span class="leader-badge">🕵️ מלך ההתחזות</span>';
+      } else if (topCiv && topCiv.name === entry.name && (entry.civilianWins || 0) >= 2) {
+        badge = '<span class="leader-badge">🔍 בלש על</span>';
+      }
+
+      return `
       <li class="leader-item">
         <div class="leader-left">
           <div class="leader-rank">${i + 1}</div>
           <div>
-            <div class="leader-name">${escapeHtml(entry.name)}</div>
+            <div class="leader-name">${escapeHtml(entry.name)}${badge}</div>
             <div class="leader-meta">${entry.wins} ניצחונות מתוך ${entry.rounds} סיבובים</div>
           </div>
         </div>
         <div class="leader-points">${entry.points} נק׳</div>
-      </li>`
-    )
+      </li>`;
+    })
     .join('');
 }
 
@@ -1231,15 +1523,80 @@ function bindEvents() {
     renderPlayers();
   });
 
-  // Remove player
+  // Remove or rename player
   el.playersList.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-remove-player]');
-    if (!btn) return;
-    const id = btn.dataset.removePlayer;
-    state.players = state.players.filter((p) => p.id !== id);
+    const delBtn = e.target.closest('[data-remove-player]');
+    if (delBtn) {
+      const id = delBtn.dataset.removePlayer;
+      state.players = state.players.filter((p) => p.id !== id);
+      persist();
+      feedback.tap();
+      renderPlayers();
+      return;
+    }
+    const renameEl = e.target.closest('[data-rename-player]');
+    if (renameEl) {
+      const id = renameEl.dataset.renamePlayer;
+      const target = state.players.find((p) => p.id === id);
+      if (!target) return;
+      const updated = prompt('שינוי שם שחקן:', target.name);
+      if (!updated || !updated.trim()) return;
+      const clean = updated.trim().slice(0, 22);
+      if (state.players.some((p) => p.id !== id && p.name.toLowerCase() === clean.toLowerCase())) {
+        feedback.error();
+        showToast('כבר יש שחקן בשם הזה!');
+        return;
+      }
+      target.name = clean;
+      persist();
+      feedback.tap();
+      renderPlayers();
+    }
+  });
+
+  // Save, load, delete player groups
+  el.btnSaveGroup.addEventListener('click', () => {
+    if (state.players.length < 3) {
+      feedback.error();
+      showToast('צריך לפחות 3 שחקנים כדי לשמור קבוצה');
+      return;
+    }
+    const groupName = prompt('שם לקבוצת השחקנים (למשל: החבר׳ה מהצבא / משפחה):');
+    if (!groupName || !groupName.trim()) return;
+    state.playerGroups = state.playerGroups || [];
+    state.playerGroups.unshift({
+      id: generateId('grp'),
+      name: groupName.trim().slice(0, 24),
+      players: state.players.map((p) => p.name),
+    });
+    state.playerGroups = state.playerGroups.slice(0, 8);
     persist();
     feedback.tap();
-    renderPlayers();
+    renderSavedGroups();
+    showToast(`הקבוצה "${groupName.trim()}" נשמרה 💾`);
+  });
+
+  el.savedGroupsRow.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('[data-del-group]');
+    if (delBtn) {
+      e.stopPropagation();
+      const id = delBtn.dataset.delGroup;
+      state.playerGroups = (state.playerGroups || []).filter((g) => g.id !== id);
+      persist();
+      feedback.tap();
+      renderSavedGroups();
+      return;
+    }
+    const loadPill = e.target.closest('[data-load-group]');
+    if (loadPill) {
+      const g = (state.playerGroups || []).find((item) => item.id === loadPill.dataset.loadGroup);
+      if (!g) return;
+      state.players = g.players.map((name) => ({ id: generateId('p'), name }));
+      persist();
+      feedback.tap();
+      renderPlayers();
+      showToast(`נטענה הקבוצה "${g.name}" (${g.players.length} שחקנים) 👥`);
+    }
   });
 
   // Shuffle & clear players
@@ -1384,6 +1741,14 @@ function bindEvents() {
   // Discussion controls
   el.btnRerollStarter.addEventListener('click', rerollStarter);
 
+  el.btnNextPrompt.addEventListener('click', () => {
+    if (!activeRound) return;
+    const prompts = DISCUSSION_PROMPTS[activeRound.mode] || DISCUSSION_PROMPTS.undercover;
+    promptCycleIndex = (promptCycleIndex + 1) % prompts.length;
+    el.discussionPromptText.textContent = `💡 ${prompts[promptCycleIndex]}`;
+    feedback.tap();
+  });
+
   el.btnToggleTimer.addEventListener('click', () => {
     if (!activeRound || activeRound.timerSecondsTotal === 0) return;
     feedback.tap();
@@ -1508,9 +1873,23 @@ function bindEvents() {
   });
 
   // Voting controls
+  el.voteModeTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-vote-mode]');
+    if (!btn || !activeRound) return;
+    const nextMode = btn.dataset.voteMode;
+    if (nextMode === voteMode) return;
+    voteMode = nextMode;
+    selectedVotePlayerId = null;
+    secretVoterIndex = 0;
+    secretVotes = {};
+    secretVotingDone = false;
+    feedback.tap();
+    renderVotingUI();
+  });
+
   el.voteGrid.addEventListener('click', (e) => {
     const card = e.target.closest('[data-vote-id]');
-    if (!card) return;
+    if (!card || card.disabled) return;
     selectedVotePlayerId = card.dataset.voteId;
     feedback.tap();
 
@@ -1518,9 +1897,7 @@ function bindEvents() {
       c.classList.toggle('selected', c.dataset.voteId === selectedVotePlayerId);
     });
 
-    const target = activeRound.assignments.find((a) => a.playerId === selectedVotePlayerId);
-    el.btnConfirmEliminate.disabled = false;
-    el.btnConfirmEliminate.textContent = `הדח את ${target ? target.playerName : ''} 🗳️`;
+    updateVoteConfirmButton();
   });
 
   el.btnConfirmEliminate.addEventListener('click', confirmElimination);
