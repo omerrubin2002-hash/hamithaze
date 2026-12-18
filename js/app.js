@@ -4,7 +4,8 @@
 import { CATEGORIES, getCategoryName, getCategoryEmoji } from './data/categories.js';
 import { BUILTIN_PAIRS } from './data/pairs.js';
 import { BUILTIN_LOCATIONS } from './data/locations.js';
-import { DISCUSSION_PROMPTS } from './data/questions.js';
+import { BUILTIN_QUESTIONS, QUESTION_CATEGORIES, DISCUSSION_PROMPTS } from './data/questions.js';
+import { WAVELENGTH_CATEGORIES, BOMB_CATEGORIES, DRAFT20_THEMES } from './data/party-games.js';
 import { loadAppState, saveAppState, generateId } from './storage.js';
 import { feedback } from './feedback.js';
 import { LocalPassAndPlayTransport } from './transport.js';
@@ -26,7 +27,11 @@ import {
   parseImportedPackJson,
   exportCustomPackJson,
 } from './ai-pack.js';
-import { createWavelengthController, createBombController } from './party-modes.js';
+import {
+  createWavelengthController,
+  createBombController,
+  createDraft20Controller,
+} from './party-modes.js';
 
 const TIMER_CIRCUMFERENCE = 2 * Math.PI * 78; // ~490.09
 
@@ -64,6 +69,7 @@ const screens = {
   summary: $('screen-summary'),
   wavelength: $('screen-wavelength'),
   bomb: $('screen-bomb'),
+  draft20: $('screen-draft20'),
 };
 
 const el = {
@@ -107,6 +113,12 @@ const el = {
   bombSpeedOptions: $('bombSpeedOptions'),
   bombFilterRow: $('bombFilterRow'),
   bombFilterOptions: $('bombFilterOptions'),
+  wlCategoryRow: $('wlCategoryRow'),
+  wlCategoryOptions: $('wlCategoryOptions'),
+  draft20ThemeRow: $('draft20ThemeRow'),
+  draft20ThemeGrid: $('draft20ThemeGrid'),
+  draft20CapRow: $('draft20CapRow'),
+  draft20CapGroup: $('draft20CapGroup'),
   btnStartGame: $('btnStartGame'),
 
   // Reveal
@@ -262,14 +274,14 @@ function switchScreen(name) {
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
 
-  if (name === 'discuss' || name === 'wavelength' || name === 'bomb') {
+  if (name === 'discuss' || name === 'wavelength' || name === 'bomb' || name === 'draft20') {
     acquireWakeLock();
   } else {
     releaseWakeLock();
   }
 
   const subtitles = {
-    setup: '5 משחקי מסיבה בעברית',
+    setup: '6 משחקי מסיבה בעברית',
     reveal: 'חשיפת קלפים אישית',
     discuss: 'דיון וחקירה',
     vote: 'הצבעה להדחה',
@@ -277,8 +289,9 @@ function switchScreen(name) {
     summary: 'סיכום סיבוב וניקוד',
     wavelength: 'על הסקאלה — Wavelength',
     bomb: 'הפצצה — תפוח אדמה לוהט',
+    draft20: 'משחק ה-20 דולר ($20 Draft)',
   };
-  el.topbarSubtitle.textContent = subtitles[name] || '5 משחקי מסיבה בעברית';
+  el.topbarSubtitle.textContent = subtitles[name] || '6 משחקי מסיבה בעברית';
 }
 
 async function acquireWakeLock() {
@@ -356,12 +369,14 @@ function renderModeSelector() {
   });
 
   const isUndercover = mode === 'undercover';
-  const isPartyQuick = mode === 'wavelength' || mode === 'bomb';
+  const isPartyQuick = mode === 'wavelength' || mode === 'bomb' || mode === 'draft20';
   const isBomb = mode === 'bomb';
+  const isWl = mode === 'wavelength';
+  const isDraft20 = mode === 'draft20';
   const isBlind = Boolean(state.settings.blindImpostor);
 
   el.categoriesCard.classList.toggle('hidden', isPartyQuick);
-  el.roundOptionsCard.classList.toggle('hidden', mode === 'wavelength');
+  el.roundOptionsCard.classList.remove('hidden');
 
   el.impostorCountRow.classList.toggle('hidden', isPartyQuick);
   el.timerSettingRow.classList.toggle('hidden', isPartyQuick);
@@ -378,7 +393,14 @@ function renderModeSelector() {
 
   el.bombSpeedRow.classList.toggle('hidden', !isBomb);
   el.bombFilterRow.classList.toggle('hidden', !isBomb);
+  el.wlCategoryRow.classList.toggle('hidden', !isWl);
+  el.draft20ThemeRow.classList.toggle('hidden', !isDraft20);
+  el.draft20ThemeGrid.classList.toggle('hidden', !isDraft20);
+  el.draft20CapRow.classList.toggle('hidden', !isDraft20);
+
   renderBombOptions();
+  renderWavelengthCategoryOptions();
+  renderDraft20Options();
 
   const minPlayers = isPartyQuick ? 2 : 3;
   el.btnStartGame.disabled = state.players.length < minPlayers;
@@ -390,8 +412,34 @@ function renderBombOptions() {
   Array.from(el.bombSpeedOptions.querySelectorAll('.pill-btn')).forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.speed === speed);
   });
-  Array.from(el.bombFilterOptions.querySelectorAll('.pill-btn')).forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.bfilter === filter);
+  el.bombFilterOptions.innerHTML = BOMB_CATEGORIES.map(
+    (c) =>
+      `<button type="button" class="pill-btn ${filter === c.id ? 'active' : ''}" data-bfilter="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
+  ).join('');
+}
+
+function renderWavelengthCategoryOptions() {
+  const active = state.settings.wavelengthCategory || 'all';
+  el.wlCategoryOptions.innerHTML = WAVELENGTH_CATEGORIES.map(
+    (c) =>
+      `<button type="button" class="pill-btn ${active === c.id ? 'active' : ''}" data-wlcat="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
+  ).join('');
+}
+
+function renderDraft20Options() {
+  const chosen = state.settings.draft20Theme || 'random';
+  const cap = Number(state.settings.draft20MaxItems) || 5;
+
+  const allThemes = [{ id: 'random', name: 'נושא אקראי', emoji: '🎲' }, ...DRAFT20_THEMES];
+  el.draft20ThemeGrid.innerHTML = allThemes
+    .map(
+      (t) =>
+        `<button type="button" class="cat-chip ${chosen === t.id ? 'selected' : ''}" data-dtheme="${t.id}"><span>${t.emoji}</span><span>${escapeHtml(t.name)}</span></button>`
+    )
+    .join('');
+
+  Array.from(el.draft20CapGroup.querySelectorAll('.seg-btn')).forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.dcap) === cap);
   });
 }
 
@@ -473,20 +521,38 @@ function getCategoryCount(catId) {
 
 function renderCategories() {
   const mode = state.settings.mode;
-  const pool = getAvailablePool(mode, state.settings.categories, state.customPack);
   const usedSet = new Set(state.usedIds[mode] || []);
-  const playedInPool = pool.filter((item) => usedSet.has(item.id)).length;
 
   if (mode === 'questions') {
-    el.categoriesGrid.classList.add('hidden');
+    const activeQCat = state.settings.questionCategory || 'all';
+    const pool = getAvailablePool('questions', [activeQCat], state.customPack);
+    const playedInPool = pool.filter((item) => usedSet.has(item.id)).length;
+
+    el.categoriesGrid.classList.remove('hidden');
     el.btnOpenCustomFromCats.classList.add('hidden');
+    el.categoriesGrid.innerHTML = QUESTION_CATEGORIES.map((cat) => {
+      const count =
+        cat.id === 'all'
+          ? BUILTIN_QUESTIONS.length
+          : BUILTIN_QUESTIONS.filter((q) => q.category === cat.id).length;
+      const isSel = activeQCat === cat.id;
+      return `
+        <button type="button" class="cat-chip ${isSel ? 'selected' : ''}" data-qcat="${cat.id}" aria-pressed="${isSel}">
+          <span>${cat.emoji}</span>
+          <span>${escapeHtml(cat.name)}</span>
+          <span class="cat-count">${count}</span>
+        </button>`;
+    }).join('');
+
     el.poolStatus.innerHTML = `
-      <span>❓ זמינות: <b>${pool.length}</b> שאלות ישראליות מצחיקות</span>
+      <span>❓ זמינות: <b>${pool.length}</b> שאלות ישראליות</span>
       <span>שוחקו: ${playedInPool} / ${pool.length}</span>
     `;
     return;
   }
 
+  const pool = getAvailablePool(mode, state.settings.categories, state.customPack);
+  const playedInPool = pool.filter((item) => usedSet.has(item.id)).length;
   el.categoriesGrid.classList.remove('hidden');
   el.btnOpenCustomFromCats.classList.remove('hidden');
 
@@ -1665,8 +1731,17 @@ function bindEvents() {
     renderPlayers();
   });
 
-  // Categories selection
+  // Categories selection (Undercover/Spyfall multi-select + Questions single-select)
   el.categoriesGrid.addEventListener('click', (e) => {
+    const qChip = e.target.closest('[data-qcat]');
+    if (qChip) {
+      state.settings.questionCategory = qChip.dataset.qcat;
+      persist();
+      feedback.tap();
+      renderCategories();
+      return;
+    }
+
     const chip = e.target.closest('[data-cat]');
     if (!chip) return;
     const catId = chip.dataset.cat;
@@ -1771,7 +1846,36 @@ function bindEvents() {
     renderBombOptions();
   });
 
-  // Start Game (dispatches all 5 game modes)
+  // Wavelength category options
+  el.wlCategoryOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-wlcat]');
+    if (!btn) return;
+    state.settings.wavelengthCategory = btn.dataset.wlcat;
+    persist();
+    feedback.tap();
+    renderWavelengthCategoryOptions();
+  });
+
+  // Draft $20 theme & cap options
+  el.draft20ThemeGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dtheme]');
+    if (!btn) return;
+    state.settings.draft20Theme = btn.dataset.dtheme;
+    persist();
+    feedback.tap();
+    renderDraft20Options();
+  });
+
+  el.draft20CapGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-dcap]');
+    if (!btn) return;
+    state.settings.draft20MaxItems = Number(btn.dataset.dcap);
+    persist();
+    feedback.tap();
+    renderDraft20Options();
+  });
+
+  // Start Game (dispatches all 6 game modes)
   el.btnStartGame.addEventListener('click', () => {
     const mode = state.settings.mode;
     if (mode === 'wavelength') {
@@ -1792,6 +1896,16 @@ function bindEvents() {
       }
       feedback.nextPlayer();
       bombCtrl.start();
+      return;
+    }
+    if (mode === 'draft20') {
+      if (state.players.length < 2) {
+        feedback.error();
+        showToast('צריך לפחות 2 שחקנים למשחק ה-20 דולר!');
+        return;
+      }
+      feedback.nextPlayer();
+      draft20Ctrl.start();
       return;
     }
     startNewRound();
@@ -2263,6 +2377,16 @@ const bombCtrl = createBombController({
   switchScreen,
   showToast,
   escapeHtml,
+  onExit: exitPartyModeToSetup,
+});
+
+const draft20Ctrl = createDraft20Controller({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  escapeHtml,
+  launchConfetti,
   onExit: exitPartyModeToSetup,
 });
 
