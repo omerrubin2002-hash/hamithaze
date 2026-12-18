@@ -3,6 +3,7 @@
  */
 import { BUILTIN_PAIRS } from './data/pairs.js';
 import { BUILTIN_LOCATIONS } from './data/locations.js';
+import { BUILTIN_QUESTIONS } from './data/questions.js';
 
 export const SCORE_RULES = {
   CIVILIAN_WIN: 2,
@@ -29,6 +30,10 @@ export function getMaxImpostors(playerCount) {
  * אוסף את כל הפריטים הזמינים בהתאם למצב המשחק והקטגוריות שנבחרו.
  */
 export function getAvailablePool(mode, selectedCategories, customPack) {
+  if (mode === 'questions') {
+    return [...BUILTIN_QUESTIONS];
+  }
+
   const cats = new Set(selectedCategories && selectedCategories.length ? selectedCategories : ['all']);
   const includeAll = cats.has('all');
   const includeCustom = includeAll || cats.has('custom');
@@ -123,6 +128,33 @@ export function createRound({ players, settings, customPack, usedIds }) {
         isImpostor,
         isBlind: isImpostor && isBlind,
         word: isImpostor ? (isBlind ? null : impostorWord) : civilianWord,
+        question: null,
+        answer: '',
+        location: null,
+        role: null,
+        eliminated: false,
+      };
+    });
+  } else if (mode === 'questions') {
+    const swap = Math.random() < 0.5;
+    const civilianQuestion = swap ? draw.item.questionB : draw.item.questionA;
+    const impostorQuestion = swap ? draw.item.questionA : draw.item.questionB;
+
+    secretSummary = {
+      civilianQuestion,
+      impostorQuestion,
+    };
+
+    assignments = players.map((player) => {
+      const isImpostor = impostorIds.has(player.id);
+      return {
+        playerId: player.id,
+        playerName: player.name,
+        isImpostor,
+        isBlind: false,
+        word: null,
+        question: isImpostor ? impostorQuestion : civilianQuestion,
+        answer: '',
         location: null,
         role: null,
         eliminated: false,
@@ -149,6 +181,8 @@ export function createRound({ players, settings, customPack, usedIds }) {
         isImpostor,
         isBlind: isImpostor,
         word: null,
+        question: null,
+        answer: '',
         location: isImpostor ? null : draw.item.name,
         role: assignedRole,
         eliminated: false,
@@ -308,16 +342,24 @@ export function applyRoundToScores(scores, round) {
   const next = { ...scores };
   for (const a of round.assignments) {
     const name = a.playerName;
-    const prev = next[name] || { points: 0, wins: 0, rounds: 0 };
+    const prev = next[name] || {
+      points: 0,
+      wins: 0,
+      rounds: 0,
+      impostorWins: 0,
+      civilianWins: 0,
+    };
     const delta = round.pointDeltas[name] || 0;
-    const won =
-      (round.winner === 'civilians' && !a.isImpostor) ||
-      (round.winner === 'impostors' && a.isImpostor);
+    const wonAsCiv = round.winner === 'civilians' && !a.isImpostor;
+    const wonAsImp = round.winner === 'impostors' && a.isImpostor;
+    const won = wonAsCiv || wonAsImp;
 
     next[name] = {
       points: prev.points + delta,
       wins: prev.wins + (won ? 1 : 0),
       rounds: prev.rounds + 1,
+      impostorWins: (prev.impostorWins || 0) + (wonAsImp ? 1 : 0),
+      civilianWins: (prev.civilianWins || 0) + (wonAsCiv ? 1 : 0),
     };
   }
   return next;
@@ -355,6 +397,8 @@ export function buildShareableSummaryText(round, scores) {
   const secretLine =
     round.mode === 'spyfall'
       ? `📍 המיקום הסודי: ${round.secret.locationName}`
+      : round.mode === 'questions'
+      ? `❓ שאלת האזרחים: "${round.secret.civilianQuestion}"\n🕵️ שאלת המתחזה: "${round.secret.impostorQuestion}"`
       : round.secret.blindImpostor
       ? `🔐 המילה: ${round.secret.civilianWord} (מתחזה עיוור)`
       : `🔐 מילת האזרחים: ${round.secret.civilianWord} | מילת המתחזה: ${round.secret.impostorWord}`;
