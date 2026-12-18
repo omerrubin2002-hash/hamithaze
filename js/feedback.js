@@ -123,6 +123,62 @@ class FeedbackManager {
     this._tone({ freq: 220, endFreq: 170, duration: 0.14, type: 'sawtooth', gain: 0.05 });
     this.vibrate([40, 30, 40]);
   }
+
+  bombTick(urgency = 0) {
+    const freq = 620 + Math.round(urgency * 420);
+    this._tone({ freq, endFreq: freq * 0.72, duration: 0.045, type: 'square', gain: 0.045 });
+    if (urgency > 0.65) this.vibrate(14);
+  }
+
+  bombPass() {
+    this._tone({ freq: 440, endFreq: 760, duration: 0.08, type: 'triangle', gain: 0.07 });
+    this.vibrate(22);
+  }
+
+  bombExplode() {
+    const ctx = this._ensureContext();
+    this.vibrate([220, 60, 260, 60, 340]);
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      // Sub-bass boom
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(28, now + 0.65);
+      oscGain.gain.setValueAtTime(0.22, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.72);
+
+      // Noise burst
+      const bufferSize = Math.floor(ctx.sampleRate * 0.55);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i += 1) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, now);
+      filter.frequency.exponentialRampToValueAtTime(140, now + 0.52);
+      const noiseGain = ctx.createGain();
+      noiseGain.gain.setValueAtTime(0.24, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(ctx.destination);
+      noise.start(now);
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export const feedback = new FeedbackManager();
