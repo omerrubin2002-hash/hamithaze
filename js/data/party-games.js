@@ -284,6 +284,28 @@ export const BOMB_PROMPTS = [
 // ============================================================
 export const DRAFT20_THEMES = [
   {
+    id: 'backyard',
+    name: 'החצר של החלומות (הקלאסי!)',
+    emoji: '🏡',
+    desc: 'הטרנד המקורי! יש לך $20 לבנות את החצר הכי מטורפת — ובסוף Nano Banana 3 תצייר אותה!',
+    items: [
+      { emoji: '🏊', name: 'בריכת אינסוף מפוארת עם תאורת לילה', tag: 'מלך החצר', img: './assets/d20/pool.jpg', wiki: 'Infinity_pool', bg: '#0284c7' },
+      { emoji: '🧖', name: 'ג׳קוזי חם עם בועות ונוף', tag: 'פינוק', wiki: 'Hot_tub', bg: '#0f766e' },
+      { emoji: '🍕', name: 'מטבח חוץ עם טאבון פיצה ומנגל גז', tag: 'אירוח אש', wiki: 'Pizza_oven', bg: '#9a3412' },
+      { emoji: '🎬', name: 'מסך קולנוע חיצוני ענק עם פופים', tag: 'אווירה', wiki: 'Outdoor_cinema', bg: '#4c1d95' },
+      { emoji: '🏀', name: 'מגרש כדורסל / פאדל פרטי בחצר', tag: 'ספורט', wiki: 'Basketball_court', bg: '#b45309' },
+      { emoji: '🍸', name: 'בר טרופי מקורה עם ברמן ומקרר בירות', tag: 'מסיבה', wiki: 'Tiki_bar', bg: '#047857' },
+      { emoji: '🔥', name: 'פינת מדורה שקועה (Fire Pit) עם ספות', tag: 'לילה', wiki: 'Fire_pit', bg: '#991b1b' },
+      { emoji: '🌴', name: 'ערסלים ודק עץ עם עצי דקל', tag: 'רגוע', wiki: 'Hammock', bg: '#15803d' },
+      { emoji: '🐶', name: 'גור גולדן רטריבר רץ על הדשא', tag: 'לב ❤️', wiki: 'Golden_Retriever', bg: '#ca8a04' },
+      { emoji: '⛲', name: 'מפל מים ובריכת דגי קוי', tag: 'יוקרה', wiki: 'Koi_pond', bg: '#0369a1' },
+      { emoji: '🌳', name: 'בית עץ מפואר עם גשר תלוי', tag: 'מגניב', wiki: 'Tree_house', bg: '#3f6212' },
+      { emoji: '🛝', name: 'מגלשת מים ענקית ישר לבריכה', tag: 'אקסטרים', wiki: 'Water_slide', bg: '#2563eb' },
+      { emoji: '🪑', name: 'כיסא כתר פלסטיק לבן שבור', tag: 'ישראלי 😂', wiki: 'Monobloc_(chair)', bg: '#475569' },
+      { emoji: '🪴', name: 'חצר חול עם קקטוס בודד וממטרות שבורות', tag: 'מלכודת 😂', wiki: 'Cactus', bg: '#78350f' },
+    ],
+  },
+  {
     id: 'dinner',
     name: 'ארוחת הערב המושלמת',
     emoji: '🍽️',
