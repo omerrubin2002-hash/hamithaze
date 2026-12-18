@@ -109,7 +109,7 @@
           <div class="section-head">
             <h2>שחקנים <span id="playerCountBadge" class="badge badge-accent">0 / 12</span></h2>
             <div class="inline-actions">
-              <button type="button" class="link-btn" id="btnSaveGroup" title="שמור קבוצת שחקנים">💾 שמור קבוצה</button>
+              <button type="button" class="link-btn" id="btnSaveGroup" title="שמור קבוצת שחקנים">💾 שמור</button>
               <button type="button" class="link-btn" id="btnShufflePlayers" title="ערבב סדר שחקנים">🔀 ערבב</button>
               <button type="button" class="link-btn muted" id="btnClearPlayers" title="נקה רשימת שחקנים">נקה</button>
             </div>
@@ -226,6 +226,7 @@
             <div class="timer-pills" id="bombFilterOptions" role="group" aria-label="סוג אתגרי פצצה">
               <button type="button" class="pill-btn active" data-bfilter="all">🎲 הכול</button>
               <button type="button" class="pill-btn" data-bfilter="funny">😂 מצחיק</button>
+              <button type="button" class="pill-btn" data-bfilter="spicy">🔥 חריף</button>
               <button type="button" class="pill-btn" data-bfilter="letters">🔤 אותיות</button>
             </div>
           </div>
@@ -503,14 +504,24 @@
               <div class="wl-kicker">מנחה הסיבוב 🎯</div>
               <div class="wl-psychic-name" id="wlPsychicName">עומר</div>
             </div>
-            <div class="wl-score-pill">
-              <span>ניקוד קבוצתי:</span>
-              <b id="wlTeamScore">0</b>
+            <div class="wl-stats-group">
+              <div class="wl-score-pill">
+                <span>ניקוד:</span>
+                <b id="wlTeamScore">0</b>
+              </div>
+              <div class="wl-score-pill wl-streak-pill">
+                <span>🔥 רצף:</span>
+                <b id="wlStreak">0</b>
+              </div>
             </div>
           </div>
           <div class="wl-phase-hint" id="wlPhaseHint">
             העבר למנחה! החזק לחוץ כדי לראות איפה המטרה הסודית — ותן לקבוצה רמז אחד!
           </div>
+          <div id="wlClueInputWrap" class="wl-clue-input-wrap hidden">
+            <input type="text" id="wlClueInput" maxlength="40" placeholder="רמז המנחה (אופציונלי — יוצג מעל החוגה)..." autocomplete="off" />
+          </div>
+          <div id="wlClueBanner" class="wl-clue-banner hidden"></div>
         </div>
 
         <div class="card wl-dial-card">
@@ -595,12 +606,20 @@
             <div class="bomb-emoji" id="bombEmoji">💣</div>
           </div>
 
+          <div id="bombHolderBanner" class="bomb-holder-banner hidden">
+            <span>הפצצה כרגע אצל:</span>
+            <b id="bombHolderName">עומר</b>
+          </div>
+
           <div class="bomb-prompt-label" id="bombPromptLabel">האתגר לסיבוב הזה:</div>
           <h1 class="bomb-prompt-text" id="bombPromptText">מאכלים ישראליים 🥙</h1>
 
           <div class="bomb-ready-tools" id="bombReadyTools">
             <button type="button" class="btn btn-ghost btn-sm" id="bombBtnSkipPrompt">🔀 החלף אתגר</button>
           </div>
+
+          <!-- Live explosions scoreboard -->
+          <div id="bombBoomBoard" class="bomb-boom-board hidden"></div>
 
           <!-- Exploded: pick who held the bomb -->
           <div id="bombLoserBox" class="bomb-loser-box hidden">
