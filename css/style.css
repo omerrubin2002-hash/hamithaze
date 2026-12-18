@@ -345,6 +345,30 @@ textarea {
   gap: 8px;
 }
 
+.mode-group-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fbbf24;
+}
+
+.mode-group-divider::before,
+.mode-group-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(245, 158, 11, 0.28);
+}
+
+.mode-card-party.selected {
+  border-color: var(--amber);
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(244, 63, 94, 0.1));
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.4), 0 10px 24px rgba(245, 158, 11, 0.16);
+}
+
 .badge-new {
   background: linear-gradient(135deg, #f59e0b, #f43f5e);
   color: #fff;
@@ -1265,6 +1289,370 @@ textarea::placeholder {
   font-weight: 800;
   background: rgba(139, 92, 246, 0.22);
   color: #ddd6fe;
+}
+
+/* ============================================================
+   SCREEN 7: WAVELENGTH (על הסקאלה)
+   ============================================================ */
+.wl-header-card {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(18, 23, 42, 0.94));
+  border-color: rgba(139, 92, 246, 0.35);
+}
+
+.wl-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.wl-kicker {
+  font-size: 0.78rem;
+  color: #c4b5fd;
+  font-weight: 700;
+}
+
+.wl-psychic-name {
+  font-size: 1.55rem;
+  font-weight: 900;
+}
+
+.wl-score-pill {
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: rgba(9, 11, 20, 0.65);
+  border: 1px solid var(--border-strong);
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wl-score-pill b {
+  font-size: 1.18rem;
+  color: #fbbf24;
+}
+
+.wl-phase-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.wl-dial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wl-poles {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-pole {
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.wl-pole-right {
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+
+.wl-pole-left {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fecdd3;
+}
+
+.wl-svg-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.wl-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.wl-target-group {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.wl-cover-badge {
+  position: absolute;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(9, 11, 20, 0.85);
+  border: 1px solid var(--border-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.wl-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wl-slider {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(270deg, #38bdf8, #8b5cf6 50%, #f43f5e);
+  outline: none;
+  cursor: pointer;
+}
+
+.wl-slider::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 4px solid #8b5cf6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+.wl-slider::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 4px solid #8b5cf6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+.wl-slider-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.wl-slider-pct {
+  font-weight: 900;
+  color: #e2e8f0;
+  font-size: 0.88rem;
+}
+
+.wl-result-box {
+  text-align: center;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-strong);
+  animation: dramaticPop 0.35s ease-out;
+}
+
+.wl-result-box.hit-bull {
+  border-color: rgba(244, 63, 94, 0.65);
+  background: rgba(244, 63, 94, 0.16);
+}
+
+.wl-result-box.hit-mid {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.wl-result-box.hit-outer {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.wl-result-emoji {
+  font-size: 2.3rem;
+  line-height: 1;
+}
+
+.wl-result-title {
+  font-size: 1.35rem;
+  font-weight: 900;
+  margin-top: 6px;
+}
+
+.wl-result-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.wl-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wl-hold-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+/* ============================================================
+   SCREEN 8: PASS THE BOMB (הפצצה!)
+   ============================================================ */
+.bomb-stage-card {
+  text-align: center;
+  padding: 20px 18px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.bomb-stage-card.is-ticking {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: radial-gradient(circle at 50% 25%, rgba(245, 158, 11, 0.2), rgba(16, 20, 38, 0.96) 72%);
+}
+
+.bomb-stage-card.is-urgent {
+  border-color: rgba(244, 63, 94, 0.85);
+  background: radial-gradient(circle at 50% 25%, rgba(244, 63, 94, 0.32), rgba(24, 12, 22, 0.98) 72%);
+}
+
+.bomb-stage-card.is-exploded {
+  border-color: #f43f5e;
+  background: radial-gradient(circle at 50% 25%, rgba(244, 63, 94, 0.45), rgba(32, 10, 18, 0.98) 75%);
+  animation: bombShake 0.45s ease-in-out;
+}
+
+@keyframes bombShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-1deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+
+.bomb-top-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bomb-visual-wrap {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  margin: 4px 0;
+}
+
+.bomb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(245, 158, 11, 0.35);
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.16), transparent 70%);
+}
+
+.bomb-stage-card.is-ticking .bomb-ring {
+  animation: bombPulse 0.75s infinite ease-in-out;
+}
+
+.bomb-stage-card.is-urgent .bomb-ring {
+  border-color: rgba(244, 63, 94, 0.85);
+  animation: bombPulse 0.34s infinite ease-in-out;
+}
+
+@keyframes bombPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.7; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+.bomb-emoji {
+  font-size: 4.1rem;
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.bomb-prompt-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.bomb-prompt-text {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #ffffff;
+  max-width: 340px;
+}
+
+.bomb-loser-box {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.bomb-loser-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #fecdd3;
+  margin-bottom: 4px;
+}
+
+.bomb-loser-sub {
+  margin: 0 0 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.bomb-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bomb-pass-btn {
+  width: 100%;
+  min-height: 108px;
+  border-radius: 22px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 1.32rem;
+  box-shadow: 0 14px 36px rgba(245, 158, 11, 0.42);
+}
+
+.bomb-pass-sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.88;
 }
 
 .center-link {
