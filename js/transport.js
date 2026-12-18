@@ -29,6 +29,24 @@ export class LocalPassAndPlayTransport {
   getPrivateCardForPlayer(round, playerId) {
     const assignment = round.assignments.find((a) => a.playerId === playerId);
     if (!assignment) return null;
+
+    const showFellows =
+      Boolean(round.options?.impostorsKnowEachOther) &&
+      assignment.isImpostor &&
+      assignment.isBlind;
+
+    const fellowImpostors = showFellows
+      ? round.assignments
+          .filter((a) => a.isImpostor && a.playerId !== playerId)
+          .map((a) => a.playerName)
+      : [];
+
+    const showCategoryHint =
+      round.mode === 'undercover' &&
+      assignment.isImpostor &&
+      assignment.isBlind &&
+      Boolean(round.options?.blindCategoryHint);
+
     return {
       playerId: assignment.playerId,
       playerName: assignment.playerName,
@@ -39,6 +57,8 @@ export class LocalPassAndPlayTransport {
       location: assignment.location || null,
       role: assignment.role || null,
       category: round.item.category,
+      showCategoryHint,
+      fellowImpostors,
     };
   }
 }
