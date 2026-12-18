@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171c36"/>
+      <stop offset="100%" stop-color="#090b14"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="55%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="url(#accent)" stroke-width="10" opacity="0.28"/>
+  <!-- Detective hat -->
+  <path d="M128 214 C168 196 344 196 384 214 C394 219 392 232 378 234 C330 226 182 226 134 234 C120 232 118 219 128 214 Z" fill="url(#accent)"/>
+  <path d="M174 206 L196 132 C202 114 224 108 242 116 L256 122 L270 116 C288 108 310 114 316 132 L338 206 Z" fill="#1e2442" stroke="url(#accent)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M181 186 L331 186" stroke="url(#glow)" stroke-width="10" stroke-linecap="round"/>
+  <!-- Mask & glowing eyes -->
+  <path d="M150 264 C150 246 174 238 206 244 L240 250 C250 252 262 252 272 250 L306 244 C338 238 362 246 362 264 C362 298 334 326 296 322 C276 320 266 306 256 298 C246 306 236 320 216 322 C178 326 150 298 150 264 Z" fill="#0f1326" stroke="url(#glow)" stroke-width="8"/>
+  <ellipse cx="204" cy="278" rx="22" ry="11" fill="#38bdf8"/>
+  <ellipse cx="308" cy="278" rx="22" ry="11" fill="#f43f5e"/>
+  <!-- Question mark emblem -->
+  <path d="M236 374 C236 358 276 358 276 376 C276 388 256 392 256 404" fill="none" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="426" r="7" fill="#f43f5e"/>
+</svg>
