@@ -675,75 +675,73 @@
         </div>
       </section>
 
-      <!-- SCREEN 9: $20 DRAFT (משחק ה-20 דולר) -->
+      <!-- SCREEN 9: $20 DRAFT (משחק ה-20 דולר — Bid Duel עם תמונות!) -->
       <section id="screen-draft20" class="screen" aria-label="משחק ה-20 דולר">
-        <div class="card d20-header-card">
-          <div class="d20-top-row">
-            <div>
-              <div class="d20-kicker">💵 מכירה פומבית — תקציב $20</div>
-              <div class="d20-theme-name" id="d20ThemeName">🍽️ ארוחת הערב המושלמת</div>
-            </div>
-            <span class="badge badge-accent" id="d20LotCounter">פריט 1 / 14</span>
+        <div class="d20-mini-bar">
+          <div class="d20-theme-chip" id="d20ThemeName">🍽️ ארוחת הערב המושלמת</div>
+          <div class="d20-mini-right">
+            <span class="badge badge-accent" id="d20LotCounter">1 / 14</span>
+            <button type="button" class="link-btn muted" id="d20BtnFinishEarly">סיים 🏆</button>
           </div>
-          <div class="d20-theme-desc" id="d20ThemeDesc">בנו עם $20 את ההרכב הכי מטורף!</div>
         </div>
 
         <!-- Auction Live Phase -->
         <div id="d20AuctionStage" class="d20-stage">
-          <div class="card d20-item-card" id="d20ItemCard">
-            <span class="badge badge-warning" id="d20ItemTag">יוקרה</span>
-            <div class="d20-item-emoji" id="d20ItemEmoji">🥩</div>
-            <h1 class="d20-item-title" id="d20ItemName">סטייק אנטריקוט עסיסי</h1>
-            <div class="d20-bid-box" id="d20BidBox">
-              <span id="d20BidStatus">לחצו על שחקן כדי לפתוח בהצעה מ-$1!</span>
+          <!-- Full-Bleed Photo Spotlight Card -->
+          <div class="d20-photo-card" id="d20ItemCard">
+            <div class="d20-photo-backdrop" id="d20PhotoBackdrop">
+              <span class="d20-fallback-emoji" id="d20ItemEmoji">🥩</span>
+            </div>
+            <img id="d20ItemPhoto" class="d20-item-photo hidden" alt="" loading="eager" decoding="async" />
+            <div class="d20-photo-scrim"></div>
+
+            <div class="d20-photo-top">
+              <span class="badge badge-warning" id="d20ItemTag">יוקרה</span>
+              <span class="d20-timer-pill hidden" id="d20TimerPill">⏱️ 5.0</span>
+            </div>
+
+            <div class="d20-photo-bottom">
+              <h1 class="d20-photo-title" id="d20ItemName">סטייק אנטריקוט עסיסי</h1>
+              <div class="d20-bid-box" id="d20BidBox">
+                <span id="d20BidStatus">לחצו BID $1 כדי לפתוח במכירה!</span>
+              </div>
+            </div>
+
+            <div class="d20-timer-track">
+              <div class="d20-timer-fill" id="d20TimerFill"></div>
             </div>
           </div>
 
-          <div class="card">
-            <div class="section-head">
-              <h3>מי מציע עכשיו? 🙋</h3>
-              <button type="button" class="link-btn muted" id="d20BtnResetBid">אפס הצעה</button>
-            </div>
-            <div id="d20BiddersGrid" class="d20-bidders-grid"></div>
-            <div id="d20BumpRow" class="d20-bump-row hidden">
-              <button type="button" class="pill-btn" data-bump="1">+$1</button>
-              <button type="button" class="pill-btn" data-bump="2">+$2</button>
-              <button type="button" class="pill-btn" data-bump="5">+$5</button>
-              <button type="button" class="pill-btn" data-bump="allin">🔥 All-In</button>
-            </div>
+          <!-- Quick Raise Bar (shown once bidding started) -->
+          <div id="d20BumpRow" class="d20-bump-row hidden">
+            <button type="button" class="pill-btn" data-bump="1">+$1</button>
+            <button type="button" class="pill-btn" data-bump="2">+$2</button>
+            <button type="button" class="pill-btn" data-bump="5">+$5</button>
+            <button type="button" class="pill-btn d20-sell-now-pill" id="d20BtnSold">🔨 מכור!</button>
           </div>
 
-          <div class="d20-auction-actions">
-            <button type="button" class="btn btn-success btn-xl" id="d20BtnSold" disabled>
-              🔨 נמכר! (בחר מציע קודם)
-            </button>
-            <div class="d20-secondary-row">
-              <button type="button" class="btn btn-secondary" id="d20BtnSkip">⏭️ דלג פריט</button>
-              <button type="button" class="btn btn-ghost" id="d20BtnFinishEarly">🏆 סיים להצבעה</button>
-            </div>
-          </div>
+          <!-- Head-to-Head Player Duel Cards (BID / PASS + Visual Mini-Slots) -->
+          <div id="d20BiddersGrid" class="d20-duel-grid"></div>
 
-          <div class="card">
-            <div class="section-head">
-              <h3>🛒 מה כל אחד קנה עד עכשיו</h3>
-            </div>
-            <div id="d20LiveInventories" class="d20-inventories"></div>
+          <div class="d20-bottom-tools">
+            <button type="button" class="btn btn-secondary btn-sm" id="d20BtnSkip">⏭️ דלג פריט (כולם ויתרו)</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="d20BtnResetBid">↩️ אפס ביד</button>
           </div>
         </div>
 
-        <!-- Final Showdown Phase -->
+        <!-- Final Visual Photo Showdown Phase -->
         <div id="d20ShowdownStage" class="d20-stage hidden">
           <div class="card d20-showdown-banner" id="d20ShowdownBanner">
             <div class="winner-emoji" id="d20ShowdownEmoji">🏆</div>
-            <h2 class="d20-showdown-title" id="d20ShowdownTitle">זמן לשפוט — למי יצאה התוצאה הכי טובה?!</h2>
-            <p class="d20-showdown-sub" id="d20ShowdownSub">השוו בין כל ההרכבים ובחרו מנצח שיקבל +3 נק׳ בטבלת הניקוד!</p>
+            <h2 class="d20-showdown-title" id="d20ShowdownTitle">מי בנה את ההרכב הכי מטורף ב-$20?!</h2>
+            <p class="d20-showdown-sub" id="d20ShowdownSub">השוו בין כרטיסי התמונות והכתירו מנצח (+3 נק׳ לטבלה)!</p>
           </div>
 
           <div id="d20FinalCards" class="d20-final-cards"></div>
 
           <div class="d20-showdown-actions">
             <button type="button" class="btn btn-secondary btn-full" id="d20BtnShare">📤 שתף תוצאות לוואטסאפ</button>
-            <button type="button" class="btn btn-primary btn-xl" id="d20BtnPlayAgain">💵 סיבוב 20$ חדש (נושא חדש) ⚡</button>
+            <button type="button" class="btn btn-primary btn-xl" id="d20BtnPlayAgain">💵 סיבוב $20 חדש (נושא חדש) ⚡</button>
             <button type="button" class="btn btn-ghost btn-full" id="d20BtnExit">חזרה לתפריט המשחקים</button>
           </div>
         </div>
