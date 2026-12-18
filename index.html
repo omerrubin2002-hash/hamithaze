@@ -74,9 +74,32 @@
               <div class="mode-wide-head">
                 <span class="mode-emoji">❓</span>
                 <span class="mode-title">שאלה סודית</span>
-                <span class="badge badge-new">חדש 🔥</span>
+                <span class="badge badge-accent">מתחזה בשאלות</span>
               </div>
               <div class="mode-desc">כולם עונים על שאלה אחת והמתחזה מקבל שאלה מבלבלת — ואז חושפים את השאלה האמיתית ומגלים מי ענה הזוי!</div>
+            </button>
+          </div>
+
+          <div class="mode-group-divider">
+            <span>⚡ משחקי מסיבה מהירים</span>
+          </div>
+
+          <div class="mode-grid" role="radiogroup" aria-label="משחקי מסיבה מהירים">
+            <button type="button" class="mode-card mode-card-party" data-mode="wavelength" role="radio" aria-checked="false">
+              <div class="mode-wide-head">
+                <span class="mode-emoji">🎯</span>
+                <span class="badge badge-new">חדש 🔥</span>
+              </div>
+              <div class="mode-title">על הסקאלה</div>
+              <div class="mode-desc">Wavelength — המנחה נותן רמז אחד, הקבוצה מכוונת את המחוג למטרה הסודית!</div>
+            </button>
+            <button type="button" class="mode-card mode-card-party" data-mode="bomb" role="radio" aria-checked="false">
+              <div class="mode-wide-head">
+                <span class="mode-emoji">💣</span>
+                <span class="badge badge-new">חדש 🔥</span>
+              </div>
+              <div class="mode-title">הפצצה!</div>
+              <div class="mode-desc">פתיל סודי מתקתק! זורקים תשובה ומעבירים מהר לפני שהפצצה מתפוצצת בידיים!</div>
             </button>
           </div>
         </div>
@@ -119,12 +142,12 @@
         </div>
 
         <!-- Game Options Card -->
-        <div class="card section-card">
+        <div class="card section-card" id="roundOptionsCard">
           <div class="section-head">
-            <h2>הגדרות סיבוב</h2>
+            <h2 id="roundOptionsTitle">הגדרות סיבוב</h2>
           </div>
 
-          <div class="setting-row">
+          <div class="setting-row" id="impostorCountRow">
             <div class="setting-info">
               <div class="setting-label">מספר מתחזים</div>
               <div class="setting-sub" id="impostorHint">מומלץ מתחזה 1 ל-3–5 שחקנים</div>
@@ -169,7 +192,7 @@
             </label>
           </div>
 
-          <div class="setting-row">
+          <div class="setting-row" id="timerSettingRow">
             <div class="setting-info">
               <div class="setting-label">טיימר לדיון</div>
               <div class="setting-sub">התראה עדינה בסיום הזמן</div>
@@ -180,6 +203,30 @@
               <button type="button" class="pill-btn active" data-minutes="4">4 דק׳</button>
               <button type="button" class="pill-btn" data-minutes="6">6 דק׳</button>
               <button type="button" class="pill-btn" data-minutes="8">8 דק׳</button>
+            </div>
+          </div>
+
+          <div class="setting-row hidden" id="bombSpeedRow">
+            <div class="setting-info">
+              <div class="setting-label">אורך פתיל סודי 💣</div>
+              <div class="setting-sub">הזמן מוגרל באקראי בתוך הטווח — אף אחד לא יודע מתי יתפוצץ!</div>
+            </div>
+            <div class="timer-pills" id="bombSpeedOptions" role="group" aria-label="מהירות פתיל הפצצה">
+              <button type="button" class="pill-btn" data-speed="fast">⚡ קצר</button>
+              <button type="button" class="pill-btn active" data-speed="normal">💣 רגיל</button>
+              <button type="button" class="pill-btn" data-speed="long">⏳ ארוך</button>
+            </div>
+          </div>
+
+          <div class="setting-row hidden" id="bombFilterRow">
+            <div class="setting-info">
+              <div class="setting-label">סוג אתגרים</div>
+              <div class="setting-sub">קטגוריות ישראליות, אתגרי אותיות או מעורבב</div>
+            </div>
+            <div class="timer-pills" id="bombFilterOptions" role="group" aria-label="סוג אתגרי פצצה">
+              <button type="button" class="pill-btn active" data-bfilter="all">🎲 הכול</button>
+              <button type="button" class="pill-btn" data-bfilter="funny">😂 מצחיק</button>
+              <button type="button" class="pill-btn" data-bfilter="letters">🔤 אותיות</button>
             </div>
           </div>
         </div>
@@ -448,6 +495,138 @@
         </div>
       </section>
 
+      <!-- SCREEN 7: WAVELENGTH (על הסקאלה) -->
+      <section id="screen-wavelength" class="screen" aria-label="על הסקאלה">
+        <div class="card wl-header-card">
+          <div class="wl-top-row">
+            <div>
+              <div class="wl-kicker">מנחה הסיבוב 🎯</div>
+              <div class="wl-psychic-name" id="wlPsychicName">עומר</div>
+            </div>
+            <div class="wl-score-pill">
+              <span>ניקוד קבוצתי:</span>
+              <b id="wlTeamScore">0</b>
+            </div>
+          </div>
+          <div class="wl-phase-hint" id="wlPhaseHint">
+            העבר למנחה! החזק לחוץ כדי לראות איפה המטרה הסודית — ותן לקבוצה רמז אחד!
+          </div>
+        </div>
+
+        <div class="card wl-dial-card">
+          <div class="wl-poles">
+            <div class="wl-pole wl-pole-right" id="wlPoleRight">קר קפוא ❄️</div>
+            <button type="button" class="mini-icon-btn" id="wlBtnSwapAxis" title="החלף ציר">🔀</button>
+            <div class="wl-pole wl-pole-left" id="wlPoleLeft">רותח אש 🔥</div>
+          </div>
+
+          <div class="wl-svg-wrap" id="wlDialWrap">
+            <svg class="wl-svg" viewBox="0 0 320 184" aria-hidden="true">
+              <!-- Background arc -->
+              <path d="M 26 164 A 134 134 0 0 1 294 164" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="34" stroke-linecap="butt" />
+              <!-- Secret Target Zones (hidden during guess) -->
+              <g id="wlTargetGroup" class="wl-target-group hidden">
+                <path id="wlArcOuter" fill="none" stroke="#38bdf8" stroke-width="34" opacity="0.72" />
+                <path id="wlArcMid" fill="none" stroke="#f59e0b" stroke-width="34" opacity="0.88" />
+                <path id="wlArcBull" fill="none" stroke="#f43f5e" stroke-width="34" />
+              </g>
+              <!-- Center hub & Needle -->
+              <g id="wlNeedleGroup" class="wl-needle-group">
+                <line id="wlNeedleLine" x1="160" y1="164" x2="160" y2="34" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" />
+                <circle cx="160" cy="164" r="14" fill="#13182d" stroke="#8b5cf6" stroke-width="5" />
+                <circle cx="160" cy="164" r="5" fill="#f8fafc" />
+              </g>
+            </svg>
+            <div class="wl-cover-badge" id="wlCoverBadge">🔒 המטרה מוסתרת</div>
+          </div>
+
+          <!-- Slider for group guessing -->
+          <div id="wlSliderWrap" class="wl-slider-wrap hidden">
+            <input type="range" id="wlSlider" class="wl-slider" min="0" max="100" value="50" dir="rtl" aria-label="כיוון המחוג על הסקאלה" />
+            <div class="wl-slider-labels">
+              <span id="wlSliderRightLabel">צד ימין</span>
+              <span class="wl-slider-pct" id="wlSliderValue">50%</span>
+              <span id="wlSliderLeftLabel">צד שמאל</span>
+            </div>
+          </div>
+
+          <!-- Result Banner -->
+          <div id="wlResultBox" class="wl-result-box hidden">
+            <div class="wl-result-emoji" id="wlResultEmoji">🎯</div>
+            <div class="wl-result-title" id="wlResultTitle">בול בפוני! +4 נק׳</div>
+            <div class="wl-result-sub" id="wlResultSub">פגעתם בדיוק במרכז המטרה!</div>
+          </div>
+        </div>
+
+        <div class="wl-actions">
+          <!-- Phase 1: Psychic Peek -->
+          <button type="button" id="wlBtnHoldPeek" class="btn btn-warning btn-xl wl-hold-btn">
+            👆 החזק לחוץ כדי לראות את המטרה הסודית
+          </button>
+          <button type="button" id="wlBtnReadyForGuess" class="btn btn-primary btn-xl" disabled>
+            ראיתי! העבר לקבוצה לניחוש ←
+          </button>
+
+          <!-- Phase 2: Group Lock -->
+          <button type="button" id="wlBtnLockGuess" class="btn btn-danger btn-xl hidden">
+            🎯 נעל ניחוש וגלה את המטרה!
+          </button>
+
+          <!-- Phase 3: Next Turn -->
+          <button type="button" id="wlBtnNextTurn" class="btn btn-primary btn-xl hidden">
+            תור המנחה הבא ⚡
+          </button>
+          <button type="button" id="wlBtnExit" class="btn btn-ghost btn-full">
+            חזרה לתפריט המשחקים
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 8: PASS THE BOMB (הפצצה!) -->
+      <section id="screen-bomb" class="screen" aria-label="הפצצה">
+        <div class="card bomb-stage-card" id="bombStageCard">
+          <div class="bomb-top-meta">
+            <span class="badge badge-subtle" id="bombSpeedBadge">💣 פתיל רגיל</span>
+            <span class="badge badge-accent" id="bombComboBadge">🔥 העברות: 0</span>
+          </div>
+
+          <div class="bomb-visual-wrap" id="bombVisualWrap">
+            <div class="bomb-ring"></div>
+            <div class="bomb-emoji" id="bombEmoji">💣</div>
+          </div>
+
+          <div class="bomb-prompt-label" id="bombPromptLabel">האתגר לסיבוב הזה:</div>
+          <h1 class="bomb-prompt-text" id="bombPromptText">מאכלים ישראליים 🥙</h1>
+
+          <div class="bomb-ready-tools" id="bombReadyTools">
+            <button type="button" class="btn btn-ghost btn-sm" id="bombBtnSkipPrompt">🔀 החלף אתגר</button>
+          </div>
+
+          <!-- Exploded: pick who held the bomb -->
+          <div id="bombLoserBox" class="bomb-loser-box hidden">
+            <div class="bomb-loser-title">💥 בום! מי החזיק את הטלפון ברגע הפיצוץ?</div>
+            <p class="bomb-loser-sub">בחרו את השחקן שהפצצה התפוצצה אצלו — שאר השחקנים יקבלו +1 נק׳ בטבלה!</p>
+            <div id="bombLoserGrid" class="peek-players-grid"></div>
+          </div>
+        </div>
+
+        <div class="bomb-actions">
+          <button type="button" id="bombBtnIgnite" class="btn btn-danger btn-xl">
+            🔥 הדלק פתיל והתחל!
+          </button>
+          <button type="button" id="bombBtnPass" class="btn btn-warning bomb-pass-btn hidden">
+            <span>עניתי — העבר פצצה! 💣</span>
+            <span class="bomb-pass-sub">לחץ והעבר מהר לשחקן הבא</span>
+          </button>
+          <button type="button" id="bombBtnNextRound" class="btn btn-primary btn-xl hidden">
+            סיבוב פצצה חדש ⚡
+          </button>
+          <button type="button" id="bombBtnExit" class="btn btn-ghost btn-full">
+            חזרה לתפריט המשחקים
+          </button>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -574,6 +753,15 @@
           <h3>❓ מצב 3: שאלה סודית</h3>
           <p>כל האזרחים מקבלים את אותה השאלה (למשל <b>״כמה שעות ישבת בפקק?״</b>) והמתחזה מקבל שאלה דומה ומבלבלת (למשל <b>״כמה שעות ישנת ברצף?״</b>).</p>
           <p>כל אחד כותב תשובה קצרה — ואז חושפים על המסך את השאלה האמיתית ואת כל התשובות! עכשיו המתחזה חייב להסביר למה הוא ענה תשובה הזויה...</p>
+        </div>
+        <div class="howto-block">
+          <h3>🎯 מצב 4: על הסקאלה (Wavelength)</h3>
+          <p>המנחה מחזיק לחוץ ורואה איפה המטרה הסודית נמצאת על ציר בין שני קצוות (למשל <b>קר ❄️ ↔ חם 🔥</b>), ואומר לקבוצה <b>רמז אחד בלבד</b>.</p>
+          <p>הקבוצה מזיזה את המחוג ונועלת ניחוש — כמה שיותר קרוב למטרה, יותר נקודות (+2 / +3 / +4 בול בפוני)!</p>
+        </div>
+        <div class="howto-block">
+          <h3>💣 מצב 5: הפצצה!</h3>
+          <p>מדליקים פתיל סודי שמתקתק בקצב עולה. על המסך מופיעה קטגוריה (למשל <b>״תירוצים לאחר לעבודה״</b>). כל שחקן זורק תשובה, לוחץ על הכפתור ומעביר מהר — מי שהפצצה מתפוצצת אצלו בידיים מפסיד את הסיבוב!</p>
         </div>
         <div class="howto-block">
           <h3>👆 חשיפה בטוחה</h3>
