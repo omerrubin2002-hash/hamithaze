@@ -765,7 +765,15 @@
           <div class="card d20-showdown-banner" id="d20ShowdownBanner">
             <div class="winner-emoji" id="d20ShowdownEmoji">🏆</div>
             <h2 class="d20-showdown-title" id="d20ShowdownTitle">מי בנה את ההרכב הכי מטורף ב-$20?!</h2>
-            <p class="d20-showdown-sub" id="d20ShowdownSub">השוו בין כרטיסי התמונות והכתירו מנצח (+3 נק׳ לטבלה)!</p>
+            <p class="d20-showdown-sub" id="d20ShowdownSub">ייצרו תמונות AI אמיתיות עם Nano Banana 3 של כל הרכב — והשוו מי ניצח!</p>
+            <div class="d20-nb-toolbar">
+              <button type="button" class="btn btn-primary btn-sm" id="d20BtnGenAllNb">
+                🍌 צור תמונות Nano Banana 3 לכולם
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="d20BtnNbSettings" title="הגדרות מפתח Gemini">
+                🔑 מפתח AI
+              </button>
+            </div>
           </div>
 
           <div id="d20FinalCards" class="d20-final-cards"></div>
@@ -961,6 +969,36 @@
             <div class="card-helper-note" id="peekHelperNote"></div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NANO BANANA 3 (GEMINI API KEY SETTINGS) -->
+  <div id="modalNanoBanana" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="nbModalTitle">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-head">
+        <h2 id="nbModalTitle">🍌 הגדרות Nano Banana 3</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalNanoBanana" aria-label="סגור">✕</button>
+      </div>
+      <p class="modal-hint">
+        כדי שהאפליקציה תייצר תמונות AI אמיתיות בסוף משחק ה-20 דולר ישירות מהטלפון, הדבק כאן מפתח <b>Google AI Studio (Gemini)</b>.
+        המפתח נשמר <b>רק בטלפון שלך</b> (localStorage) ולא נשלח לשום שרת חוץ מ-Google.
+      </p>
+      <div class="nb-form">
+        <label class="field-label" for="nbApiKeyInput">מפתח Gemini API</label>
+        <input type="password" id="nbApiKeyInput" placeholder="AIzaSy..." autocomplete="off" dir="ltr" />
+
+        <label class="field-label" for="nbModelSelect">מודל יצירת תמונות</label>
+        <select id="nbModelSelect" class="nb-select"></select>
+
+        <div class="nb-helper-link">
+          אין לך מפתח? אפשר להוציא בחינם תוך 10 שניות ב-
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>
+        </div>
+      </div>
+      <div class="modal-footer-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClearNbKey">מחק מפתח</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnSaveNbKey">💾 שמור וצור תמונה</button>
       </div>
     </div>
   </div>
