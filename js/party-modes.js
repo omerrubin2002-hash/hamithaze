@@ -3,7 +3,7 @@
  * 1. 🎯 על הסקאלה (Wavelength)
  * 2. 💣 הפצצה (Pass the Bomb)
  */
-import { WAVELENGTH_SPECTRUMS, BOMB_PROMPTS } from './data/party-games.js';
+import { WAVELENGTH_SPECTRUMS, BOMB_PROMPTS, DRAFT20_THEMES } from './data/party-games.js';
 import { shuffle } from './engine.js';
 import { feedback } from './feedback.js';
 
@@ -103,12 +103,19 @@ export function createWavelengthController({
   let guessValue = 50;
   let hasPeeked = false;
 
+  function getWlPool() {
+    const cat = state.settings.wavelengthCategory || 'all';
+    if (cat === 'all') return WAVELENGTH_SPECTRUMS;
+    const filtered = WAVELENGTH_SPECTRUMS.filter((item) => item.cat === cat);
+    return filtered.length ? filtered : WAVELENGTH_SPECTRUMS;
+  }
+
   function drawAxis() {
     if (deck.length === 0) {
-      deck = shuffle(WAVELENGTH_SPECTRUMS);
+      deck = shuffle(getWlPool());
     }
-    const pair = deck.pop();
-    return Math.random() < 0.5 ? pair : [pair[1], pair[0]];
+    const item = deck.pop();
+    return Math.random() < 0.5 ? [item.right, item.left] : [item.left, item.right];
   }
 
   function updateNeedle(val, withFeedback = false) {
@@ -323,6 +330,7 @@ export function createWavelengthController({
 
   return {
     start() {
+      deck = [];
       teamScore = 0;
       streak = 0;
       psychicIdx = 0;
@@ -399,10 +407,9 @@ export function createBombController({
 
   function getFilteredPool() {
     const f = state.settings.bombFilter || 'all';
-    if (f === 'funny') return BOMB_PROMPTS.filter((p) => p.cat === 'funny');
-    if (f === 'spicy') return BOMB_PROMPTS.filter((p) => p.cat === 'spicy');
-    if (f === 'letters') return BOMB_PROMPTS.filter((p) => p.cat === 'letters');
-    return BOMB_PROMPTS;
+    if (f === 'all') return BOMB_PROMPTS;
+    const filtered = BOMB_PROMPTS.filter((p) => p.cat === f);
+    return filtered.length ? filtered : BOMB_PROMPTS;
   }
 
   function renderBoomBoard() {
@@ -585,3 +592,374 @@ export function createBombController({
     },
   };
 }
+
+// ============================================================
+// CONTROLLER 3: $20 DRAFT / משחק ה-20 דולר (מכירה פומבית)
+// ============================================================
+export function createDraft20Controller({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  escapeHtml,
+  launchConfetti,
+  onExit,
+}) {
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    themeName: $('d20ThemeName'),
+    lotCounter: $('d20LotCounter'),
+    themeDesc: $('d20ThemeDesc'),
+    auctionStage: $('d20AuctionStage'),
+    showdownStage: $('d20ShowdownStage'),
+    itemCard: $('d20ItemCard'),
+    itemTag: $('d20ItemTag'),
+    itemEmoji: $('d20ItemEmoji'),
+    itemName: $('d20ItemName'),
+    bidBox: $('d20BidBox'),
+    bidStatus: $('d20BidStatus'),
+    biddersGrid: $('d20BiddersGrid'),
+    bumpRow: $('d20BumpRow'),
+    btnResetBid: $('d20BtnResetBid'),
+    btnSold: $('d20BtnSold'),
+    btnSkip: $('d20BtnSkip'),
+    btnFinishEarly: $('d20BtnFinishEarly'),
+    liveInventories: $('d20LiveInventories'),
+    showdownEmoji: $('d20ShowdownEmoji'),
+    showdownTitle: $('d20ShowdownTitle'),
+    showdownSub: $('d20ShowdownSub'),
+    finalCards: $('d20FinalCards'),
+    btnShare: $('d20BtnShare'),
+    btnPlayAgain: $('d20BtnPlayAgain'),
+    btnExit: $('d20BtnExit'),
+  };
+
+  let theme = DRAFT20_THEMES[0];
+  let itemsQueue = [];
+  let lotIndex = 0;
+  let maxItems = 5;
+  let participants = []; // { id, name, budget, items: [{ emoji, name, price }] }
+  let currentBid = 0;
+  let leadingBidderId = null;
+  let winnerId = null;
+
+  function pickTheme(forceDifferentFromId = null) {
+    const chosenId = state.settings.draft20Theme || 'random';
+    if (chosenId !== 'random' && !forceDifferentFromId) {
+      const exact = DRAFT20_THEMES.find((t) => t.id === chosenId);
+      if (exact) return exact;
+    }
+    const pool = forceDifferentFromId
+      ? DRAFT20_THEMES.filter((t) => t.id !== forceDifferentFromId)
+      : DRAFT20_THEMES;
+    return pool[Math.floor(Math.random() * pool.length)] || DRAFT20_THEMES[0];
+  }
+
+  function someoneCanStillBid() {
+    return participants.some((p) => p.budget >= 1 && p.items.length < maxItems);
+  }
+
+  function renderCurrentLot() {
+    if (lotIndex >= itemsQueue.length || !someoneCanStillBid()) {
+      openShowdown();
+      return;
+    }
+
+    const item = itemsQueue[lotIndex];
+    currentBid = 0;
+    leadingBidderId = null;
+
+    dom.themeName.textContent = `${theme.emoji} ${theme.name}`;
+    dom.themeDesc.textContent = theme.desc;
+    dom.lotCounter.textContent = `פריט ${lotIndex + 1} / ${itemsQueue.length}`;
+
+    dom.itemTag.textContent = item.tag || 'פריט';
+    dom.itemEmoji.textContent = item.emoji || '🎁';
+    dom.itemName.textContent = item.name;
+
+    // Retrigger card entrance animation
+    dom.itemCard.style.animation = 'none';
+    dom.itemCard.offsetHeight;
+    dom.itemCard.style.animation = '';
+
+    renderBidState();
+    renderInventories();
+  }
+
+  function renderBidState() {
+    const leader = participants.find((p) => p.id === leadingBidderId);
+
+    if (leader && currentBid > 0) {
+      dom.bidBox.classList.add('has-bid');
+      dom.bidStatus.textContent = `🔨 הצעה מובילה: $${currentBid} — ${leader.name}`;
+      dom.bumpRow.classList.remove('hidden');
+      dom.btnSold.disabled = false;
+      dom.btnSold.textContent = `🔨 נמכר ל-${leader.name} ב-$${currentBid}!`;
+    } else {
+      dom.bidBox.classList.remove('has-bid');
+      dom.bidStatus.textContent = 'לחצו על שחקן כדי לפתוח בהצעה מ-$1!';
+      dom.bumpRow.classList.add('hidden');
+      dom.btnSold.disabled = true;
+      dom.btnSold.textContent = '🔨 נמכר! (בחר מציע קודם)';
+    }
+
+    const minNeededForOthers = currentBid + 1;
+
+    dom.biddersGrid.innerHTML = participants
+      .map((p) => {
+        const isLeading = p.id === leadingBidderId;
+        const isFull = p.items.length >= maxItems;
+        const cantAfford = isLeading ? false : p.budget < minNeededForOthers;
+        const disabled = isFull || cantAfford;
+        return `
+          <button
+            type="button"
+            class="d20-bidder-btn ${isLeading ? 'is-leading' : ''}"
+            data-bidder-id="${escapeHtml(p.id)}"
+            ${disabled ? 'disabled' : ''}
+          >
+            <div class="d20-bidder-top">
+              <span class="d20-bidder-name">${isLeading ? '👑 ' : ''}${escapeHtml(p.name)}</span>
+              <span class="d20-bidder-money">$${p.budget}</span>
+            </div>
+            <div class="d20-bidder-slots">${
+              isFull ? 'מלא (סגור)' : `${p.items.length} / ${maxItems} פריטים`
+            }</div>
+          </button>`;
+      })
+      .join('');
+  }
+
+  function renderInventories() {
+    dom.liveInventories.innerHTML = participants
+      .map((p) => {
+        const listText =
+          p.items.length === 0
+            ? 'עדיין לא קנה כלום'
+            : p.items.map((it) => `${it.emoji} ${it.name} ($${it.price})`).join(' · ');
+        return `
+          <div class="d20-inv-row">
+            <div class="d20-inv-head">
+              <span>${escapeHtml(p.name)}</span>
+              <span style="color:#6ee7b7;">נותר $${p.budget}</span>
+            </div>
+            <div class="d20-inv-items">${escapeHtml(listText)}</div>
+          </div>`;
+      })
+      .join('');
+  }
+
+  function openShowdown() {
+    dom.auctionStage.classList.add('hidden');
+    dom.showdownStage.classList.remove('hidden');
+    dom.lotCounter.textContent = 'שיפוט 🏆';
+    winnerId = null;
+
+    dom.showdownEmoji.textContent = '🏆';
+    dom.showdownTitle.textContent = 'זמן לשפוט — למי יצאה התוצאה הכי טובה?!';
+    dom.showdownSub.textContent = 'השוו בין כל ההרכבים ובחרו מנצח שיקבל +3 נק׳ בטבלת הניקוד!';
+
+    renderFinalCards();
+  }
+
+  function renderFinalCards() {
+    dom.finalCards.innerHTML = participants
+      .map((p) => {
+        const isWin = winnerId === p.id;
+        const itemsHtml =
+          p.items.length === 0
+            ? `<li><span>לא קנה שום פריט 😅</span><span class="d20-item-price">$0</span></li>`
+            : p.items
+                .map(
+                  (it) =>
+                    `<li><span>${it.emoji} ${escapeHtml(it.name)}</span><span class="d20-item-price">$${it.price}</span></li>`
+                )
+                .join('');
+        return `
+          <div class="d20-final-card ${isWin ? 'is-winner' : ''}">
+            <div class="d20-final-head">
+              <span class="d20-final-name">${isWin ? '👑 ' : ''}${escapeHtml(p.name)}</span>
+              <span class="badge badge-subtle">נותר $${p.budget}</span>
+            </div>
+            <ul class="d20-final-list">${itemsHtml}</ul>
+            ${
+              winnerId
+                ? ''
+                : `<button type="button" class="btn btn-warning btn-sm btn-full" data-d20-win="${escapeHtml(p.id)}">👑 בחר ב-${escapeHtml(p.name)} כמנצח (+3 נק׳)</button>`
+            }
+          </div>`;
+      })
+      .join('');
+  }
+
+  // Event bindings
+  dom.biddersGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-bidder-id]');
+    if (!btn || btn.disabled) return;
+    const pid = btn.dataset.bidderId;
+    const p = participants.find((x) => x.id === pid);
+    if (!p || p.items.length >= maxItems) return;
+
+    if (leadingBidderId === pid) {
+      // לחיצה חוזרת על המוביל מעלה בעוד $1 אם יש תקציב
+      if (currentBid + 1 <= p.budget) {
+        currentBid += 1;
+        feedback.bidTick();
+        renderBidState();
+      }
+      return;
+    }
+
+    const nextBid = currentBid + 1;
+    if (p.budget < nextBid) return;
+    leadingBidderId = pid;
+    currentBid = nextBid;
+    feedback.bidTick();
+    renderBidState();
+  });
+
+  dom.bumpRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-bump]');
+    if (!btn || !leadingBidderId) return;
+    const leader = participants.find((p) => p.id === leadingBidderId);
+    if (!leader) return;
+    const bump = btn.dataset.bump;
+    if (bump === 'allin') {
+      currentBid = leader.budget;
+    } else {
+      currentBid = Math.min(leader.budget, currentBid + Number(bump));
+    }
+    feedback.bidTick();
+    renderBidState();
+  });
+
+  dom.btnResetBid.addEventListener('click', () => {
+    currentBid = 0;
+    leadingBidderId = null;
+    feedback.tap();
+    renderBidState();
+  });
+
+  dom.btnSold.addEventListener('click', () => {
+    if (!leadingBidderId || currentBid <= 0) return;
+    const leader = participants.find((p) => p.id === leadingBidderId);
+    const item = itemsQueue[lotIndex];
+    if (!leader || !item) return;
+
+    leader.budget -= currentBid;
+    leader.items.push({ emoji: item.emoji, name: item.name, price: currentBid });
+    feedback.gavelSold();
+    showToast(`🔨 נמכר ל-${leader.name} ב-$${currentBid}!`, 1700);
+
+    lotIndex += 1;
+    renderCurrentLot();
+  });
+
+  dom.btnSkip.addEventListener('click', () => {
+    feedback.tap();
+    lotIndex += 1;
+    renderCurrentLot();
+  });
+
+  dom.btnFinishEarly.addEventListener('click', () => {
+    feedback.tap();
+    openShowdown();
+  });
+
+  dom.finalCards.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-d20-win]');
+    if (!btn || winnerId) return;
+    const pid = btn.dataset.d20Win;
+    const winPlayer = participants.find((p) => p.id === pid);
+    if (!winPlayer) return;
+
+    winnerId = pid;
+    for (const p of participants) {
+      const prev = state.scores[p.name] || { points: 0, wins: 0, rounds: 0, impostorWins: 0, civilianWins: 0 };
+      const won = p.id === pid;
+      state.scores[p.name] = {
+        ...prev,
+        points: prev.points + (won ? 3 : 0),
+        wins: prev.wins + (won ? 1 : 0),
+        rounds: prev.rounds + 1,
+      };
+    }
+    persist();
+    feedback.winCivilians();
+    launchConfetti(true);
+
+    dom.showdownEmoji.textContent = '👑🎉';
+    dom.showdownTitle.textContent = `${winPlayer.name} ניצח ב-$20 Draft!`;
+    dom.showdownSub.textContent = '+3 נקודות נוספו לטבלת הניקוד המצטברת!';
+    renderFinalCards();
+  });
+
+  dom.btnShare.addEventListener('click', async () => {
+    const winPlayer = participants.find((p) => p.id === winnerId);
+    const lines = [
+      `💵 משחק ה-20 דולר — ${theme.emoji} ${theme.name}`,
+      winPlayer ? `👑 המנצח: ${winPlayer.name}!` : '',
+      '',
+      ...participants.map(
+        (p) =>
+          `${p.id === winnerId ? '👑 ' : '• '}${p.name} (נותר $${p.budget}): ${
+            p.items.length ? p.items.map((i) => `${i.emoji} ${i.name} ($${i.price})`).join(', ') : 'כלום 😅'
+          }`
+      ),
+    ].filter((l) => l !== null && l !== undefined);
+
+    const text = lines.join('\n').trim();
+    feedback.tap();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'משחק ה-20 דולר', text });
+        return;
+      } catch {
+        // fallback to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('תוצאות המכירה הועתקו לוואטסאפ 📋', 2600);
+    } catch {
+      showToast('לא ניתן להעתיק בדפדפן הזה');
+    }
+  });
+
+  dom.btnPlayAgain.addEventListener('click', () => {
+    feedback.nextPlayer();
+    startGame(theme.id);
+  });
+
+  dom.btnExit.addEventListener('click', () => {
+    feedback.tap();
+    onExit();
+  });
+
+  function startGame(prevThemeId = null) {
+    theme = pickTheme(prevThemeId);
+    maxItems = Number(state.settings.draft20MaxItems) || 5;
+    itemsQueue = shuffle(theme.items);
+    lotIndex = 0;
+    winnerId = null;
+    participants = state.players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      budget: 20,
+      items: [],
+    }));
+
+    dom.auctionStage.classList.remove('hidden');
+    dom.showdownStage.classList.add('hidden');
+    renderCurrentLot();
+    switchScreen('draft20');
+  }
+
+  return {
+    start() {
+      startGame(null);
+    },
+    stop() {},
+  };
+}
+
