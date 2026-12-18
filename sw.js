@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hamithaze-v11';
-const MEDIA_CACHE = 'hamithaze-media-v1';
+const CACHE_NAME = 'hamithaze-v12';
+const MEDIA_CACHE = 'hamithaze-media-v2';
 
 const CORE_ASSETS = [
   './',
@@ -149,6 +149,7 @@ const ALL_D20_IMAGES = [
   "./assets/d20/ronaldinho.jpg",
   "./assets/d20/sailboat.jpg",
   "./assets/d20/santorini.jpg",
+  "./assets/d20/security_hacker.jpg",
   "./assets/d20/serengeti.jpg",
   "./assets/d20/sergio_ramos.jpg",
   "./assets/d20/shakshouka.jpg",
@@ -163,6 +164,7 @@ const ALL_D20_IMAGES = [
   "./assets/d20/sports_car.jpg",
   "./assets/d20/starlink.jpg",
   "./assets/d20/steak.jpg",
+  "./assets/d20/stock_market.jpg",
   "./assets/d20/subaru_leone.jpg",
   "./assets/d20/superhero.jpg",
   "./assets/d20/superyacht.jpg",
@@ -170,6 +172,7 @@ const ALL_D20_IMAGES = [
   "./assets/d20/taco.jpg",
   "./assets/d20/telepathy.jpg",
   "./assets/d20/teleportation.jpg",
+  "./assets/d20/tent.jpg",
   "./assets/d20/tesla_model_s.jpg",
   "./assets/d20/tiki_bar.jpg",
   "./assets/d20/time_travel.jpg",
