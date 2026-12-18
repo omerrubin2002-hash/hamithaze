@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamithaze-v7';
+const CACHE_NAME = 'hamithaze-v8';
 
 const CORE_ASSETS = [
   './',
@@ -45,14 +45,16 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  const isFont =
-    url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com';
+  const isFontOrMedia =
+    url.origin === 'https://fonts.googleapis.com' ||
+    url.origin === 'https://fonts.gstatic.com' ||
+    url.origin === 'https://upload.wikimedia.org';
   const isSameOrigin = url.origin === self.location.origin;
 
-  if (!isSameOrigin && !isFont) return;
+  if (!isSameOrigin && !isFontOrMedia) return;
 
-  // פונטים: Cache-First (לא משתנים)
-  if (isFont) {
+  // פונטים ותמונות מ-Wikimedia: Cache-First כדי שיעבדו מהר וגם אופליין
+  if (isFontOrMedia) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
