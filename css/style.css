@@ -1725,6 +1725,270 @@ textarea::placeholder {
   opacity: 0.88;
 }
 
+/* ============================================================
+   SCREEN 9: $20 DRAFT (משחק ה-20 דולר)
+   ============================================================ */
+.d20-header-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(18, 23, 42, 0.95));
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.d20-top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.d20-kicker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+
+.d20-theme-name {
+  font-size: 1.35rem;
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+.d20-theme-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.d20-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.d20-item-card {
+  text-align: center;
+  padding: 20px 16px;
+  border-color: rgba(245, 158, 11, 0.45);
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.18), rgba(16, 20, 38, 0.96) 72%);
+  animation: fadeSlideIn 0.24s ease-out;
+}
+
+.d20-item-emoji {
+  font-size: 3.3rem;
+  line-height: 1;
+  margin: 10px 0 8px;
+}
+
+.d20-item-title {
+  margin: 0 0 12px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.d20-bid-box {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(9, 11, 20, 0.7);
+  border: 1px solid var(--border-strong);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.d20-bid-box.has-bid {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.65);
+  color: #a7f3d0;
+}
+
+.d20-bidders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.d20-bidder-btn {
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: right;
+  transition: all 0.16s ease;
+}
+
+.d20-bidder-btn:hover:not(:disabled) {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.d20-bidder-btn.is-leading {
+  border-color: var(--emerald);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(16, 185, 129, 0.08));
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.5);
+}
+
+.d20-bidder-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.d20-bidder-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.d20-bidder-name {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.d20-bidder-money {
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: #6ee7b7;
+}
+
+.d20-bidder-slots {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.d20-bump-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.d20-bump-row .pill-btn {
+  text-align: center;
+  padding: 9px 6px;
+  font-size: 0.86rem;
+  color: #fff;
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.d20-auction-actions,
+.d20-showdown-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.d20-secondary-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.d20-inventories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.d20-inv-row {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+}
+
+.d20-inv-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.d20-inv-items {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.d20-showdown-banner {
+  text-align: center;
+  border-color: rgba(245, 158, 11, 0.5);
+  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.22), rgba(16, 20, 38, 0.96) 72%);
+}
+
+.d20-showdown-title {
+  margin: 6px 0 4px;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.d20-showdown-sub {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.d20-final-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.d20-final-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1.5px solid var(--border);
+}
+
+.d20-final-card.is-winner {
+  border-color: #fbbf24;
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.22), rgba(16, 20, 38, 0.95));
+}
+
+.d20-final-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.d20-final-name {
+  font-size: 1.12rem;
+  font-weight: 900;
+}
+
+.d20-final-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.d20-final-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: rgba(9, 11, 20, 0.55);
+}
+
+.d20-item-price {
+  color: #6ee7b7;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
 .center-link {
   align-self: center;
 }
