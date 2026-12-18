@@ -156,7 +156,8 @@ export function createRound({ players, settings, customPack, usedIds }) {
     });
   }
 
-  const starterPlayer = players[Math.floor(Math.random() * players.length)];
+  const speakingOrder = shuffle(players).map((p) => p.id);
+  const starterPlayerId = speakingOrder[0];
   const poolLocations =
     mode === 'spyfall'
       ? getAvailablePool('spyfall', settings.categories, customPack).map((l) => l.name)
@@ -168,9 +169,14 @@ export function createRound({ players, settings, customPack, usedIds }) {
       mode,
       item: draw.item,
       secret: secretSummary,
+      options: {
+        blindCategoryHint: Boolean(settings.blindCategoryHint),
+        impostorsKnowEachOther: Boolean(settings.impostorsKnowEachOther),
+      },
       assignments,
       revealIndex: 0,
-      starterPlayerId: starterPlayer.id,
+      starterPlayerId,
+      speakingOrder,
       timerSecondsTotal: (settings.timerMinutes || 0) * 60,
       timerSecondsLeft: (settings.timerMinutes || 0) * 60,
       timerRunning: false,
@@ -333,4 +339,40 @@ export function isExactSecretMatch(round, guessText) {
   const t = normalize(target);
   if (!g || !t) return false;
   return g === t || (g.length >= 3 && t.includes(g));
+}
+
+/**
+ * מייצר טקסט סיכום מוכן לשיתוף בקבוצת הוואטסאפ של החבר׳ה.
+ */
+export function buildShareableSummaryText(round, scores) {
+  const winnerLine =
+    round.winner === 'civilians' ? '🎉 האזרחים ניצחו בסיבוב!' : '🕵️🔥 המתחזים ניצחו בסיבוב!';
+  const impostors = round.assignments
+    .filter((a) => a.isImpostor)
+    .map((a) => a.playerName)
+    .join(', ');
+
+  const secretLine =
+    round.mode === 'spyfall'
+      ? `📍 המיקום הסודי: ${round.secret.locationName}`
+      : round.secret.blindImpostor
+      ? `🔐 המילה: ${round.secret.civilianWord} (מתחזה עיוור)`
+      : `🔐 מילת האזרחים: ${round.secret.civilianWord} | מילת המתחזה: ${round.secret.impostorWord}`;
+
+  const top3 = Object.entries(scores || {})
+    .map(([name, s]) => ({ name, points: s.points || 0 }))
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 3)
+    .map((e, i) => `${i + 1}. ${e.name} — ${e.points} נק׳`)
+    .join('\n');
+
+  return [
+    `🕵️ המתחזה — סיכום סיבוב`,
+    winnerLine,
+    `🎭 המתחזים היו: ${impostors}`,
+    secretLine,
+    top3 ? `\n🏆 מובילי הניקוד:\n${top3}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
