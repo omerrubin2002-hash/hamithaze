@@ -54,6 +54,7 @@ export class LocalPassAndPlayTransport {
       isImpostor: assignment.isImpostor,
       isBlind: assignment.isBlind,
       word: assignment.word || null,
+      question: assignment.question || null,
       location: assignment.location || null,
       role: assignment.role || null,
       category: round.item.category,
