@@ -1,0 +1,336 @@
+/**
+ * מנוע המשחק הטהור (Pure Game Logic) — בלתי תלוי ב-DOM כדי שיתאים גם למצב אונליין עתידי.
+ */
+import { BUILTIN_PAIRS } from './data/pairs.js';
+import { BUILTIN_LOCATIONS } from './data/locations.js';
+
+export const SCORE_RULES = {
+  CIVILIAN_WIN: 2,
+  IMPOSTOR_WIN: 3,
+  IMPOSTOR_GUESS_WIN: 4,
+};
+
+export function shuffle(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export function getMaxImpostors(playerCount) {
+  if (playerCount <= 4) return 1;
+  if (playerCount <= 6) return 2;
+  return 3;
+}
+
+/**
+ * אוסף את כל הפריטים הזמינים בהתאם למצב המשחק והקטגוריות שנבחרו.
+ */
+export function getAvailablePool(mode, selectedCategories, customPack) {
+  const cats = new Set(selectedCategories && selectedCategories.length ? selectedCategories : ['all']);
+  const includeAll = cats.has('all');
+  const includeCustom = includeAll || cats.has('custom');
+
+  const builtinSource = mode === 'spyfall' ? BUILTIN_LOCATIONS : BUILTIN_PAIRS;
+  const customSource = mode === 'spyfall' ? customPack.locations || [] : customPack.pairs || [];
+
+  const items = [];
+  for (const item of builtinSource) {
+    if (includeAll || cats.has(item.category)) {
+      items.push(item);
+    }
+  }
+  if (includeCustom) {
+    for (const item of customSource) {
+      items.push({ ...item, category: 'custom' });
+    }
+  }
+  return items;
+}
+
+/**
+ * מגריל פריט שעדיין לא שוחק; אם כל הפריטים בבריכה הנבחרת שוחקו — מאפס רק אותם וממשיך חלק.
+ */
+export function drawNextItem(mode, selectedCategories, customPack, usedIdsMap) {
+  const pool = getAvailablePool(mode, selectedCategories, customPack);
+  if (pool.length === 0) {
+    return { item: null, nextUsedIds: usedIdsMap[mode] || [], poolWrapped: false, poolSize: 0 };
+  }
+
+  const usedSet = new Set(usedIdsMap[mode] || []);
+  let unused = pool.filter((item) => !usedSet.has(item.id));
+  let poolWrapped = false;
+
+  if (unused.length === 0) {
+    // מאפס רק את הפריטים השייכים לבריכה הנוכחית כדי לא לפגוע בקטגוריות אחרות
+    const poolIds = new Set(pool.map((item) => item.id));
+    for (const id of poolIds) {
+      usedSet.delete(id);
+    }
+    unused = pool;
+    poolWrapped = true;
+  }
+
+  const chosen = unused[Math.floor(Math.random() * unused.length)];
+  usedSet.add(chosen.id);
+
+  return {
+    item: chosen,
+    nextUsedIds: Array.from(usedSet),
+    poolWrapped,
+    poolSize: pool.length,
+    remainingAfterDraw: unused.length - 1,
+  };
+}
+
+/**
+ * בונה סיבוב חדש מלא עם תפקידים, מילים/מיקומים ופותח דיון אקראי.
+ */
+export function createRound({ players, settings, customPack, usedIds }) {
+  const mode = settings.mode;
+  const draw = drawNextItem(mode, settings.categories, customPack, usedIds);
+  if (!draw.item) {
+    throw new Error('אין תוכן זמין בקטגוריות שנבחרו. בחר קטגוריה נוספת או הוסף פריטים לחבילה האישית.');
+  }
+
+  const maxImp = getMaxImpostors(players.length);
+  const impostorCount = Math.max(1, Math.min(settings.impostorCount || 1, maxImp));
+  const shuffledPlayers = shuffle(players);
+  const impostorIds = new Set(shuffledPlayers.slice(0, impostorCount).map((p) => p.id));
+
+  let secretSummary;
+  let assignments;
+
+  if (mode === 'undercover') {
+    const swap = Math.random() < 0.5;
+    const civilianWord = swap ? draw.item.wordB : draw.item.wordA;
+    const impostorWord = swap ? draw.item.wordA : draw.item.wordB;
+    const isBlind = Boolean(settings.blindImpostor);
+
+    secretSummary = {
+      civilianWord,
+      impostorWord: isBlind ? null : impostorWord,
+      blindImpostor: isBlind,
+    };
+
+    assignments = players.map((player) => {
+      const isImpostor = impostorIds.has(player.id);
+      return {
+        playerId: player.id,
+        playerName: player.name,
+        isImpostor,
+        isBlind: isImpostor && isBlind,
+        word: isImpostor ? (isBlind ? null : impostorWord) : civilianWord,
+        location: null,
+        role: null,
+        eliminated: false,
+      };
+    });
+  } else {
+    // Spyfall (מיקום סודי)
+    const shuffledRoles = shuffle(draw.item.roles);
+    let roleCursor = 0;
+
+    secretSummary = {
+      locationName: draw.item.name,
+      roles: draw.item.roles,
+    };
+
+    assignments = players.map((player) => {
+      const isImpostor = impostorIds.has(player.id);
+      const assignedRole = isImpostor
+        ? null
+        : shuffledRoles[roleCursor++ % shuffledRoles.length];
+      return {
+        playerId: player.id,
+        playerName: player.name,
+        isImpostor,
+        isBlind: isImpostor,
+        word: null,
+        location: isImpostor ? null : draw.item.name,
+        role: assignedRole,
+        eliminated: false,
+      };
+    });
+  }
+
+  const starterPlayer = players[Math.floor(Math.random() * players.length)];
+  const poolLocations =
+    mode === 'spyfall'
+      ? getAvailablePool('spyfall', settings.categories, customPack).map((l) => l.name)
+      : [];
+
+  return {
+    round: {
+      id: `round_${Date.now()}`,
+      mode,
+      item: draw.item,
+      secret: secretSummary,
+      assignments,
+      revealIndex: 0,
+      starterPlayerId: starterPlayer.id,
+      timerSecondsTotal: (settings.timerMinutes || 0) * 60,
+      timerSecondsLeft: (settings.timerMinutes || 0) * 60,
+      timerRunning: false,
+      poolLocations,
+      status: 'revealing', // 'revealing' | 'discussing' | 'voting' | 'last_guess' | 'finished'
+      lastEliminatedId: null,
+      winner: null, // 'civilians' | 'impostors'
+      winReason: null,
+      lastGuessText: '',
+      pointDeltas: {},
+    },
+    nextUsedIds: draw.nextUsedIds,
+    poolWrapped: draw.poolWrapped,
+  };
+}
+
+export function getAlivePlayers(round) {
+  return round.assignments.filter((a) => !a.eliminated);
+}
+
+export function getAliveImpostors(round) {
+  return round.assignments.filter((a) => !a.eliminated && a.isImpostor);
+}
+
+export function getAliveCivilians(round) {
+  return round.assignments.filter((a) => !a.eliminated && !a.isImpostor);
+}
+
+/**
+ * מעבד הדחת שחקן בהצבעה ומחזיר את מצב ההמשך.
+ */
+export function eliminatePlayer(round, playerId) {
+  const target = round.assignments.find((a) => a.playerId === playerId);
+  if (!target || target.eliminated) {
+    throw new Error('שחקן לא תקין להדחה');
+  }
+
+  target.eliminated = true;
+  round.lastEliminatedId = playerId;
+
+  const remainingImpostors = getAliveImpostors(round);
+  const remainingCivilians = getAliveCivilians(round);
+
+  if (target.isImpostor) {
+    if (remainingImpostors.length === 0) {
+      // כל המתחזים נתפסו! בודקים אם מגיע למתחזה האחרון "ניחוש אחרון"
+      const canLastGuess = round.mode === 'spyfall' || Boolean(round.secret.blindImpostor);
+      if (canLastGuess) {
+        round.status = 'last_guess';
+        return {
+          eliminated: target,
+          outcome: 'last_guess',
+          remainingImpostors: 0,
+        };
+      }
+      finalizeRound(round, 'civilians', 'caught_all');
+      return {
+        eliminated: target,
+        outcome: 'civilians_win',
+        remainingImpostors: 0,
+      };
+    }
+
+    // עדיין נשארו מתחזים נוספים
+    return {
+      eliminated: target,
+      outcome: 'continue',
+      remainingImpostors: remainingImpostors.length,
+    };
+  }
+
+  // הודח אזרח! בודקים אם המתחזים כבר שווים או עולים על האזרחים
+  if (remainingImpostors.length >= remainingCivilians.length) {
+    finalizeRound(round, 'impostors', 'outnumbered');
+    return {
+      eliminated: target,
+      outcome: 'impostors_win',
+      remainingImpostors: remainingImpostors.length,
+    };
+  }
+
+  return {
+    eliminated: target,
+    outcome: 'continue',
+    remainingImpostors: remainingImpostors.length,
+  };
+}
+
+/**
+ * מסיים ניחוש אחרון (או ניחוש מוקדם ב-Spyfall).
+ */
+export function resolveImpostorGuess(round, guessedCorrectly, guessText = '', isEarly = false) {
+  round.lastGuessText = (guessText || '').trim();
+  if (guessedCorrectly) {
+    finalizeRound(round, 'impostors', isEarly ? 'early_guess_win' : 'last_guess_win');
+  } else {
+    finalizeRound(round, 'civilians', isEarly ? 'early_guess_fail' : 'last_guess_fail');
+  }
+  return round;
+}
+
+export function finalizeRound(round, winner, winReason) {
+  round.status = 'finished';
+  round.winner = winner;
+  round.winReason = winReason;
+  round.timerRunning = false;
+
+  const isGuessWin = winReason === 'last_guess_win' || winReason === 'early_guess_win';
+  const deltas = {};
+
+  for (const a of round.assignments) {
+    if (winner === 'civilians') {
+      deltas[a.playerName] = a.isImpostor ? 0 : SCORE_RULES.CIVILIAN_WIN;
+    } else {
+      deltas[a.playerName] = a.isImpostor
+        ? isGuessWin
+          ? SCORE_RULES.IMPOSTOR_GUESS_WIN
+          : SCORE_RULES.IMPOSTOR_WIN
+        : 0;
+    }
+  }
+  round.pointDeltas = deltas;
+}
+
+/**
+ * מעדכן את טבלת הניקוד המצטברת לפי תוצאות הסיבוב.
+ */
+export function applyRoundToScores(scores, round) {
+  const next = { ...scores };
+  for (const a of round.assignments) {
+    const name = a.playerName;
+    const prev = next[name] || { points: 0, wins: 0, rounds: 0 };
+    const delta = round.pointDeltas[name] || 0;
+    const won =
+      (round.winner === 'civilians' && !a.isImpostor) ||
+      (round.winner === 'impostors' && a.isImpostor);
+
+    next[name] = {
+      points: prev.points + delta,
+      wins: prev.wins + (won ? 1 : 0),
+      rounds: prev.rounds + 1,
+    };
+  }
+  return next;
+}
+
+/**
+ * עוזר השוואה חכם לניחוש המתחזה (מסיר גרשיים, רווחים כפולים וכו').
+ */
+export function isExactSecretMatch(round, guessText) {
+  const normalize = (s) =>
+    String(s || '')
+      .trim()
+      .replace(/["״׳'()\-]/g, '')
+      .replace(/\s+/g, ' ')
+      .toLowerCase();
+
+  const target = round.mode === 'spyfall' ? round.secret.locationName : round.secret.civilianWord;
+  const g = normalize(guessText);
+  const t = normalize(target);
+  if (!g || !t) return false;
+  return g === t || (g.length >= 3 && t.includes(g));
+}
