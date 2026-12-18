@@ -135,6 +135,19 @@ class FeedbackManager {
     this.vibrate(22);
   }
 
+  bidTick() {
+    this._tone({ freq: 680, endFreq: 860, duration: 0.05, type: 'triangle', gain: 0.06 });
+    this.vibrate(12);
+  }
+
+  gavelSold() {
+    // פטיש מכירה פומבית + צליל קופה רושמת
+    this._tone({ freq: 190, endFreq: 95, duration: 0.11, type: 'sawtooth', gain: 0.09, delay: 0 });
+    this._tone({ freq: 880, duration: 0.12, type: 'triangle', gain: 0.08, delay: 0.1 });
+    this._tone({ freq: 1318, duration: 0.24, type: 'sine', gain: 0.09, delay: 0.19 });
+    this.vibrate([35, 35, 70]);
+  }
+
   bombExplode() {
     const ctx = this._ensureContext();
     this.vibrate([220, 60, 260, 60, 340]);
