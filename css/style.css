@@ -1726,194 +1726,336 @@ textarea::placeholder {
 }
 
 /* ============================================================
-   SCREEN 9: $20 DRAFT (משחק ה-20 דולר)
+   SCREEN 9: $20 DRAFT (משחק ה-20 דולר — Bid Duel עם תמונות!)
    ============================================================ */
-.d20-header-card {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(18, 23, 42, 0.95));
-  border-color: rgba(16, 185, 129, 0.4);
-}
-
-.d20-top-row {
+.d20-mini-bar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
+  gap: 8px;
 }
 
-.d20-kicker {
-  font-size: 0.78rem;
-  font-weight: 800;
-  color: #6ee7b7;
-}
-
-.d20-theme-name {
-  font-size: 1.35rem;
+.d20-theme-chip {
+  font-size: 0.96rem;
   font-weight: 900;
-  margin-top: 2px;
+  color: #a7f3d0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.d20-theme-desc {
-  font-size: 0.84rem;
-  color: var(--text-muted);
+.d20-mini-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .d20-stage {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
-.d20-item-card {
-  text-align: center;
-  padding: 20px 16px;
-  border-color: rgba(245, 158, 11, 0.45);
-  background: radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.18), rgba(16, 20, 38, 0.96) 72%);
+/* Full-Bleed Photo Spotlight Card */
+.d20-photo-card {
+  position: relative;
+  width: 100%;
+  height: 256px;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 2px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+  background: #14192e;
   animation: fadeSlideIn 0.24s ease-out;
 }
 
-.d20-item-emoji {
-  font-size: 3.3rem;
-  line-height: 1;
-  margin: 10px 0 8px;
+.d20-photo-backdrop {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.2), rgba(9, 11, 20, 0.85) 75%);
 }
 
-.d20-item-title {
-  margin: 0 0 12px;
-  font-size: 1.45rem;
+.d20-fallback-emoji {
+  font-size: 5.5rem;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+  transform: translateY(-16px);
+}
+
+.d20-item-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  animation: fadeIn 0.28s ease-out;
+}
+
+.d20-photo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 11, 20, 0.52) 0%,
+    rgba(9, 11, 20, 0.08) 42%,
+    rgba(9, 11, 20, 0.78) 76%,
+    rgba(9, 11, 20, 0.96) 100%
+  );
+  pointer-events: none;
+}
+
+.d20-photo-top {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.d20-timer-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.92rem;
   font-weight: 900;
-  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  background: rgba(9, 11, 20, 0.85);
+  border: 1.5px solid #fbbf24;
+  color: #fde68a;
+}
+
+.d20-timer-pill.is-hot {
+  border-color: #f43f5e;
+  color: #fecdd3;
+  background: rgba(159, 18, 57, 0.88);
+  animation: pulseText 0.45s infinite;
+}
+
+.d20-photo-bottom {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  left: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.d20-photo-title {
+  margin: 0;
+  font-size: 1.48rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+  line-height: 1.22;
 }
 
 .d20-bid-box {
-  display: inline-block;
-  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 15px;
   border-radius: 999px;
-  background: rgba(9, 11, 20, 0.7);
-  border: 1px solid var(--border-strong);
-  font-size: 0.92rem;
+  background: rgba(9, 11, 20, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 0.9rem;
   font-weight: 800;
-  color: #e2e8f0;
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
 }
 
 .d20-bid-box.has-bid {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: rgba(16, 185, 129, 0.65);
-  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.9);
+  border-color: #6ee7b7;
+  color: #052e16;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
 }
 
-.d20-bidders-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+.d20-timer-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  z-index: 3;
 }
 
-.d20-bidder-btn {
-  padding: 11px 12px;
-  border-radius: 14px;
-  border: 1.5px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: right;
-  transition: all 0.16s ease;
+.d20-timer-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981);
+  transition: width 0.1s linear;
 }
 
-.d20-bidder-btn:hover:not(:disabled) {
-  border-color: var(--emerald);
-  background: rgba(16, 185, 129, 0.1);
-}
-
-.d20-bidder-btn.is-leading {
-  border-color: var(--emerald);
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(16, 185, 129, 0.08));
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.5);
-}
-
-.d20-bidder-btn:disabled {
-  opacity: 0.36;
-  cursor: not-allowed;
-}
-
-.d20-bidder-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-
-.d20-bidder-name {
-  font-weight: 800;
-  font-size: 0.95rem;
-}
-
-.d20-bidder-money {
-  font-weight: 900;
-  font-size: 0.95rem;
-  color: #6ee7b7;
-}
-
-.d20-bidder-slots {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
+/* Quick Raise Pills */
 .d20-bump-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-top: 10px;
+  gap: 7px;
 }
 
 .d20-bump-row .pill-btn {
   text-align: center;
-  padding: 9px 6px;
-  font-size: 0.86rem;
+  padding: 10px 6px;
+  font-size: 0.88rem;
+  font-weight: 800;
   color: #fff;
-  background: rgba(16, 185, 129, 0.16);
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.d20-bump-row .d20-sell-now-pill {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: transparent;
+}
+
+/* Head-to-Head Player Duel Grid */
+.d20-duel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.d20-duel-card {
+  padding: 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 30, 54, 0.92), rgba(14, 18, 34, 0.96));
+  border: 1.5px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.18s, box-shadow 0.18s, opacity 0.18s;
+}
+
+.d20-duel-card.is-leading {
+  border-color: #10b981;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.5), 0 10px 24px rgba(16, 185, 129, 0.22);
+}
+
+.d20-duel-card.is-passed {
+  opacity: 0.45;
+}
+
+.d20-duel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.d20-duel-name {
+  font-weight: 900;
+  font-size: 0.96rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.d20-duel-cash {
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: #6ee7b7;
+  flex-shrink: 0;
+}
+
+.d20-slots-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.d20-slot-thumb {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: rgba(9, 11, 20, 0.72);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.d20-slot-thumb.filled {
+  border-style: solid;
   border-color: rgba(16, 185, 129, 0.45);
 }
 
-.d20-auction-actions,
+.d20-slot-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.d20-duel-btns {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+
+.d20-bid-btn {
+  min-height: 40px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.1s, filter 0.15s;
+}
+
+.d20-bid-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.d20-bid-btn:disabled {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
+.d20-pass-btn {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.d20-pass-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.d20-max-note {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.d20-bottom-tools {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .d20-showdown-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.d20-secondary-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.d20-inventories {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.d20-inv-row {
-  padding: 9px 11px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid var(--border);
-}
-
-.d20-inv-head {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.86rem;
-  font-weight: 800;
-  margin-bottom: 4px;
-}
-
-.d20-inv-items {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  line-height: 1.45;
 }
 
 .d20-showdown-banner {
@@ -1937,12 +2079,12 @@ textarea::placeholder {
 .d20-final-cards {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .d20-final-card {
   padding: 14px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: rgba(255, 255, 255, 0.045);
   border: 1.5px solid var(--border);
 }
@@ -1960,33 +2102,71 @@ textarea::placeholder {
 }
 
 .d20-final-name {
-  font-size: 1.12rem;
+  font-size: 1.15rem;
   font-weight: 900;
 }
 
-.d20-final-list {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 0;
+/* Visual Photo Grid in Showdown (just like TikTok!) */
+.d20-final-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.d20-final-tile {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1.08;
+  background: #141a30;
+  border: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  justify-content: flex-end;
 }
 
-.d20-final-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.88rem;
-  padding: 6px 9px;
-  border-radius: 9px;
-  background: rgba(9, 11, 20, 0.55);
+.d20-final-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
 }
 
-.d20-item-price {
+.d20-final-tile-emoji {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
+  padding-bottom: 20px;
+}
+
+.d20-final-tile-price {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(9, 11, 20, 0.82);
   color: #6ee7b7;
+  font-size: 0.72rem;
+  font-weight: 900;
+  z-index: 2;
+}
+
+.d20-final-tile-label {
+  position: relative;
+  z-index: 2;
+  padding: 14px 6px 5px;
+  font-size: 0.72rem;
   font-weight: 800;
-  flex-shrink: 0;
+  line-height: 1.2;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(180deg, transparent, rgba(9, 11, 20, 0.92) 48%);
 }
 
 .center-link {
