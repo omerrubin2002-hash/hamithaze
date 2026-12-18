@@ -58,6 +58,15 @@ textarea {
 }
 
 /* Ambient Background Glow Orbs */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 55;
+}
+
 .bg-orb {
   position: fixed;
   border-radius: 50%;
@@ -1163,6 +1172,68 @@ textarea::placeholder {
 .discuss-pill.is-out {
   opacity: 0.4;
   text-decoration: line-through;
+}
+
+.discuss-quick-row {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.share-btn {
+  margin-top: 14px;
+}
+
+.peek-players-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.peek-player-btn {
+  padding: 12px 10px;
+  border-radius: 13px;
+  border: 1px solid var(--border-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.16s, border-color 0.16s;
+}
+
+.peek-player-btn:hover {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: var(--primary);
+}
+
+.peek-player-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.peek-player-banner b {
+  color: var(--text);
+}
+
+.secret-card-compact {
+  min-height: 255px;
+}
+
+.fingerprint-ring-sm {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 12px;
+}
+
+.fingerprint-ring-sm .fingerprint-icon {
+  font-size: 1.85rem;
 }
 
 .spyfall-tools {
