@@ -17,6 +17,8 @@ const DEFAULT_STATE = {
     categories: ['all'],
     impostorCount: 1,
     blindImpostor: false,
+    blindCategoryHint: true,
+    impostorsKnowEachOther: false,
     timerMinutes: 4,
     muted: false,
   },
