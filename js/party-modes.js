@@ -61,7 +61,11 @@ export function createWavelengthController({
   const dom = {
     psychicName: $('wlPsychicName'),
     teamScore: $('wlTeamScore'),
+    streak: $('wlStreak'),
     phaseHint: $('wlPhaseHint'),
+    clueInputWrap: $('wlClueInputWrap'),
+    clueInput: $('wlClueInput'),
+    clueBanner: $('wlClueBanner'),
     poleRight: $('wlPoleRight'),
     poleLeft: $('wlPoleLeft'),
     btnSwapAxis: $('wlBtnSwapAxis'),
@@ -91,6 +95,8 @@ export function createWavelengthController({
   let deck = [];
   let psychicIdx = 0;
   let teamScore = 0;
+  let streak = 0;
+  let lastTickBucket = 10;
   let phase = 'peek'; // 'peek' | 'guess' | 'reveal'
   let currentAxis = WAVELENGTH_SPECTRUMS[0];
   let targetValue = 50;
@@ -105,13 +111,20 @@ export function createWavelengthController({
     return Math.random() < 0.5 ? pair : [pair[1], pair[0]];
   }
 
-  function updateNeedle(val) {
+  function updateNeedle(val, withFeedback = false) {
     guessValue = Math.max(0, Math.min(100, Math.round(val)));
     const tip = polar(guessValue, NEEDLE_R);
     dom.needleLine.setAttribute('x2', tip.x.toFixed(1));
     dom.needleLine.setAttribute('y2', tip.y.toFixed(1));
     dom.slider.value = String(guessValue);
     dom.sliderValue.textContent = `${guessValue}%`;
+    if (withFeedback) {
+      const bucket = Math.floor(guessValue / 5);
+      if (bucket !== lastTickBucket) {
+        lastTickBucket = bucket;
+        feedback.tick();
+      }
+    }
   }
 
   function renderTargetArcs() {
@@ -133,6 +146,10 @@ export function createWavelengthController({
 
     dom.psychicName.textContent = psychic.name;
     dom.teamScore.textContent = String(teamScore);
+    dom.streak.textContent = String(streak);
+    dom.clueInput.value = '';
+    dom.clueInputWrap.classList.add('hidden');
+    dom.clueBanner.classList.add('hidden');
     dom.poleRight.textContent = currentAxis[0];
     dom.poleLeft.textContent = currentAxis[1];
     dom.sliderRightLabel.textContent = currentAxis[0];
@@ -160,6 +177,14 @@ export function createWavelengthController({
 
   function enterGuessPhase() {
     phase = 'guess';
+    const clue = dom.clueInput.value.trim();
+    dom.clueInputWrap.classList.add('hidden');
+    if (clue) {
+      dom.clueBanner.textContent = `💡 רמז המנחה: ״${clue}״`;
+      dom.clueBanner.classList.remove('hidden');
+    } else {
+      dom.clueBanner.classList.add('hidden');
+    }
     dom.targetGroup.classList.add('hidden');
     dom.coverBadge.classList.add('hidden');
     dom.sliderWrap.classList.remove('hidden');
@@ -176,7 +201,9 @@ export function createWavelengthController({
     phase = 'reveal';
     const res = evaluateWavelengthScore(targetValue, guessValue);
     teamScore += res.points;
+    streak = res.points > 0 ? streak + 1 : 0;
     dom.teamScore.textContent = String(teamScore);
+    dom.streak.textContent = String(streak);
 
     // עדכון טבלת הניקוד המצטברת למנחה הסיבוב
     if (res.points > 0 && state.players.length > 0) {
@@ -223,6 +250,7 @@ export function createWavelengthController({
     if (!hasPeeked) {
       hasPeeked = true;
       dom.btnReadyForGuess.disabled = false;
+      dom.clueInputWrap.classList.remove('hidden');
     }
   };
 
@@ -251,7 +279,7 @@ export function createWavelengthController({
 
   dom.slider.addEventListener('input', () => {
     if (phase !== 'guess') return;
-    updateNeedle(Number(dom.slider.value));
+    updateNeedle(Number(dom.slider.value), true);
   });
 
   // Allow direct tap/drag on SVG dial too
@@ -264,7 +292,7 @@ export function createWavelengthController({
     const dy = Math.max(0, CY - relY);
     const angle = Math.atan2(dy, dx);
     const val = (angle / Math.PI) * 100;
-    updateNeedle(val);
+    updateNeedle(val, true);
   };
 
   let draggingDial = false;
@@ -296,6 +324,7 @@ export function createWavelengthController({
   return {
     start() {
       teamScore = 0;
+      streak = 0;
       psychicIdx = 0;
       setupTurn(false);
       switchScreen('wavelength');
@@ -323,10 +352,13 @@ export function createBombController({
     speedBadge: $('bombSpeedBadge'),
     comboBadge: $('bombComboBadge'),
     emoji: $('bombEmoji'),
+    holderBanner: $('bombHolderBanner'),
+    holderName: $('bombHolderName'),
     promptLabel: $('bombPromptLabel'),
     promptText: $('bombPromptText'),
     readyTools: $('bombReadyTools'),
     btnSkipPrompt: $('bombBtnSkipPrompt'),
+    boomBoard: $('bombBoomBoard'),
     loserBox: $('bombLoserBox'),
     loserGrid: $('bombLoserGrid'),
     btnIgnite: $('bombBtnIgnite'),
@@ -339,6 +371,8 @@ export function createBombController({
   let currentPrompt = null;
   let running = false;
   let passes = 0;
+  let holderIdx = 0;
+  let boomCounts = {};
   let fuseEndAt = 0;
   let fuseTotalMs = 30000;
   let tickTimerId = null;
@@ -366,8 +400,32 @@ export function createBombController({
   function getFilteredPool() {
     const f = state.settings.bombFilter || 'all';
     if (f === 'funny') return BOMB_PROMPTS.filter((p) => p.cat === 'funny');
+    if (f === 'spicy') return BOMB_PROMPTS.filter((p) => p.cat === 'spicy');
     if (f === 'letters') return BOMB_PROMPTS.filter((p) => p.cat === 'letters');
     return BOMB_PROMPTS;
+  }
+
+  function renderBoomBoard() {
+    const entries = Object.entries(boomCounts).sort((a, b) => b[1] - a[1]);
+    if (entries.length === 0) {
+      dom.boomBoard.classList.add('hidden');
+      dom.boomBoard.innerHTML = '';
+      return;
+    }
+    dom.boomBoard.classList.remove('hidden');
+    dom.boomBoard.innerHTML = entries
+      .map(([name, count]) => `<span class="bomb-boom-chip">💥 ${escapeHtml(name)}: ${count}</span>`)
+      .join('');
+  }
+
+  function updateHolderUI() {
+    if (!state.players.length) {
+      dom.holderBanner.classList.add('hidden');
+      return;
+    }
+    const current = state.players[holderIdx % state.players.length];
+    dom.holderName.textContent = current.name;
+    dom.holderBanner.classList.remove('hidden');
   }
 
   function drawPrompt() {
@@ -394,10 +452,12 @@ export function createBombController({
     dom.promptText.textContent = currentPrompt.text;
 
     dom.readyTools.classList.remove('hidden');
+    dom.holderBanner.classList.add('hidden');
     dom.loserBox.classList.add('hidden');
     dom.btnIgnite.classList.remove('hidden');
     dom.btnPass.classList.add('hidden');
     dom.btnNextRound.classList.add('hidden');
+    renderBoomBoard();
   }
 
   function scheduleNextTick() {
@@ -430,6 +490,7 @@ export function createBombController({
     dom.readyTools.classList.add('hidden');
     dom.btnIgnite.classList.add('hidden');
     dom.btnPass.classList.remove('hidden');
+    updateHolderUI();
 
     scheduleNextTick();
     explosionTimerId = setTimeout(explodeBomb, fuseTotalMs);
@@ -446,12 +507,13 @@ export function createBombController({
     dom.btnNextRound.classList.remove('hidden');
 
     if (state.players.length >= 2) {
+      const currentHolder = state.players[holderIdx % state.players.length]?.name;
       dom.loserBox.classList.remove('hidden');
       dom.loserGrid.innerHTML = state.players
-        .map(
-          (p) =>
-            `<button type="button" class="peek-player-btn" data-bomb-loser="${escapeHtml(p.name)}">💥 ${escapeHtml(p.name)}</button>`
-        )
+        .map((p) => {
+          const isCurrent = p.name === currentHolder;
+          return `<button type="button" class="peek-player-btn ${isCurrent ? 'is-highlighted' : ''}" data-bomb-loser="${escapeHtml(p.name)}">💥 ${escapeHtml(p.name)}</button>`;
+        })
         .join('');
     }
   }
@@ -469,7 +531,9 @@ export function createBombController({
   dom.btnPass.addEventListener('click', () => {
     if (!running) return;
     passes += 1;
+    holderIdx += 1;
     dom.comboBadge.textContent = `🔥 העברות: ${passes}`;
+    updateHolderUI();
     feedback.bombPass();
   });
 
@@ -478,6 +542,8 @@ export function createBombController({
     if (!btn || loserRecorded) return;
     loserRecorded = true;
     const loserName = btn.dataset.bombLoser;
+    boomCounts[loserName] = (boomCounts[loserName] || 0) + 1;
+    renderBoomBoard();
 
     for (const p of state.players) {
       const prev = state.scores[p.name] || { points: 0, wins: 0, rounds: 0, impostorWins: 0, civilianWins: 0 };
@@ -509,6 +575,8 @@ export function createBombController({
   return {
     start() {
       deck = [];
+      boomCounts = {};
+      holderIdx = Math.floor(Math.random() * Math.max(1, state.players.length));
       prepareRound();
       switchScreen('bomb');
     },
