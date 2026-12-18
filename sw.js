@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamithaze-v4';
+const CACHE_NAME = 'hamithaze-v5';
 
 const CORE_ASSETS = [
   './',
@@ -13,10 +13,12 @@ const CORE_ASSETS = [
   './js/feedback.js',
   './js/transport.js',
   './js/ai-pack.js',
+  './js/party-modes.js',
   './js/data/categories.js',
   './js/data/pairs.js',
   './js/data/locations.js',
   './js/data/questions.js',
+  './js/data/party-games.js',
 ];
 
 self.addEventListener('install', (event) => {
