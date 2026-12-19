@@ -2361,6 +2361,327 @@ textarea::placeholder {
   text-decoration: underline;
 }
 
+/* ============================================================
+   SCREEN 0: APP-STORE GAME LOBBY & OFFLINE READY PILL
+   ============================================================ */
+.lobby-hero {
+  padding: 4px 2px 6px;
+}
+
+.lobby-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.offline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+}
+
+.offline-pill.is-ready {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #6ee7b7;
+}
+
+.lobby-headline {
+  margin: 0 0 4px;
+  font-size: 1.85rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.lobby-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.lobby-section-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #c4b5fd;
+  margin-top: 4px;
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lobby-card {
+  text-align: right;
+  padding: 15px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border-strong);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.14s ease, filter 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+}
+
+.lobby-card:active {
+  transform: scale(0.96);
+}
+
+.lobby-card:hover {
+  filter: brightness(1.08);
+}
+
+.lobby-card-wide {
+  grid-column: 1 / -1;
+}
+
+.lc-purple {
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.32), rgba(24, 28, 54, 0.96));
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.lc-cyan {
+  background: linear-gradient(145deg, rgba(56, 189, 248, 0.28), rgba(18, 28, 52, 0.96));
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.lc-pink {
+  background: linear-gradient(145deg, rgba(236, 72, 153, 0.28), rgba(28, 20, 48, 0.96));
+  border-color: rgba(236, 72, 153, 0.48);
+}
+
+.lc-emerald {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.3), rgba(16, 28, 42, 0.96));
+  border-color: rgba(16, 185, 129, 0.52);
+}
+
+.lc-amber {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.28), rgba(32, 24, 38, 0.96));
+  border-color: rgba(245, 158, 11, 0.48);
+}
+
+.lc-crimson {
+  background: linear-gradient(145deg, rgba(244, 63, 94, 0.3), rgba(34, 18, 34, 0.96));
+  border-color: rgba(244, 63, 94, 0.5);
+}
+
+.lc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.lc-emoji {
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+.lc-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  background: rgba(9, 11, 20, 0.45);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.lc-title {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.lc-desc {
+  font-size: 0.79rem;
+  color: rgba(226, 232, 240, 0.82);
+  line-height: 1.38;
+}
+
+.setup-game-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setup-game-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.22);
+  border: 1px solid rgba(139, 92, 246, 0.5);
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: #f5f3ff;
+}
+
+/* ============================================================
+   MULTI-PHONE ROOM BAR + TINY EXPANDABLE QR
+   ============================================================ */
+.room-host-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.room-bar-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(9, 11, 20, 0.65);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.qr-thumb-btn {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: #ffffff;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease;
+}
+
+.qr-thumb-btn:active {
+  transform: scale(0.93);
+}
+
+.qr-thumb-svg,
+.qr-thumb-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr-zoom-badge {
+  position: absolute;
+  bottom: -6px;
+  left: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 1.5px solid #090b14;
+  font-size: 0.62rem;
+  display: grid;
+  place-items: center;
+}
+
+.room-code-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.room-code-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.room-code-digits {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #6ee7b7;
+  font-variant-numeric: tabular-nums;
+}
+
+.room-bar-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.room-roster-wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.qr-zoom-sheet {
+  text-align: center;
+}
+
+.qr-zoom-container {
+  width: 248px;
+  height: 248px;
+  margin: 6px auto 12px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+.qr-zoom-container svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr-zoom-code {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.qr-zoom-code b {
+  color: #6ee7b7;
+  letter-spacing: 0.14em;
+  font-size: 1.45rem;
+}
+
+.host-room-status {
+  text-align: center;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #a7f3d0;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* Guest Screen */
+.guest-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.guest-my-name {
+  font-size: 1.3rem;
+  font-weight: 900;
+}
+
+.guest-wait-card {
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.guest-discuss-body {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 .center-link {
   align-self: center;
 }

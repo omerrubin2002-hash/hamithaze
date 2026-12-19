@@ -32,6 +32,8 @@ import {
   createBombController,
   createDraft20Controller,
 } from './party-modes.js';
+import { generateQrSvg } from './qr.js';
+import { MultiPhoneRoomManager } from './room.js';
 
 const TIMER_CIRCUMFERENCE = 2 * Math.PI * 78; // ~490.09
 
@@ -55,12 +57,17 @@ let secretVoterIndex = 0;
 let secretVotes = {}; // { voterId: targetId }
 let secretVotingDone = false;
 
+// Optional multi-phone play style ('local' | 'room')
+let playStyle = 'local';
+let guestHasVoted = false;
+
 // ============================================================
 // DOM REFERENCES
 // ============================================================
 const $ = (id) => document.getElementById(id);
 
 const screens = {
+  lobby: $('screen-lobby'),
   setup: $('screen-setup'),
   reveal: $('screen-reveal'),
   discuss: $('screen-discuss'),
@@ -70,6 +77,7 @@ const screens = {
   wavelength: $('screen-wavelength'),
   bomb: $('screen-bomb'),
   draft20: $('screen-draft20'),
+  guest: $('screen-guest'),
 };
 
 const el = {
@@ -81,9 +89,28 @@ const el = {
   btnMute: $('btnMute'),
   muteIcon: $('muteIcon'),
 
-  // Setup
+  // Lobby & Setup
   confettiCanvas: $('confettiCanvas'),
-  modeCards: Array.from(document.querySelectorAll('.mode-card')),
+  offlineStatusPill: $('offlineStatusPill'),
+  btnOpenJoinRoom: $('btnOpenJoinRoom'),
+  lobbyCards: Array.from(document.querySelectorAll('[data-pick-game]')),
+  btnBackToLobby: $('btnBackToLobby'),
+  setupActiveGamePill: $('setupActiveGamePill'),
+  playStyleCard: $('playStyleCard'),
+  playStyleTabs: $('playStyleTabs'),
+  multiPhoneHostPanel: $('multiPhoneHostPanel'),
+  roomBeforeOpen: $('roomBeforeOpen'),
+  hostNameInput: $('hostNameInput'),
+  btnCreateRoom: $('btnCreateRoom'),
+  roomActiveBox: $('roomActiveBox'),
+  btnZoomQr: $('btnZoomQr'),
+  roomQrThumb: $('roomQrThumb'),
+  roomCodeDisplay: $('roomCodeDisplay'),
+  btnShareRoomLink: $('btnShareRoomLink'),
+  btnCloseRoom: $('btnCloseRoom'),
+  roomConnectedCount: $('roomConnectedCount'),
+  roomRosterList: $('roomRosterList'),
+  localPlayersCard: $('localPlayersCard'),
   addPlayerForm: $('addPlayerForm'),
   playerNameInput: $('playerNameInput'),
   playersList: $('playersList'),
@@ -133,6 +160,7 @@ const el = {
   cardSubLabel: $('cardSubLabel'),
   cardSubValue: $('cardSubValue'),
   cardHelperNote: $('cardHelperNote'),
+  hostRoomRevealStatus: $('hostRoomRevealStatus'),
   questionAnswerBox: $('questionAnswerBox'),
   questionAnswerInput: $('questionAnswerInput'),
   btnNextReveal: $('btnNextReveal'),
@@ -249,6 +277,44 @@ const el = {
   btnImportAiJson: $('btnImportAiJson'),
   btnExportCustomJson: $('btnExportCustomJson'),
 
+  // QR Zoom Modal & Guest Screen
+  modalQrZoom: $('modalQrZoom'),
+  qrZoomContainer: $('qrZoomContainer'),
+  qrZoomCodeText: $('qrZoomCodeText'),
+  btnQrCopyLink: $('btnQrCopyLink'),
+  guestJoinBox: $('guestJoinBox'),
+  guestJoinForm: $('guestJoinForm'),
+  guestCodeInput: $('guestCodeInput'),
+  guestNameInput: $('guestNameInput'),
+  btnJoinRoomSubmit: $('btnJoinRoomSubmit'),
+  btnGuestBackLobby: $('btnGuestBackLobby'),
+  guestLiveBox: $('guestLiveBox'),
+  guestRoomCodeBadge: $('guestRoomCodeBadge'),
+  guestMyNameLabel: $('guestMyNameLabel'),
+  btnGuestLeave: $('btnGuestLeave'),
+  guestWaitCard: $('guestWaitCard'),
+  guestRosterList: $('guestRosterList'),
+  guestCardPhase: $('guestCardPhase'),
+  guestSecretCard: $('guestSecretCard'),
+  guestRolePill: $('guestRolePill'),
+  guestMainValue: $('guestMainValue'),
+  guestSubBlock: $('guestSubBlock'),
+  guestSubLabel: $('guestSubLabel'),
+  guestSubValue: $('guestSubValue'),
+  guestHelperNote: $('guestHelperNote'),
+  guestAnswerBox: $('guestAnswerBox'),
+  guestAnswerInput: $('guestAnswerInput'),
+  btnGuestSendAnswer: $('btnGuestSendAnswer'),
+  guestDiscussPhase: $('guestDiscussPhase'),
+  guestStarterBadge: $('guestStarterBadge'),
+  guestDiscussBody: $('guestDiscussBody'),
+  guestVotePhase: $('guestVotePhase'),
+  guestVoteGrid: $('guestVoteGrid'),
+  guestVoteDoneMsg: $('guestVoteDoneMsg'),
+  guestSummaryPhase: $('guestSummaryPhase'),
+  guestSummaryTitle: $('guestSummaryTitle'),
+  guestSummaryBody: $('guestSummaryBody'),
+
   toast: $('toast'),
 };
 
@@ -281,7 +347,8 @@ function switchScreen(name) {
   }
 
   const subtitles = {
-    setup: '6 משחקי מסיבה בעברית',
+    lobby: '6 משחקי מסיבה בעברית',
+    setup: 'הגדרות משחק',
     reveal: 'חשיפת קלפים אישית',
     discuss: 'דיון וחקירה',
     vote: 'הצבעה להדחה',
@@ -290,6 +357,7 @@ function switchScreen(name) {
     wavelength: 'על הסקאלה — Wavelength',
     bomb: 'הפצצה — תפוח אדמה לוהט',
     draft20: 'משחק ה-20 דולר ($20 Draft)',
+    guest: 'חדר מרובה טלפונים',
   };
   el.topbarSubtitle.textContent = subtitles[name] || '6 משחקי מסיבה בעברית';
 }
@@ -360,13 +428,25 @@ function renderMuteState() {
   el.muteIcon.textContent = muted ? '🔇' : '🔊';
 }
 
+const GAME_LABELS = {
+  undercover: '🎭 המתחזה (מילים דומות)',
+  spyfall: '📍 מיקום סודי (Spyfall)',
+  questions: '❓ שאלה סודית',
+  draft20: '💵 משחק ה-20 דולר ($20)',
+  wavelength: '🎯 על הסקאלה (Wavelength)',
+  bomb: '💣 הפצצה!',
+};
+
+function getEffectivePlayers() {
+  if (playStyle === 'room' && roomMgr.isHost()) {
+    return roomMgr.getAllRoomPlayers();
+  }
+  return state.players;
+}
+
 function renderModeSelector() {
   const mode = state.settings.mode;
-  el.modeCards.forEach((btn) => {
-    const isSelected = btn.dataset.mode === mode;
-    btn.classList.toggle('selected', isSelected);
-    btn.setAttribute('aria-checked', String(isSelected));
-  });
+  el.setupActiveGamePill.textContent = GAME_LABELS[mode] || '🎭 המתחזה';
 
   const isUndercover = mode === 'undercover';
   const isPartyQuick = mode === 'wavelength' || mode === 'bomb' || mode === 'draft20';
@@ -374,6 +454,12 @@ function renderModeSelector() {
   const isWl = mode === 'wavelength';
   const isDraft20 = mode === 'draft20';
   const isBlind = Boolean(state.settings.blindImpostor);
+
+  el.playStyleCard.classList.toggle('hidden', isPartyQuick);
+  if (isPartyQuick && playStyle === 'room') {
+    playStyle = 'local';
+  }
+  renderPlayStyleUI();
 
   el.categoriesCard.classList.toggle('hidden', isPartyQuick);
   el.roundOptionsCard.classList.remove('hidden');
@@ -402,8 +488,41 @@ function renderModeSelector() {
   renderWavelengthCategoryOptions();
   renderDraft20Options();
 
+  const effectivePlayers = getEffectivePlayers();
   const minPlayers = isPartyQuick ? 2 : 3;
-  el.btnStartGame.disabled = state.players.length < minPlayers;
+  el.btnStartGame.disabled =
+    (playStyle === 'room' && !isPartyQuick && !roomMgr.isHost()) ||
+    effectivePlayers.length < minPlayers;
+}
+
+function renderPlayStyleUI() {
+  Array.from(el.playStyleTabs.querySelectorAll('.tab-btn')).forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.playStyle === playStyle);
+  });
+
+  const isRoomTab = playStyle === 'room';
+  el.multiPhoneHostPanel.classList.toggle('hidden', !isRoomTab);
+  el.localPlayersCard.classList.toggle('hidden', isRoomTab);
+
+  if (isRoomTab) {
+    const hosting = roomMgr.isHost();
+    el.roomBeforeOpen.classList.toggle('hidden', hosting);
+    el.roomActiveBox.classList.toggle('hidden', !hosting);
+    if (!hosting && !el.hostNameInput.value && state.players[0]) {
+      el.hostNameInput.value = state.players[0].name;
+    }
+    if (hosting) {
+      const roster = roomMgr.getAllRoomPlayers();
+      el.roomCodeDisplay.textContent = roomMgr.roomCode;
+      el.roomConnectedCount.textContent = `מחוברים בחדר: ${roster.length} (מינימום 3 שחקנים)`;
+      el.roomRosterList.innerHTML = roster
+        .map(
+          (p) =>
+            `<li class="player-chip"><span>🟢 ${escapeHtml(p.name)}${p.isHost ? ' (מארח)' : ''}</span></li>`
+        )
+        .join('');
+    }
+  }
 }
 
 function renderBombOptions() {
@@ -464,7 +583,8 @@ function renderPlayers() {
   renderSavedGroups();
 
   // עדכון מגבלת מתחזים בהתאם לכמות השחקנים
-  const maxImp = getMaxImpostors(players.length);
+  const activeCount = getEffectivePlayers().length;
+  const maxImp = getMaxImpostors(activeCount);
   if (state.settings.impostorCount > maxImp) {
     state.settings.impostorCount = maxImp;
     persist();
@@ -476,15 +596,14 @@ function renderPlayers() {
     btn.classList.toggle('active', count === state.settings.impostorCount);
   });
 
-  if (players.length <= 4) {
+  if (activeCount <= 4) {
     el.impostorHint.textContent = 'ל-3–4 שחקנים מתאים מתחזה 1';
-  } else if (players.length <= 6) {
+  } else if (activeCount <= 6) {
     el.impostorHint.textContent = 'ל-5–6 שחקנים אפשר 1 או 2 מתחזים';
   } else {
     el.impostorHint.textContent = 'ל-7+ שחקנים אפשר עד 3 מתחזים!';
   }
 
-  el.btnStartGame.disabled = players.length < 3;
   renderModeSelector();
 }
 
@@ -595,13 +714,18 @@ function renderSetup() {
 // START ROUND & REVEAL FLOW
 // ============================================================
 function startNewRound() {
-  if (state.players.length < 3) {
+  const effectivePlayers = getEffectivePlayers();
+  if (effectivePlayers.length < 3) {
     feedback.error();
     showToast('צריך לפחות 3 שחקנים כדי להתחיל!');
     return;
   }
 
-  const pool = getAvailablePool(state.settings.mode, state.settings.categories, state.customPack);
+  const activeCats =
+    state.settings.mode === 'questions'
+      ? [state.settings.questionCategory || 'all']
+      : state.settings.categories;
+  const pool = getAvailablePool(state.settings.mode, activeCats, state.customPack);
   if (pool.length === 0) {
     feedback.error();
     showToast('החבילה שנבחרה ריקה — הוסף מילים או בחר קטגוריה נוספת');
@@ -610,13 +734,14 @@ function startNewRound() {
 
   try {
     const { round, nextUsedIds, poolWrapped } = createRound({
-      players: state.players,
+      players: effectivePlayers,
       settings: state.settings,
       customPack: state.customPack,
       usedIds: state.usedIds,
     });
 
     activeRound = round;
+    activeRound.isMultiPhone = playStyle === 'room' && roomMgr.isHost();
     scoresAppliedForRoundId = null;
     isEarlySpyGuessMode = false;
     state.usedIds[state.settings.mode] = nextUsedIds;
@@ -627,6 +752,11 @@ function startNewRound() {
 
     if (poolWrapped) {
       showToast('עברתם על כל המילים בחבילה! החבילה אופסה אוטומטית 🔄', 3200);
+    }
+
+    if (activeRound.isMultiPhone) {
+      roomMgr.sendPrivateCardsForRound(activeRound, transport);
+      showToast('📡 הקלפים הסודיים נשלחו לכל הטלפונים בחדר!', 2400);
     }
 
     renderRevealStep();
@@ -710,8 +840,21 @@ function populateSecretCard(cardDom, card) {
   }
 }
 
+function updateHostRevealRoomStatus() {
+  if (!activeRound || !activeRound.isMultiPhone) {
+    el.hostRoomRevealStatus.classList.add('hidden');
+    return;
+  }
+  const all = roomMgr.getAllRoomPlayers();
+  const guestsViewed = all.filter((p) => !p.isHost && p.viewed).length;
+  const totalViewed = guestsViewed + (hasViewedCurrentCard ? 1 : 0);
+  el.hostRoomRevealStatus.classList.remove('hidden');
+  el.hostRoomRevealStatus.textContent = `📡 מצב מרובה טלפונים • צפו בקלף: ${totalViewed} מתוך ${all.length}`;
+}
+
 function renderRevealStep() {
-  const idx = activeRound.revealIndex;
+  const isMulti = Boolean(activeRound.isMultiPhone);
+  const idx = isMulti ? 0 : activeRound.revealIndex;
   const total = activeRound.assignments.length;
   const current = activeRound.assignments[idx];
   const card = transport.getPrivateCardForPlayer(activeRound, current.playerId);
@@ -719,8 +862,10 @@ function renderRevealStep() {
   hasViewedCurrentCard = false;
   isHoldingCard = false;
 
-  el.revealProgressBar.style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
-  el.revealStepLabel.textContent = `שחקן ${idx + 1} מתוך ${total}`;
+  el.revealProgressBar.style.width = isMulti ? '100%' : `${Math.round(((idx + 1) / total) * 100)}%`;
+  el.revealStepLabel.textContent = isMulti
+    ? 'הקלף האישי שלך (כל השאר קיבלו לטלפון שלהם 📡)'
+    : `שחקן ${idx + 1} מתוך ${total}`;
   el.revealModeBadge.textContent =
     activeRound.mode === 'spyfall'
       ? '📍 מיקום סודי'
@@ -748,6 +893,7 @@ function renderRevealStep() {
 
   el.btnNextReveal.disabled = true;
   el.btnNextRevealText.textContent = 'החזק קודם על הקלף כדי לצפות 👆';
+  updateHostRevealRoomStatus();
 }
 
 function startHoldReveal(e) {
@@ -761,7 +907,7 @@ function startHoldReveal(e) {
 
   if (!hasViewedCurrentCard) {
     hasViewedCurrentCard = true;
-    const isLast = activeRound.revealIndex === activeRound.assignments.length - 1;
+    const isLast = activeRound.isMultiPhone || activeRound.revealIndex === activeRound.assignments.length - 1;
     el.btnNextReveal.disabled = false;
     el.btnNextRevealText.textContent = isLast
       ? 'הבנתי — מתחילים בדיון! 🎤'
@@ -769,8 +915,9 @@ function startHoldReveal(e) {
     if (activeRound.mode === 'questions') {
       el.questionAnswerBox.classList.remove('hidden');
     }
+    updateHostRevealRoomStatus();
     transport.emit('CARD_VIEWED', {
-      playerId: activeRound.assignments[activeRound.revealIndex].playerId,
+      playerId: activeRound.assignments[activeRound.isMultiPhone ? 0 : activeRound.revealIndex].playerId,
     });
   }
 }
@@ -786,14 +933,15 @@ function advanceReveal() {
   if (!activeRound || !hasViewedCurrentCard) return;
   endHoldReveal();
   if (activeRound.mode === 'questions') {
-    const current = activeRound.assignments[activeRound.revealIndex];
+    const idx = activeRound.isMultiPhone ? 0 : activeRound.revealIndex;
+    const current = activeRound.assignments[idx];
     if (current) {
       current.answer = el.questionAnswerInput.value.trim();
     }
   }
   feedback.nextPlayer();
 
-  if (activeRound.revealIndex < activeRound.assignments.length - 1) {
+  if (!activeRound.isMultiPhone && activeRound.revealIndex < activeRound.assignments.length - 1) {
     activeRound.revealIndex += 1;
     renderRevealStep();
   } else {
@@ -809,6 +957,9 @@ function enterDiscussionScreen(startClock = false) {
   renderDiscussionUI();
   switchScreen('discuss');
   transport.emit('DISCUSSION_STARTED', { starterPlayerId: activeRound.starterPlayerId });
+  if (activeRound.isMultiPhone) {
+    roomMgr.broadcastDiscussion(activeRound);
+  }
 
   if (startClock && activeRound.timerSecondsTotal > 0) {
     startTimer();
@@ -961,6 +1112,9 @@ function openVotingScreen() {
 
   renderVotingUI();
   switchScreen('vote');
+  if (activeRound.isMultiPhone) {
+    roomMgr.broadcastVoting(getAlivePlayers(activeRound));
+  }
 }
 
 function renderVotingUI() {
@@ -1367,6 +1521,9 @@ function showSummaryScreen() {
   renderLeaderboard(el.summaryLeaderboard);
   switchScreen('summary');
   launchConfetti(civiliansWon);
+  if (activeRound.isMultiPhone) {
+    roomMgr.broadcastSummary(activeRound);
+  }
 }
 
 // ============================================================
@@ -1544,7 +1701,7 @@ function switchCustomTab(tabName) {
 // EVENT WIRING
 // ============================================================
 function bindEvents() {
-  // Topbar
+  // Topbar & Lobby navigation
   el.btnBrandHome.addEventListener('click', () => {
     const inActiveDeduction =
       activeRound &&
@@ -1553,15 +1710,187 @@ function bindEvents() {
         screens.vote.classList.contains('active') ||
         screens.elim.classList.contains('active'));
     if (inActiveDeduction) {
-      if (!confirm('לעצור את הסיבוב הנוכחי ולחזור להגדרות?')) return;
+      if (!confirm('לעצור את הסיבוב הנוכחי ולחזור ללובי?')) return;
+    }
+    if (roomMgr.isGuest()) {
+      if (!confirm('לצאת מהחדר ולחזור ללובי?')) return;
+      roomMgr.destroy();
     }
     stopTimer();
     wavelengthCtrl.stop();
     bombCtrl.stop();
     draft20Ctrl.stop();
     feedback.tap();
-    renderSetup();
-    switchScreen('setup');
+    switchScreen('lobby');
+  });
+
+  el.btnBackToLobby.addEventListener('click', () => {
+    feedback.tap();
+    switchScreen('lobby');
+  });
+
+  // Lobby game picker cards
+  el.lobbyCards.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.settings.mode = btn.dataset.pickGame;
+      persist();
+      feedback.tap();
+      renderSetup();
+      switchScreen('setup');
+    });
+  });
+
+  el.btnOpenJoinRoom.addEventListener('click', () => {
+    feedback.tap();
+    openGuestJoinScreen('');
+  });
+
+  // Optional Single vs Multi-Phone tabs
+  el.playStyleTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-play-style]');
+    if (!btn) return;
+    const next = btn.dataset.playStyle;
+    if (next === playStyle) return;
+    playStyle = next;
+    feedback.tap();
+    renderPlayers();
+  });
+
+  el.btnCreateRoom.addEventListener('click', async () => {
+    const hostName = el.hostNameInput.value.trim() || state.players[0]?.name || 'מארח';
+    el.btnCreateRoom.disabled = true;
+    el.btnCreateRoom.textContent = 'מתחבר...';
+    try {
+      const { roomCode, joinUrl } = await roomMgr.createHostRoom(hostName);
+      const svg = generateQrSvg(joinUrl);
+      el.roomQrThumb.innerHTML = svg;
+      el.qrZoomContainer.innerHTML = svg;
+      el.qrZoomCodeText.textContent = roomCode;
+      feedback.reveal();
+      renderPlayers();
+      showToast(`📡 חדר ${roomCode} נפתח! לחץ על ה-QR הקטן להגדלה`, 2800);
+    } catch (err) {
+      feedback.error();
+      showToast(err.message || 'שגיאה בפתיחת חדר', 3600);
+    } finally {
+      el.btnCreateRoom.disabled = false;
+      el.btnCreateRoom.textContent = '📡 פתח חדר';
+    }
+  });
+
+  el.btnZoomQr.addEventListener('click', () => {
+    if (!roomMgr.isHost()) return;
+    openModal(el.modalQrZoom);
+  });
+
+  const shareRoomUrl = async () => {
+    if (!roomMgr.isHost()) return;
+    const url = roomMgr.getJoinUrl();
+    const text = `🕵️ בואו לשחק איתי ב"המתחזה"! קוד חדר: ${roomMgr.roomCode}\n${url}`;
+    feedback.tap();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'הצטרפו לחדר המשחק', text, url });
+        return;
+      } catch {
+        // fallback
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('קישור ההצטרפות לחדר הועתק 📋', 2400);
+    } catch {
+      showToast(`קוד החדר: ${roomMgr.roomCode}`);
+    }
+  };
+
+  el.btnShareRoomLink.addEventListener('click', shareRoomUrl);
+  el.btnQrCopyLink.addEventListener('click', shareRoomUrl);
+
+  el.btnCloseRoom.addEventListener('click', () => {
+    roomMgr.destroy();
+    feedback.tap();
+    renderPlayers();
+    showToast('החדר נסגר');
+  });
+
+  // Guest Join & Live controls
+  el.btnGuestBackLobby.addEventListener('click', () => {
+    roomMgr.destroy();
+    feedback.tap();
+    switchScreen('lobby');
+  });
+
+  el.btnGuestLeave.addEventListener('click', () => {
+    roomMgr.destroy();
+    feedback.tap();
+    switchScreen('lobby');
+    showToast('יצאת מהחדר');
+  });
+
+  el.guestJoinForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = el.guestCodeInput.value.trim();
+    const name = el.guestNameInput.value.trim();
+    el.btnJoinRoomSubmit.disabled = true;
+    el.btnJoinRoomSubmit.textContent = 'מתחבר לחדר...';
+    try {
+      const res = await roomMgr.joinRoom(code, name);
+      el.guestJoinBox.classList.add('hidden');
+      el.guestLiveBox.classList.remove('hidden');
+      el.guestRoomCodeBadge.textContent = res.roomCode;
+      el.guestMyNameLabel.textContent = name;
+      renderGuestRoster(res.roster);
+      showGuestPhase('wait');
+      feedback.winCivilians();
+      showToast(`🟢 התחברת לחדר ${res.roomCode}!`, 2200);
+    } catch (err) {
+      feedback.error();
+      showToast(err.message || 'שגיאה בהצטרפות לחדר', 3500);
+    } finally {
+      el.btnJoinRoomSubmit.disabled = false;
+      el.btnJoinRoomSubmit.textContent = 'הצטרף לחדר 🚀';
+    }
+  });
+
+  const endGuestHold = () => {
+    if (el.guestSecretCard.classList.contains('is-holding')) {
+      el.guestSecretCard.classList.remove('is-holding');
+      feedback.hide();
+    }
+  };
+  el.guestSecretCard.addEventListener('pointerdown', (e) => {
+    if (e.cancelable) e.preventDefault();
+    el.guestSecretCard.classList.add('is-holding');
+    feedback.reveal();
+    roomMgr.sendToHost({ type: 'CARD_VIEWED' });
+  });
+  el.guestSecretCard.addEventListener('pointerup', endGuestHold);
+  el.guestSecretCard.addEventListener('pointercancel', endGuestHold);
+  el.guestSecretCard.addEventListener('pointerleave', endGuestHold);
+  el.guestSecretCard.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('blur', endGuestHold);
+
+  el.btnGuestSendAnswer.addEventListener('click', () => {
+    const answer = el.guestAnswerInput.value.trim();
+    if (!answer) return;
+    roomMgr.sendToHost({ type: 'SUBMIT_ANSWER', answer });
+    feedback.nextPlayer();
+    showToast('התשובה שלך נשלחה ללוח הדיון ✓', 2000);
+  });
+
+  el.guestVoteGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-gvote-id]');
+    if (!btn || guestHasVoted) return;
+    guestHasVoted = true;
+    roomMgr.sendToHost({ type: 'SUBMIT_VOTE', targetId: btn.dataset.gvoteId });
+    el.guestVoteDoneMsg.classList.remove('hidden');
+    Array.from(el.guestVoteGrid.querySelectorAll('button')).forEach((b) => {
+      b.disabled = true;
+      if (b === btn) b.classList.add('is-highlighted');
+    });
+    feedback.nextPlayer();
+    showToast('הצבעתך נשלחה למארח 🗳️', 2000);
   });
 
   el.btnMute.addEventListener('click', () => {
@@ -1604,16 +1933,7 @@ function bindEvents() {
     });
   });
 
-  // Mode selector
-  el.modeCards.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.settings.mode = btn.dataset.mode;
-      persist();
-      feedback.tap();
-      renderModeSelector();
-      renderCategories();
-    });
-  });
+  // (Game selection moved to App-Store Lobby cards)
 
   // Add player
   el.addPlayerForm.addEventListener('submit', (e) => {
@@ -2359,9 +2679,175 @@ function registerServiceWorker() {
 }
 
 const exitPartyModeToSetup = () => {
-  renderSetup();
-  switchScreen('setup');
+  switchScreen('lobby');
 };
+
+// ============================================================
+// MULTI-PHONE ROOM MANAGER + GUEST SCREEN HANDLERS
+// ============================================================
+function openGuestJoinScreen(prefillCode = '') {
+  el.guestJoinBox.classList.remove('hidden');
+  el.guestLiveBox.classList.add('hidden');
+  if (prefillCode) el.guestCodeInput.value = prefillCode;
+  if (!el.guestNameInput.value && state.players[0]) {
+    el.guestNameInput.value = state.players[0].name;
+  }
+  switchScreen('guest');
+}
+
+function renderGuestRoster(roster) {
+  el.guestRosterList.innerHTML = (roster || [])
+    .map((p) => `<li class="player-chip"><span>🟢 ${escapeHtml(p.name)}</span></li>`)
+    .join('');
+}
+
+function showGuestPhase(phase) {
+  el.guestWaitCard.classList.toggle('hidden', phase !== 'wait');
+  el.guestCardPhase.classList.toggle('hidden', phase !== 'card');
+  el.guestDiscussPhase.classList.toggle('hidden', phase !== 'discuss');
+  el.guestVotePhase.classList.toggle('hidden', phase !== 'vote');
+  el.guestSummaryPhase.classList.toggle('hidden', phase !== 'summary');
+}
+
+const roomMgr = new MultiPhoneRoomManager({
+  onRosterChange() {
+    renderPlayers();
+  },
+  onGuestUpdate() {
+    updateHostRevealRoomStatus();
+  },
+  onGuestAnswer(guestId, answer) {
+    if (!activeRound) return;
+    const a = activeRound.assignments.find((x) => x.playerId === guestId);
+    if (a) {
+      a.answer = answer;
+      if (screens.discuss.classList.contains('active')) {
+        renderDiscussionUI();
+        roomMgr.broadcastDiscussion(activeRound);
+      }
+      showToast(`💬 ${a.playerName} שלח/ה תשובה!`, 1600);
+    }
+  },
+  onGuestVote(guestId, targetId) {
+    if (!activeRound) return;
+    const voter = activeRound.assignments.find((x) => x.playerId === guestId);
+    const target = activeRound.assignments.find((x) => x.playerId === targetId);
+    if (voter && target) {
+      showToast(`🗳️ ${voter.playerName} הצביע/ה (בעל פה/חדר)`, 1600);
+    }
+  },
+  onHostMessage(msg) {
+    if (msg.type === 'ROSTER') {
+      renderGuestRoster(msg.roster);
+    } else if (msg.type === 'PRIVATE_CARD' && msg.card) {
+      populateSecretCard(
+        {
+          card: el.guestSecretCard,
+          rolePill: el.guestRolePill,
+          mainValue: el.guestMainValue,
+          subBlock: el.guestSubBlock,
+          subLabel: el.guestSubLabel,
+          subValue: el.guestSubValue,
+          helperNote: el.guestHelperNote,
+        },
+        msg.card
+      );
+      el.guestAnswerInput.value = '';
+      el.guestAnswerBox.classList.toggle('hidden', msg.card.mode !== 'questions');
+      showGuestPhase('card');
+      feedback.nextPlayer();
+      showToast('🃏 קיבלת את הקלף הסודי שלך! החזק לחוץ לצפייה', 2400);
+    } else if (msg.type === 'DISCUSSION') {
+      el.guestStarterBadge.textContent = msg.starterName ? `מתחיל: ${msg.starterName} 🎤` : 'דיון';
+      if (msg.mode === 'questions' && msg.realQuestion) {
+        const answersHtml = (msg.answers || [])
+          .map(
+            (a) =>
+              `<div class="q-answer-item"><div class="q-answer-player">${escapeHtml(a.name)}</div><div class="q-answer-val">${escapeHtml(a.answer || 'בעל פה 💬')}</div></div>`
+          )
+          .join('');
+        el.guestDiscussBody.innerHTML = `<div style="font-weight:900;color:#fff;margin-bottom:10px;">❓ ״${escapeHtml(msg.realQuestion)}״</div><div class="question-answers-grid">${answersHtml}</div>`;
+      } else if (msg.mode === 'spyfall' && msg.poolLocations?.length) {
+        const locs = [...msg.poolLocations]
+          .sort((a, b) => a.localeCompare(b, 'he'))
+          .map((l) => `<span class="loc-pill">📍 ${escapeHtml(l)}</span>`)
+          .join('');
+        el.guestDiscussBody.innerHTML = `<p style="margin-top:0;">מיקומים אפשריים:</p><div class="locations-pill-grid">${locs}</div>`;
+      } else {
+        el.guestDiscussBody.textContent = 'הדיון התחיל! תנו רמזים חכמים ותפסו את המתחזה.';
+      }
+      showGuestPhase('discuss');
+      feedback.tap();
+    } else if (msg.type === 'VOTING') {
+      guestHasVoted = false;
+      el.guestVoteDoneMsg.classList.add('hidden');
+      el.guestVoteGrid.innerHTML = (msg.alive || [])
+        .filter((p) => p.id !== roomMgr.myPlayerId)
+        .map(
+          (p) =>
+            `<button type="button" class="peek-player-btn" data-gvote-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button>`
+        )
+        .join('');
+      showGuestPhase('vote');
+      feedback.dramatic(true);
+    } else if (msg.type === 'SUMMARY') {
+      el.guestSummaryTitle.textContent =
+        msg.winner === 'civilians' ? '🎉 האזרחים ניצחו!' : '🕵️🔥 המתחזים ניצחו!';
+      const secretText =
+        msg.mode === 'spyfall'
+          ? `המיקום היה: ${msg.secret?.locationName || ''}`
+          : msg.mode === 'questions'
+          ? `שאלת האזרחים: "${msg.secret?.civilianQuestion || ''}" | שאלת המתחזה: "${msg.secret?.impostorQuestion || ''}"`
+          : `מילת האזרחים: "${msg.secret?.civilianWord || ''}"${msg.secret?.impostorWord ? ` | מילת המתחזה: "${msg.secret.impostorWord}"` : ' (מתחזה עיוור)'}`;
+      el.guestSummaryBody.textContent = `המתחזים היו: ${(msg.impostors || []).join(', ')} • ${secretText}`;
+      showGuestPhase('summary');
+      feedback.winCivilians();
+    } else if (msg.type === 'RETURN_LOBBY') {
+      renderGuestRoster(msg.roster);
+      showGuestPhase('wait');
+    }
+  },
+  onDisconnected() {
+    showToast('החיבור למארח נותק', 3000);
+    roomMgr.destroy();
+    switchScreen('lobby');
+  },
+  onError(message) {
+    showToast(message, 3200);
+  },
+});
+
+// ============================================================
+// LIVE OFFLINE-READY INDICATOR (CHECKING SW + MEDIA CACHE)
+// ============================================================
+async function updateOfflineStatusPill() {
+  if (!el.offlineStatusPill) return;
+  if (!('caches' in window)) {
+    el.offlineStatusPill.textContent = '🌐 מצב דפדפן';
+    return;
+  }
+  try {
+    const keys = await caches.keys();
+    const mediaName = keys.find((k) => k.startsWith('hamithaze-media'));
+    if (!mediaName) {
+      el.offlineStatusPill.textContent = '📥 מכין עבודה אופליין...';
+      setTimeout(updateOfflineStatusPill, 3500);
+      return;
+    }
+    const cache = await caches.open(mediaName);
+    const cachedImgs = await cache.keys();
+    const count = cachedImgs.length;
+    if (count >= 150) {
+      el.offlineStatusPill.classList.add('is-ready');
+      el.offlineStatusPill.textContent = '✈️ מוכן 100% אופליין';
+    } else {
+      el.offlineStatusPill.textContent = `📥 שומר לאופליין (${count}/166)...`;
+      setTimeout(updateOfflineStatusPill, 3000);
+    }
+  } catch {
+    el.offlineStatusPill.textContent = '✈️ זמין אופליין';
+  }
+}
 
 const wavelengthCtrl = createWavelengthController({
   state,
@@ -2394,3 +2880,12 @@ const draft20Ctrl = createDraft20Controller({
 bindEvents();
 renderSetup();
 registerServiceWorker();
+updateOfflineStatusPill();
+
+// אם הגיעו דרך סריקת QR (?room=1234) — פותח ישירות את מסך ההצטרפות לחדר!
+const urlRoomCode = new URLSearchParams(window.location.search).get('room');
+if (urlRoomCode) {
+  openGuestJoinScreen(urlRoomCode.replace(/\D/g, '').slice(0, 4));
+} else {
+  switchScreen('lobby');
+}

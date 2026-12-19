@@ -393,7 +393,7 @@ export const DRAFT20_THEMES = [
       { emoji: '💺', name: 'טיסה במחלקת עסקים', tag: 'פינוק', img: './assets/d20/business_class.jpg', wiki: 'Business_class', bg: '#1e293b' },
       { emoji: '🎢', name: 'דיסנילנד / פארק שעשועים', tag: 'אדרנלין', img: './assets/d20/disneyland.jpg', wiki: 'Disneyland', bg: '#7e22ce' },
       { emoji: '🦁', name: 'ספארי בטנזניה', tag: 'טבע פראי', img: './assets/d20/serengeti.jpg', wiki: 'Serengeti', bg: '#854d0e' },
-      { emoji: '⛺', name: 'לילה באוהל בגינה', tag: 'חסכוני 😂', wiki: 'Tent', bg: '#475569' },
+      { emoji: '⛺', name: 'לילה באוהל בגינה', tag: 'חסכוני 😂', img: './assets/d20/tent.jpg', wiki: 'Tent', bg: '#475569' },
     ],
   },
   {
@@ -516,7 +516,7 @@ export const DRAFT20_THEMES = [
       { emoji: '🔄', name: 'חזרה 10 דקות אחורה בזמן', tag: 'מציל פאדיחות', img: './assets/d20/time_travel.jpg', wiki: 'Time_travel', bg: '#0f766e' },
       { emoji: '💪', name: 'כוח-על וחסינות לפציעות', tag: 'טנק', img: './assets/d20/superhero.jpg', wiki: 'Superhero', bg: '#991b1b' },
       { emoji: '🗣️', name: 'דיבור בכל השפות + חיות', tag: 'מגניב', img: './assets/d20/parrot.jpg', wiki: 'Parrot', bg: '#047857' },
-      { emoji: '💰', name: 'ניבוי מניות יום מראש', tag: 'מיליארדר', wiki: 'Stock_market', bg: '#166534' },
+      { emoji: '💰', name: 'ניבוי מניות יום מראש', tag: 'מיליארדר', img: './assets/d20/stock_market.jpg', wiki: 'Stock_market', bg: '#166534' },
       { emoji: '🔥', name: 'שליטה באש וברקים', tag: 'קרבי', img: './assets/d20/lightning.jpg', wiki: 'Lightning', bg: '#b45309' },
       { emoji: '🍀', name: 'מזל אבסורדי בכל דבר', tag: 'אנדרייטד!', img: './assets/d20/four_leaf_clover.jpg', wiki: 'Four-leaf_clover', bg: '#15803d' },
       { emoji: '🐢', name: 'דיבור עם צבים בלבד', tag: 'שבור 😂', img: './assets/d20/turtle.jpg', wiki: 'Turtle', bg: '#475569' },
@@ -549,7 +549,7 @@ export const DRAFT20_THEMES = [
     desc: 'גייסו עם $20 את הצוות שיפרוץ לכספת וייצא נקי!',
     items: [
       { emoji: '🧠', name: 'הפרופסור — המוח מאחורי הכול', tag: 'מנהיג', img: './assets/d20/chess.jpg', wiki: 'Chess', bg: '#1e293b' },
-      { emoji: '💻', name: 'האקרית על שמנטרלת מצלמות', tag: 'סייבר', wiki: 'Security_hacker', bg: '#065f46' },
+      { emoji: '💻', name: 'האקרית על שמנטרלת מצלמות', tag: 'סייבר', img: './assets/d20/security_hacker.jpg', wiki: 'Security_hacker', bg: '#065f46' },
       { emoji: '🏎️', name: 'נהג מילוט עם רכב ספורט', tag: 'בריחה', img: './assets/d20/sports_car.jpg', wiki: 'Sports_car', bg: '#991b1b' },
       { emoji: '🔐', name: 'פורץ כספות ב-60 שניות', tag: 'מומחה', img: './assets/d20/bank_vault.jpg', wiki: 'Bank_vault', bg: '#475569' },
       { emoji: '🚁', name: 'מסוק מילוט על הגג', tag: 'אקזיט', img: './assets/d20/helicopter.jpg', wiki: 'Helicopter', bg: '#1d4ed8' },

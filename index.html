@@ -51,67 +51,135 @@
     <!-- Main View Container -->
     <main class="main-stage" id="mainStage">
 
-      <!-- SCREEN 1: SETUP -->
-      <section id="screen-setup" class="screen active" aria-label="הגדרת משחק">
-        <!-- Mode Selector -->
-        <div class="card section-card">
+      <!-- SCREEN 0: APP-STORE GAME LOBBY (מסך הבית) -->
+      <section id="screen-lobby" class="screen active" aria-label="לובי משחקים">
+        <div class="lobby-hero">
+          <div class="lobby-status-row">
+            <span id="offlineStatusPill" class="offline-pill">⏳ בודק מוכנות אופליין...</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenJoinRoom">📡 הצטרף לחדר</button>
+          </div>
+          <h1 class="lobby-headline">בואו נשחק! 🎉</h1>
+          <p class="lobby-sub">בחרו משחק — כל השחקנים והניקוד שלכם כבר שמורים בפנים.</p>
+        </div>
+
+        <div class="lobby-section-title">🕵️ משחקי מתחזה ובילוש</div>
+        <div class="lobby-grid">
+          <button type="button" class="lobby-card lc-purple" data-pick-game="undercover">
+            <div class="lc-top">
+              <span class="lc-emoji">🎭</span>
+              <span class="lc-meta">3–12 שחקנים</span>
+            </div>
+            <div class="lc-title">המתחזה</div>
+            <div class="lc-desc">22 קטגוריות · 453 זוגות מילים + מתחזה עיוור</div>
+          </button>
+
+          <button type="button" class="lobby-card lc-cyan" data-pick-game="spyfall">
+            <div class="lc-top">
+              <span class="lc-emoji">📍</span>
+              <span class="lc-meta">3–12 שחקנים</span>
+            </div>
+            <div class="lc-title">מיקום סודי</div>
+            <div class="lc-desc">Spyfall ישראלי · 144 מיקומים ותפקידים</div>
+          </button>
+
+          <button type="button" class="lobby-card lc-pink lobby-card-wide" data-pick-game="questions">
+            <div class="lc-top">
+              <span class="lc-emoji">❓</span>
+              <span class="lc-meta">3–12 שחקנים · 5 קטגוריות</span>
+            </div>
+            <div class="lc-title">שאלה סודית</div>
+            <div class="lc-desc">כולם עונים על שאלה אחת והמתחזה מקבל שאלה מבלבלת — גלו מי ענה הזוי!</div>
+          </button>
+        </div>
+
+        <div class="lobby-section-title">⚡ משחקי מסיבה מהירים</div>
+        <div class="lobby-grid">
+          <button type="button" class="lobby-card lc-emerald lobby-card-wide" data-pick-game="draft20">
+            <div class="lc-top">
+              <span class="lc-emoji">💵</span>
+              <span class="badge badge-new">175 תמונות HD 📸</span>
+            </div>
+            <div class="lc-title">משחק ה-20 דולר ($20 Draft)</div>
+            <div class="lc-desc">13 נושאים (החצר, ארוחת ערב, כדורגל, זומבים...) — בונים הרכב ב-$20 + אופציה ל-Nano Banana 3!</div>
+          </button>
+
+          <button type="button" class="lobby-card lc-amber" data-pick-game="wavelength">
+            <div class="lc-top">
+              <span class="lc-emoji">🎯</span>
+              <span class="lc-meta">2+ שחקנים</span>
+            </div>
+            <div class="lc-title">על הסקאלה</div>
+            <div class="lc-desc">Wavelength · 90 צירים וחוגה חיה</div>
+          </button>
+
+          <button type="button" class="lobby-card lc-crimson" data-pick-game="bomb">
+            <div class="lc-top">
+              <span class="lc-emoji">💣</span>
+              <span class="lc-meta">2+ שחקנים</span>
+            </div>
+            <div class="lc-title">הפצצה!</div>
+            <div class="lc-desc">125 אתגרים · פתיל סודי מתקתק</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 1: FOCUSED GAME SETUP -->
+      <section id="screen-setup" class="screen" aria-label="הגדרת משחק">
+        <!-- Active Game Banner + Back to Lobby -->
+        <div class="setup-game-bar">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnBackToLobby">→ כל המשחקים</button>
+          <div class="setup-game-pill" id="setupActiveGamePill">🎭 המתחזה</div>
+        </div>
+
+        <!-- Optional Single vs Multi-Phone Toggle (only for card deduction games) -->
+        <div class="card section-card" id="playStyleCard">
           <div class="section-head">
-            <h2>בחר מצב משחק</h2>
-            <span class="badge badge-subtle">טלפון אחד</span>
+            <h2>איך משחקים?</h2>
+            <span class="hint-text">טלפון אחד עובד 100% אופליין</span>
           </div>
-          <div class="mode-grid" role="radiogroup" aria-label="מצב משחק">
-            <button type="button" class="mode-card selected" data-mode="undercover" role="radio" aria-checked="true">
-              <div class="mode-emoji">🎭</div>
-              <div class="mode-title">המתחזה</div>
-              <div class="mode-desc">מילים דומות — כולם מקבלים מילה זהה, המתחזה מקבל מילה מבלבלת (או עיוור).</div>
-            </button>
-            <button type="button" class="mode-card" data-mode="spyfall" role="radio" aria-checked="false">
-              <div class="mode-emoji">📍</div>
-              <div class="mode-title">מיקום סודי</div>
-              <div class="mode-desc">כולם באותו מקום עם תפקיד — המתחזה לא יודע איפה הוא וצריך לגלות!</div>
-            </button>
-            <button type="button" class="mode-card mode-card-wide" data-mode="questions" role="radio" aria-checked="false">
-              <div class="mode-wide-head">
-                <span class="mode-emoji">❓</span>
-                <span class="mode-title">שאלה סודית</span>
-                <span class="badge badge-accent">מתחזה בשאלות</span>
-              </div>
-              <div class="mode-desc">כולם עונים על שאלה אחת והמתחזה מקבל שאלה מבלבלת — ואז חושפים את השאלה האמיתית ומגלים מי ענה הזוי!</div>
-            </button>
+          <div class="vote-mode-tabs" id="playStyleTabs">
+            <button type="button" class="tab-btn active" data-play-style="local">📱 טלפון אחד</button>
+            <button type="button" class="tab-btn" data-play-style="room">📡 כמה טלפונים (אופציונלי)</button>
           </div>
 
-          <div class="mode-group-divider">
-            <span>⚡ משחקי מסיבה מהירים</span>
-          </div>
+          <!-- Optional Multi-Phone Host Panel -->
+          <div id="multiPhoneHostPanel" class="room-host-panel hidden">
+            <div id="roomBeforeOpen" class="room-before-open">
+              <p class="modal-hint" style="margin-bottom:10px;">
+                כל חבר יצטרף מהטלפון שלו (בקוד או ב-QR קטן) ויראה את הקלף הסודי שלו ישירות אצלו!
+              </p>
+              <div class="add-player-row" style="margin-bottom:0;">
+                <input type="text" id="hostNameInput" maxlength="22" placeholder="השם שלך (המארח)..." />
+                <button type="button" class="btn btn-primary btn-sm" id="btnCreateRoom">📡 פתח חדר</button>
+              </div>
+            </div>
 
-          <div class="mode-grid" role="radiogroup" aria-label="משחקי מסיבה מהירים">
-            <button type="button" class="mode-card mode-card-party" data-mode="wavelength" role="radio" aria-checked="false">
-              <div class="mode-wide-head">
-                <span class="mode-emoji">🎯</span>
+            <div id="roomActiveBox" class="room-active-box hidden">
+              <div class="room-bar-main">
+                <!-- Tiny clickable QR thumbnail (48x48) — tap to enlarge! -->
+                <button type="button" class="qr-thumb-btn" id="btnZoomQr" title="לחץ להגדלת קוד ה-QR לסריקה" aria-label="הגדל קוד QR לסריקה">
+                  <div id="roomQrThumb" class="qr-thumb-svg"></div>
+                  <span class="qr-zoom-badge">🔍</span>
+                </button>
+                <div class="room-code-info">
+                  <div class="room-code-label">קוד חדר (לחץ על ה-QR להגדלה)</div>
+                  <div class="room-code-digits" id="roomCodeDisplay">----</div>
+                </div>
+                <div class="room-bar-btns">
+                  <button type="button" class="icon-btn" id="btnShareRoomLink" title="שתף קישור הצטרפות">📤</button>
+                  <button type="button" class="icon-btn" id="btnCloseRoom" title="סגור חדר">✕</button>
+                </div>
               </div>
-              <div class="mode-title">על הסקאלה</div>
-              <div class="mode-desc">Wavelength — המנחה נותן רמז אחד, הקבוצה מכוונת את המחוג למטרה הסודית!</div>
-            </button>
-            <button type="button" class="mode-card mode-card-party" data-mode="bomb" role="radio" aria-checked="false">
-              <div class="mode-wide-head">
-                <span class="mode-emoji">💣</span>
+              <div class="room-roster-wrap">
+                <div class="hint-text" id="roomConnectedCount">מחוברים: 1</div>
+                <ul id="roomRosterList" class="players-chips"></ul>
               </div>
-              <div class="mode-title">הפצצה!</div>
-              <div class="mode-desc">פתיל סודי מתקתק! זורקים תשובה ומעבירים מהר לפני שהפצצה מתפוצצת בידיים!</div>
-            </button>
-            <button type="button" class="mode-card mode-card-party mode-card-wide" data-mode="draft20" role="radio" aria-checked="false">
-              <div class="mode-wide-head">
-                <span class="mode-emoji">💵</span>
-                <span class="mode-title">משחק ה-20 דולר</span>
-                <span class="badge badge-new">חדש ויראלי 🔥</span>
-              </div>
-              <div class="mode-desc">לכל שחקן תקציב $20! פריטים עולים אחד-אחד למכירה פומבית — הציעו מחיר ובנו את ההרכב הכי מטורף!</div>
-            </button>
+            </div>
           </div>
         </div>
 
-        <!-- Players Card -->
-        <div class="card section-card">
+        <!-- Players Card (hidden while hosting a live multi-phone room) -->
+        <div class="card section-card" id="localPlayersCard">
           <div class="section-head">
             <h2>שחקנים <span id="playerCountBadge" class="badge badge-accent">0 / 12</span></h2>
             <div class="inline-actions">
@@ -318,6 +386,7 @@
         </div>
 
         <div class="reveal-footer">
+          <div id="hostRoomRevealStatus" class="host-room-status hidden"></div>
           <div id="questionAnswerBox" class="question-answer-box hidden">
             <label class="field-label" for="questionAnswerInput">התשובה הקצרה שלך (תיחשף בדיון מול כולם!)</label>
             <input
@@ -786,6 +855,93 @@
         </div>
       </section>
 
+      <!-- SCREEN 10: MULTI-PHONE GUEST VIEW (מסך שחקן שהצטרף לחדר) -->
+      <section id="screen-guest" class="screen" aria-label="שחקן בחדר מרובה טלפונים">
+        <!-- Step A: Join Form -->
+        <div id="guestJoinBox" class="card">
+          <div class="section-head">
+            <h2>📡 הצטרפות לחדר משחק</h2>
+          </div>
+          <p class="modal-hint">הזן את קוד החדר מהטלפון של המארח ואת השם שלך — הקלף הסודי יישלח ישירות אליך!</p>
+          <form id="guestJoinForm" class="custom-form">
+            <input type="text" id="guestCodeInput" inputmode="numeric" maxlength="4" placeholder="קוד חדר (4 ספרות, למשל 4829)" required />
+            <input type="text" id="guestNameInput" maxlength="22" placeholder="השם שלך..." required />
+            <button type="submit" class="btn btn-primary btn-xl" id="btnJoinRoomSubmit">הצטרף לחדר 🚀</button>
+          </form>
+          <button type="button" class="btn btn-ghost btn-full" id="btnGuestBackLobby">חזרה לכל המשחקים</button>
+        </div>
+
+        <!-- Step B: Connected Waiting / Live Card / Discussion / Voting -->
+        <div id="guestLiveBox" class="d20-stage hidden">
+          <div class="card guest-status-bar">
+            <div>
+              <div class="d20-kicker">🟢 מחובר לחדר <b id="guestRoomCodeBadge">----</b></div>
+              <div class="guest-my-name" id="guestMyNameLabel"></div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnGuestLeave">צא מהחדר</button>
+          </div>
+
+          <!-- Guest Waiting -->
+          <div id="guestWaitCard" class="card guest-wait-card">
+            <div style="font-size:2.6rem;">⏳</div>
+            <h3>מחכים שהמארח יתחיל את הסיבוב...</h3>
+            <ul id="guestRosterList" class="players-chips" style="justify-content:center;margin-top:10px;"></ul>
+          </div>
+
+          <!-- Guest Private Card -->
+          <div id="guestCardPhase" class="d20-stage hidden">
+            <div id="guestSecretCard" class="secret-card" role="button" tabindex="0">
+              <div class="secret-card-front">
+                <div class="fingerprint-ring"><span class="fingerprint-icon">👆</span></div>
+                <div class="hold-title">החזק לחוץ לחשיפת הקלף שלך</div>
+                <div class="hold-subtitle">רק אתה רואה את המסך שלך — שחרור מסתיר מיד</div>
+              </div>
+              <div class="secret-card-back">
+                <div class="role-pill" id="guestRolePill"></div>
+                <div class="card-main-value" id="guestMainValue"></div>
+                <div class="card-sub-block hidden" id="guestSubBlock">
+                  <span class="card-sub-label" id="guestSubLabel"></span>
+                  <span class="card-sub-value" id="guestSubValue"></span>
+                </div>
+                <div class="card-helper-note" id="guestHelperNote"></div>
+              </div>
+            </div>
+
+            <div id="guestAnswerBox" class="question-answer-box hidden">
+              <label class="field-label" for="guestAnswerInput">שלח תשובה קצרה ללוח הדיון:</label>
+              <div class="add-player-row" style="margin-bottom:0;">
+                <input type="text" id="guestAnswerInput" maxlength="60" placeholder="התשובה שלך..." autocomplete="off" />
+                <button type="button" class="btn btn-primary btn-sm" id="btnGuestSendAnswer">שלח ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Guest Discussion Board -->
+          <div id="guestDiscussPhase" class="card hidden">
+            <div class="section-head">
+              <h3>💬 זמן דיון!</h3>
+              <span class="badge badge-accent" id="guestStarterBadge"></span>
+            </div>
+            <div id="guestDiscussBody" class="guest-discuss-body"></div>
+          </div>
+
+          <!-- Guest Voting -->
+          <div id="guestVotePhase" class="card hidden">
+            <div class="section-head">
+              <h3>🗳️ הצבע מהטלפון שלך!</h3>
+            </div>
+            <div id="guestVoteGrid" class="peek-players-grid"></div>
+            <div id="guestVoteDoneMsg" class="hint-text hidden" style="margin-top:10px;text-align:center;">✅ הצבעתך נשלחה למארח!</div>
+          </div>
+
+          <!-- Guest Summary -->
+          <div id="guestSummaryPhase" class="card hidden">
+            <h2 id="guestSummaryTitle" style="margin:0 0 8px;"></h2>
+            <p id="guestSummaryBody" class="modal-hint" style="margin:0;"></p>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -999,6 +1155,22 @@
       <div class="modal-footer-row">
         <button type="button" class="btn btn-ghost btn-sm" id="btnClearNbKey">מחק מפתח</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnSaveNbKey">💾 שמור וצור תמונה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPANDED QR CODE FOR EASY SCANNING -->
+  <div id="modalQrZoom" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qrZoomTitle">
+    <div class="modal-sheet modal-sm qr-zoom-sheet">
+      <div class="modal-head">
+        <h2 id="qrZoomTitle">📱 סרקו להצטרפות לחדר</h2>
+        <button type="button" class="icon-btn" data-close-modal="modalQrZoom" aria-label="סגור">✕</button>
+      </div>
+      <div id="qrZoomContainer" class="qr-zoom-container"></div>
+      <div class="qr-zoom-code">קוד חדר: <b id="qrZoomCodeText">----</b></div>
+      <div class="modal-footer-row" style="justify-content:center;gap:10px;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnQrCopyLink">📋 העתק קישור</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="modalQrZoom">סגור</button>
       </div>
     </div>
   </div>
