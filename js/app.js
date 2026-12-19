@@ -3067,11 +3067,11 @@ async function updateOfflineStatusPill() {
     const cache = await caches.open(mediaName);
     const cachedImgs = await cache.keys();
     const count = cachedImgs.length;
-    if (count >= 195) {
+    if (count >= 447) {
       el.offlineStatusPill.classList.add('is-ready');
       el.offlineStatusPill.textContent = '✈️ מוכן 100% אופליין';
     } else {
-      el.offlineStatusPill.textContent = `📥 שומר לאופליין (${count}/214)...`;
+      el.offlineStatusPill.textContent = `📥 שומר לאופליין (${count}/486)...`;
       setTimeout(updateOfflineStatusPill, 3000);
     }
   } catch {

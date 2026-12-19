@@ -41,6 +41,25 @@ const RAW_WL = {
     ['בריא 🥗', 'ג׳אנק מוחלט 🍔'],
     ['קנייה חכמה באיקאה', 'טעות מיותרת באיקאה'],
     ['נעים בשבת בבוקר', 'מעצבן בשבת בבוקר'],
+    ['מאכל של סבתא', 'מאכל של משלוח ב-1 בלילה'],
+    ['חופשה רגועה באילת', 'טירוף באילת באוגוסט'],
+    ['שווה לנסוע לצפון בשבילו', 'נשאר בבית עם מזגן'],
+    ['משפט של אמא פולנייה', 'משפט של חבר מהצבא'],
+    ['תור קצר וזורם', 'תור בדואר ישראל'],
+    ['מחיר הוגן בארץ', 'מחיר של תיירים בתל אביב'],
+    ['חובה בקמפינג בכנרת', 'מיותר לגמרי באוהל'],
+    ['רעיון גרוע בשרב', 'רעיון גאוני בשרב'],
+    ['מביך לעשות בחתונה', 'חובה לעשות בחתונה'],
+    ['טוב לקחת לטיסה ארוכה', 'אסור להביא למטוס'],
+    ['שכונה שקטה', 'לב תל אביב בחמישי בלילה'],
+    ['פינוק של סופ״ש', 'הרגל יומיומי'],
+    ['סיבה לעצור בצד הדרך', 'ממשיכים לנסוע בלי לעצור'],
+    ['בדיחה שרק ישראלים יבינו', 'בדיחה אוניברסלית'],
+    ['טעים בפיתה', 'חייב צלחת וסכין ומזלג'],
+    ['זול בסופר', 'שחיטה בקיוסק'],
+    ['כיף לעשות בגשם', 'כיף רק ב-35 מעלות'],
+    ['חובה ביום העצמאות', 'מיותר ביום העצמאות'],
+    ['שווה לנסוע עד אילת בשבילו', 'יש אותו דבר ליד הבית'],
   ],
   funny: [
     ['ילדותי 🍼', 'זקן 👴'],
@@ -65,6 +84,25 @@ const RAW_WL = {
     ['מרגיע 🧘', 'מלחיץ בטירוף 😰'],
     ['סיבה טובה לבכות', 'סיבה מצחיקה לבכות'],
     ['דבר של הורים', 'דבר של טיקטוק'],
+    ['נראה תמים', 'נראה כמו סצנה מסרט אימה'],
+    ['משהו שעושים כשבטוחים שאף אחד לא רואה', 'משהו שמשוויצים בו'],
+    ['החלטה חכמה ב-10 בבוקר', 'החלטה גרועה ב-3 בלילה'],
+    ['כישרון מרשים', 'כישרון מיותר לגמרי'],
+    ['רעש נעים', 'רעש שמוציא מהדעת'],
+    ['תירוץ אמין', 'תירוץ שקוף בטירוף'],
+    ['קל להבטיח', 'קשה לקיים'],
+    ['שווה לשים בסטורי', 'עדיף למחוק מהטלפון'],
+    ['מפחיד בגיל 8', 'מפחיד בגיל 30'],
+    ['חוקי לחלוטין', 'צריך להוציא מחוץ לחוק'],
+    ['טעות של מתחילים', 'מהלך של מקצוענים'],
+    ['נעים לשמוע מזר', 'מוזר לשמוע מזר'],
+    ['תגובה רגועה', 'דרמה קווין מוחלטת'],
+    ['חבר שאפשר לסמוך עליו', 'חבר שיבריז 10 דקות לפני'],
+    ['כיף להגיד', 'מביך להגיד'],
+    ['דבר של עשירים', 'דבר של תפרנים'],
+    ['נשמע חכם', 'נשמע כמו חרטוט'],
+    ['מציל את המסיבה', 'הורס את המסיבה'],
+    ['סיפור לשולחן שבת', 'סיפור רק לחבר הכי טוב'],
   ],
   spicy: [
     ['גרוע לדייט ראשון', 'מושלם לדייט ראשון'],
@@ -87,6 +125,26 @@ const RAW_WL = {
     ['מחמאה אמיתית', 'עקיצה במסווה של מחמאה'],
     ['שווה לריב על זה', 'לא שווה לבזבז אנרגיה'],
     ['מעשה אמיץ', 'מעשה חסר אחריות'],
+    ['מחמיא בטירוף', 'מעליב בטירוף'],
+    ['גבולות בריאים', 'קנאה מוגזמת'],
+    ['שיחה עמוקה ב-2 בלילה', 'סמול טוק במעלית'],
+    ['דייט חלומי', 'דייט לברוח ממנו דרך השירותים'],
+    ['אפשר לסלוח עליו', 'חסימה מיד בכל הרשתות'],
+    ['מותר לכתוב בוואטסאפ', 'חייבים להגיד פנים מול פנים'],
+    ['שקוף שהוא דלוק עליך', 'אין שום סיכוי'],
+    ['חמוד בשבוע הראשון', 'מעצבן אחרי שנה'],
+    ['מוזר לשאול בדייט ראשון', 'חובה לשאול בדייט ראשון'],
+    ['שקר שכולם מספרים', 'אמת שאף אחד לא אומר בקול'],
+    ['מגניב בגיל 20', 'עצוב בגיל 40'],
+    ['פלירטוט עדין', 'הגזמה מוחלטת'],
+    ['אפשר לספר לקבוצת החבר׳ה', 'נשאר בין שנינו בלבד'],
+    ['מעיד על ביטחון עצמי', 'מעיד על שחצנות'],
+    ['מתנה רומנטית', 'מתנה של תחנת דלק'],
+    ['סביר לשלם חצי-חצי', 'מי שהזמין משלם'],
+    ['דגל צהוב (חשוד)', 'אפשר להתעלם'],
+    ['קליק מיידי ⚡', 'אפס כימיה 🧊'],
+    ['טעם מעולה', 'טעם מזעזע'],
+    ['חופשה חלומית בזוג', 'מבחן זוגיות מסוכן'],
   ],
   culture: [
     ['אוברייטד בטירוף', 'אנדרייטד בטירוף'],
@@ -292,6 +350,18 @@ export const BOMB_PROMPTS = [
   { cat: 'israel', text: 'דברים שאוכלים בארוחת בוקר ישראלית 🍳' },
   { cat: 'israel', text: 'חברות סלולר, בנקים או קופות חולים בארץ' },
   { cat: 'israel', text: 'שמות של מושבים או קיבוצים' },
+  { cat: 'israel', text: 'מאפים מלוחים ממאפייה 🥐' },
+  { cat: 'israel', text: 'מאכלים של סבתא בשישי 🍲' },
+  { cat: 'israel', text: 'דברים שאפשר למצוא בשוק הכרמל / מחנה יהודה' },
+  { cat: 'israel', text: 'רשתות אופנה וקניות בקניון 🛍️' },
+  { cat: 'israel', text: 'חברות או מותגים כחול-לבן 🇮🇱' },
+  { cat: 'israel', text: 'דברים שיש בכל חוף ים בישראל 🏖️' },
+  { cat: 'israel', text: 'משקאות קלים או מיצים 🥤' },
+  { cat: 'israel', text: 'דברים שקונים בפיצוצייה ב-2 בלילה' },
+  { cat: 'israel', text: 'שמות של צמתים, מחלפים או כבישים בארץ' },
+  { cat: 'israel', text: 'דברים ששומעים ברדיו / חדשות בארץ' },
+  { cat: 'israel', text: 'סוגי בשרים ושיפודים 🥩' },
+  { cat: 'israel', text: 'קינוחים חלביים או פרווה 🍰' },
   { cat: 'funny', text: 'דברים שאומרים כשמגיע החשבון במסעדה 💸' },
   { cat: 'funny', text: 'תירוצים של נהגים שעברו באדום / חנו באדום-לבן' },
   { cat: 'funny', text: 'דברים שאסור להגיד לספר באמצע תספורת 💈' },
@@ -302,6 +372,9 @@ export const BOMB_PROMPTS = [
   { cat: 'funny', text: 'שמות של קבוצות וואטסאפ מביכות' },
   { cat: 'funny', text: 'דברים שעושים כדי להיראות עסוקים בעבודה 💻' },
   { cat: 'funny', text: 'דברים שקורים רק בטיול משפחתי לחו״ל ✈️' },
+  { cat: 'funny', text: 'דברים שמציינים במודעת דירה בתל אביב ("משופצת מהיסוד")' },
+  { cat: 'funny', text: 'משפטים שכל אמא אמרה לפחות 100 פעם' },
+  { cat: 'funny', text: 'דברים שאנשים עושים כדי למשוך זמן לפני השינה' },
   { cat: 'spicy', text: 'סיבות לסיים קשר אחרי דייט ראשון 🚩' },
   { cat: 'spicy', text: 'דברים שאנשים אומרים "אני בדרך" כשהם בעצם עושים' },
   { cat: 'spicy', text: 'משפטים שמסתיימים ב"אל תיעלב/י אבל..."' },
@@ -310,6 +383,13 @@ export const BOMB_PROMPTS = [
   { cat: 'spicy', text: 'דברים שמסגירים שמישהו משקר 👀' },
   { cat: 'spicy', text: 'מקומות הכי מוזרים להכיר בהם בן/בת זוג' },
   { cat: 'spicy', text: 'דברים שאנשים מגזימים בהם בסטורי באינסטגרם 📸' },
+  { cat: 'spicy', text: 'דברים שאסור לכתוב בקבוצת הוואטסאפ של העבודה' },
+  { cat: 'spicy', text: 'שקרים קטנים שאומרים לרופא או לשיננית' },
+  { cat: 'spicy', text: 'דברים שאנשים קונים רק בשביל הפוזה 💎' },
+  { cat: 'spicy', text: 'סיבות מביכות לאחר לפגישה' },
+  { cat: 'spicy', text: 'משפטים שמעידים שמישהו מקנא 👀' },
+  { cat: 'spicy', text: 'דברים שמגלים על מישהו רק כשגרים איתו' },
+  { cat: 'spicy', text: 'דברים שאנשים אומרים "סתם קפצתי" כדי להשיג' },
   { cat: 'culture', text: 'כוכבי רשת ויוצרי תוכן ישראלים 📱' },
   { cat: 'culture', text: 'שירי אירוויזיון מפורסמים 🎤' },
   { cat: 'culture', text: 'סדרות נטפליקס שכולם ראו 📺' },
@@ -319,6 +399,17 @@ export const BOMB_PROMPTS = [
   { cat: 'culture', text: 'דמויות ממשחקי וידאו 🎮' },
   { cat: 'culture', text: 'חברות טכנולוגיה ענקיות' },
   { cat: 'culture', text: 'בירות, קוקטיילים או משקאות אלכוהוליים 🍸' },
+  { cat: 'culture', text: 'שירים שכולם יודעים בעל פה 🎤' },
+  { cat: 'culture', text: 'שחקני קולנוע ישראלים 🎬' },
+  { cat: 'culture', text: 'מותגי יוקרה בעולם 👜' },
+  { cat: 'culture', text: 'אתרי תיירות מפורסמים בעולם (מגדל אייפל...)' },
+  { cat: 'culture', text: 'מדינות באמריקה או באסיה 🌏' },
+  { cat: 'culture', text: 'גזעים של כלבים 🐶' },
+  { cat: 'culture', text: 'ז׳אנרים של מוזיקה או סרטים 🎵' },
+  { cat: 'culture', text: 'משחקי ילדות של פעם (תופסת, מחבואים...)' },
+  { cat: 'culture', text: 'מותגי טכנולוגיה וגאדג׳טים 📱' },
+  { cat: 'culture', text: 'פרחים, עצים או צמחים 🌻' },
+  { cat: 'culture', text: 'צבעים וגוונים 🎨' },
   { cat: 'life', text: 'דברים שיש בחדר שינה 🛏️' },
   { cat: 'life', text: 'דברים שלוקחים למילואים 🪖' },
   { cat: 'life', text: 'דברים שיש בארנק או בתיק יד 👛' },
@@ -329,6 +420,21 @@ export const BOMB_PROMPTS = [
   { cat: 'life', text: 'חיות מסוכנות 🐍' },
   { cat: 'life', text: 'מכשירי חשמל בבית 🔌' },
   { cat: 'life', text: 'דברים שעושים ביום שבת רגוע ☀️' },
+  { cat: 'life', text: 'דברים שיש בתוך מקרר 🧊' },
+  { cat: 'life', text: 'דברים שיש בחדר כושר 🏋️' },
+  { cat: 'life', text: 'דברים שיש באוטו 🚗' },
+  { cat: 'life', text: 'דברים שלוקחים לבית ספר / אוניברסיטה 🎒' },
+  { cat: 'life', text: 'פריטי לבוש לקיץ 🩳' },
+  { cat: 'life', text: 'דברים ירוקים 🟢' },
+  { cat: 'life', text: 'דברים כחולים 🔵' },
+  { cat: 'life', text: 'דברים כבדים מאוד 🏋️' },
+  { cat: 'life', text: 'דברים שבירים 🫧' },
+  { cat: 'life', text: 'דברים עם כפתורים 🔘' },
+  { cat: 'life', text: 'כלי עבודה בבית 🔨' },
+  { cat: 'life', text: 'מקצועות בבית חולים 🏥' },
+  { cat: 'life', text: 'דברים שיש במלון 🏨' },
+  { cat: 'life', text: 'דברים שמתגלגלים 🛞' },
+  { cat: 'life', text: 'דברים שעושים רעש בלילה 🌙' },
 
   // אתגרי אותיות
   { cat: 'letters', text: 'מילים שמתחילות באות א׳' },
@@ -349,6 +455,28 @@ export const BOMB_PROMPTS = [
   { cat: 'letters', text: 'מילים שמסתיימות באות ת׳' },
   { cat: 'letters', text: 'חיות שמתחילות באות כ׳ או א׳' },
   { cat: 'letters', text: 'מילים בעברית עם בדיוק 3 אותיות' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ל׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ג׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות נ׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ס׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ע׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות צ׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ק׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות י׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ט׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ז׳' },
+  { cat: 'letters', text: 'מילים שמתחילות באות ה׳' },
+  { cat: 'letters', text: 'מילים שמסתיימות באות ם׳ (מם סופית)' },
+  { cat: 'letters', text: 'מילים שמסתיימות באות ן׳ (נון סופית)' },
+  { cat: 'letters', text: 'מילים שמסתיימות באות ה׳' },
+  { cat: 'letters', text: 'מאכלים שמתחילים באות ש׳ או ת׳' },
+  { cat: 'letters', text: 'שמות של ערים שמתחילים באות ת׳ או ר׳' },
+  { cat: 'letters', text: 'חיות שמתחילות באות פ׳ או ד׳' },
+  { cat: 'letters', text: 'שמות בנות שמתחילים באות מ׳ או ע׳' },
+  { cat: 'letters', text: 'שמות בנים שמתחילים באות א׳ או ד׳' },
+  { cat: 'letters', text: 'חפצים שמתחילים באות כ׳ או ש׳' },
+  { cat: 'letters', text: 'מילים בעברית שיש בהן את האות צ׳' },
+  { cat: 'letters', text: 'מילים באנגלית שמשתמשים בהן כל יום בישראל' },
 ];
 
 // ============================================================
@@ -357,304 +485,4224 @@ export const BOMB_PROMPTS = [
 // ============================================================
 export const DRAFT20_THEMES = [
   {
-    id: 'backyard',
-    name: 'החצר של החלומות (הקלאסי!)',
-    emoji: '🏡',
-    desc: 'הטרנד המקורי! יש לך $20 לבנות את החצר הכי מטורפת — ובסוף Nano Banana 3 תצייר אותה!',
-    items: [
-      { emoji: '🏊', name: 'בריכת אינסוף מפוארת עם תאורת לילה', tag: 'מלך החצר', img: './assets/d20/pool.jpg', wiki: 'Infinity_pool', bg: '#0284c7' },
-      { emoji: '🧖', name: 'ג׳קוזי חם עם בועות ונוף', tag: 'פינוק', img: './assets/d20/hot_tub.jpg', wiki: 'Hot_tub', bg: '#0f766e' },
-      { emoji: '🍕', name: 'מטבח חוץ עם טאבון פיצה ומנגל גז', tag: 'אירוח אש', img: './assets/d20/pizza_oven.jpg', wiki: 'Pizza_oven', bg: '#9a3412' },
-      { emoji: '🎬', name: 'מסך קולנוע חיצוני ענק עם פופים', tag: 'אווירה', img: './assets/d20/outdoor_cinema.jpg', wiki: 'Outdoor_cinema', bg: '#4c1d95' },
-      { emoji: '🏀', name: 'מגרש כדורסל / פאדל פרטי בחצר', tag: 'ספורט', img: './assets/d20/basketball_court.jpg', wiki: 'Basketball_court', bg: '#b45309' },
-      { emoji: '🍸', name: 'בר טרופי מקורה עם ברמן ומקרר בירות', tag: 'מסיבה', img: './assets/d20/tiki_bar.jpg', wiki: 'Tiki_bar', bg: '#047857' },
-      { emoji: '🔥', name: 'פינת מדורה שקועה (Fire Pit) עם ספות', tag: 'לילה', img: './assets/d20/fire_pit.jpg', wiki: 'Fire_pit', bg: '#991b1b' },
-      { emoji: '🌴', name: 'ערסלים ודק עץ עם עצי דקל', tag: 'רגוע', img: './assets/d20/hammock.jpg', wiki: 'Hammock', bg: '#15803d' },
-      { emoji: '🐶', name: 'גור גולדן רטריבר רץ על הדשא', tag: 'לב ❤️', img: './assets/d20/golden_retriever.jpg', wiki: 'Golden_Retriever', bg: '#ca8a04' },
-      { emoji: '⛲', name: 'מפל מים ובריכת דגי קוי', tag: 'יוקרה', img: './assets/d20/koi_pond.jpg', wiki: 'Koi_pond', bg: '#0369a1' },
-      { emoji: '🌳', name: 'בית עץ מפואר עם גשר תלוי', tag: 'מגניב', img: './assets/d20/tree_house.jpg', wiki: 'Tree_house', bg: '#3f6212' },
-      { emoji: '🛝', name: 'מגלשת מים ענקית ישר לבריכה', tag: 'אקסטרים', img: './assets/d20/water_slide.jpg', wiki: 'Water_slide', bg: '#2563eb' },
-      { emoji: '🪑', name: 'כיסא כתר פלסטיק לבן שבור', tag: 'ישראלי 😂', img: './assets/d20/monobloc_chair.jpg', wiki: 'Monobloc_(chair)', bg: '#475569' },
-      { emoji: '🪴', name: 'חצר חול עם קקטוס בודד וממטרות שבורות', tag: 'מלכודת 😂', img: './assets/d20/cactus.jpg', wiki: 'Cactus', bg: '#78350f' },
-    ],
+    "id": "backyard",
+    "name": "החצר של החלומות (הקלאסי!)",
+    "emoji": "🏡",
+    "desc": "הטרנד המקורי! יש לך $20 לבנות את החצר הכי מטורפת — ובסוף Nano Banana 3 תצייר אותה!",
+    "items": [
+      {
+        "emoji": "🏊",
+        "name": "בריכת אינסוף מפוארת עם תאורת לילה",
+        "tag": "מלך החצר",
+        "img": "./assets/d20/pool.jpg",
+        "wiki": "Infinity_pool",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🧖",
+        "name": "ג׳קוזי חם עם בועות ונוף",
+        "tag": "פינוק",
+        "img": "./assets/d20/hot_tub.jpg",
+        "wiki": "Hot_tub",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🍕",
+        "name": "מטבח חוץ עם טאבון פיצה ומנגל גז",
+        "tag": "אירוח אש",
+        "img": "./assets/d20/pizza_oven.jpg",
+        "wiki": "Pizza_oven",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🎬",
+        "name": "מסך קולנוע חיצוני ענק עם פופים",
+        "tag": "אווירה",
+        "img": "./assets/d20/outdoor_cinema.jpg",
+        "wiki": "Outdoor_cinema",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🏀",
+        "name": "מגרש כדורסל / פאדל פרטי בחצר",
+        "tag": "ספורט",
+        "img": "./assets/d20/basketball_court.jpg",
+        "wiki": "Basketball_court",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍸",
+        "name": "בר טרופי מקורה עם ברמן ומקרר בירות",
+        "tag": "מסיבה",
+        "img": "./assets/d20/tiki_bar.jpg",
+        "wiki": "Tiki_bar",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🔥",
+        "name": "פינת מדורה שקועה (Fire Pit) עם ספות",
+        "tag": "לילה",
+        "img": "./assets/d20/fire_pit.jpg",
+        "wiki": "Fire_pit",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🌴",
+        "name": "ערסלים ודק עץ עם עצי דקל",
+        "tag": "רגוע",
+        "img": "./assets/d20/hammock.jpg",
+        "wiki": "Hammock",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🐶",
+        "name": "גור גולדן רטריבר רץ על הדשא",
+        "tag": "לב ❤️",
+        "img": "./assets/d20/golden_retriever.jpg",
+        "wiki": "Golden_Retriever",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "⛲",
+        "name": "מפל מים ובריכת דגי קוי",
+        "tag": "יוקרה",
+        "img": "./assets/d20/koi_pond.jpg",
+        "wiki": "Koi_pond",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🌳",
+        "name": "בית עץ מפואר עם גשר תלוי",
+        "tag": "מגניב",
+        "img": "./assets/d20/tree_house.jpg",
+        "wiki": "Tree_house",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🛝",
+        "name": "מגלשת מים ענקית ישר לבריכה",
+        "tag": "אקסטרים",
+        "img": "./assets/d20/water_slide.jpg",
+        "wiki": "Water_slide",
+        "bg": "#2563eb"
+      },
+      {
+        "emoji": "🪑",
+        "name": "כיסא כתר פלסטיק לבן שבור",
+        "tag": "ישראלי 😂",
+        "img": "./assets/d20/monobloc_chair.jpg",
+        "wiki": "Monobloc_(chair)",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🪴",
+        "name": "חצר חול עם קקטוס בודד וממטרות שבורות",
+        "tag": "מלכודת 😂",
+        "img": "./assets/d20/cactus.jpg",
+        "wiki": "Cactus",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🤸",
+        "name": "טרמפולינה ענקית מוטמעת בדשא",
+        "tag": "כיף",
+        "img": "./assets/d20/trampoline.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🏓",
+        "name": "שולחן פינג-פונג חוץ מקצועי",
+        "tag": "תחרות",
+        "img": "./assets/d20/ping_pong.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🎱",
+        "name": "שולחן סנוקר מקורה בפרגולה",
+        "tag": "סטייל",
+        "img": "./assets/d20/billiards.jpg",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "🧖‍♂️",
+        "name": "סאונה פינית מעץ ארז",
+        "tag": "ספא",
+        "img": "./assets/d20/sauna.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🏡",
+        "name": "פרגולה חשמלית עם מאווררי תקרה",
+        "tag": "צל חובה",
+        "img": "./assets/d20/pergola.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🌿",
+        "name": "חממת עצי פרי טרופיים ומנגו",
+        "tag": "שפע",
+        "img": "./assets/d20/greenhouse.jpg",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "⛳",
+        "name": "מסלול מיני-גולף פרטי 9 גומות",
+        "tag": "מטורף",
+        "img": "./assets/d20/mini_golf.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🎾",
+        "name": "מגרש טניס פרטי עם תאורה",
+        "tag": "VIP",
+        "img": "./assets/d20/tennis_court.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🪢",
+        "name": "אומגה (Zipline) מצד לצד בחצר",
+        "tag": "אקסטרים",
+        "img": "./assets/d20/zipline.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🏮",
+        "name": "ביתן גינה (Gazebo) עם אורות פיות",
+        "tag": "רומנטי",
+        "img": "./assets/d20/gazebo.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "⛲",
+        "name": "מזרקת אבן איטלקית במרכז הגינה",
+        "tag": "יוקרה",
+        "img": "./assets/d20/fountain.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🧗",
+        "name": "קיר טיפוס בולדרינג ביתי",
+        "tag": "אתגר",
+        "img": "./assets/d20/climbing_wall.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🔥",
+        "name": "גריל גז אמריקאי 6 מבערים",
+        "tag": "על האש",
+        "img": "./assets/d20/barbecue_grill.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🔊",
+        "name": "מערכת רמקולים שקועה בכל הגינה",
+        "tag": "סאונד",
+        "img": "./assets/d20/loudspeaker.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🏕️",
+        "name": "אוהל גלמפינג מפנק לאורחים",
+        "tag": "אירוח",
+        "img": "./assets/d20/tent.jpg",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🧊",
+        "name": "מקרר בירות וגלידות פתוח בחוץ",
+        "tag": "פינוק",
+        "img": "./assets/d20/refrigerator.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "⚡",
+        "name": "מערכת סולארית — חשמל חינם לגינה",
+        "tag": "חכם",
+        "img": "./assets/d20/solar_roof.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🐱",
+        "name": "חתול פלאפי שמשתזף על הדק",
+        "tag": "חמוד",
+        "img": "./assets/d20/cat_persian.jpg",
+        "bg": "#7c2d12"
+      },
+      {
+        "emoji": "🫧",
+        "name": "תותח קצף למסיבות בריכה בקיץ",
+        "tag": "מסיבה",
+        "img": "./assets/d20/foam_party.jpg",
+        "bg": "#2563eb"
+      },
+      {
+        "emoji": "🍦",
+        "name": "מכונת גלידה אמריקאית בחצר",
+        "tag": "חלום",
+        "img": "./assets/d20/gelato_sundae.jpg",
+        "bg": "#be185d"
+      },
+      {
+        "emoji": "🍸",
+        "name": "בר קוקטיילים מואר בניאון",
+        "tag": "ערב",
+        "img": "./assets/d20/neon_lights.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🛋️",
+        "name": "פינת ישיבה זולה על הגג",
+        "tag": "סטייל",
+        "img": "./assets/d20/rooftop_lounge.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🍉",
+        "name": "פינת פיקניק בצל עם שולחן אבירים",
+        "tag": "משפחה",
+        "img": "./assets/d20/picnic.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🎆",
+        "name": "זיקוקים פרטיים בחגים וימי הולדת",
+        "tag": "וואו!",
+        "img": "./assets/d20/fireworks.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🎸",
+        "name": "במה קטנה להופעות חיות בחצר",
+        "tag": "אווירה",
+        "img": "./assets/d20/acoustic_guitar.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🧹",
+        "name": "גנן שמנקה ומכסח את הדשא חינם",
+        "tag": "גאוני!",
+        "img": "./assets/d20/cleaning.jpg",
+        "bg": "#047857"
+      }
+    ]
   },
   {
-    id: 'dinner',
-    name: 'ארוחת הערב המושלמת',
-    emoji: '🍽️',
-    desc: 'בנו עם $20 את הארוחה הכי מטורפת — תמונות אמיתיות ובידים בזמן אמת!',
-    items: [
-      { emoji: '🥩', name: 'סטייק אנטריקוט עסיסי', tag: 'יוקרה', img: './assets/d20/steak.jpg', wiki: 'Rib_eye_steak', bg: '#7f1d1d' },
-      { emoji: '🥙', name: 'לאפה שווארמה מפוצצת', tag: 'קלאסיקה', img: './assets/d20/shawarma.jpg', wiki: 'Shawarma', bg: '#78350f' },
-      { emoji: '🍕', name: 'פיצה נפוליטנית מהטאבון', tag: 'אהוב הקהל', img: './assets/d20/pizza.jpg', wiki: 'Neapolitan_pizza', bg: '#9a3412' },
-      { emoji: '🍣', name: 'מגש סושי ענק 40 יח׳', tag: 'סטייל', img: './assets/d20/sushi.jpg', wiki: 'Sushi', bg: '#1e3a5f' },
-      { emoji: '🍔', name: 'המבורגר כפול עם גבינה', tag: 'מפנק', img: './assets/d20/burger.jpg', wiki: 'Cheeseburger', bg: '#92400e' },
-      { emoji: '🍟', name: 'הר צ׳יפס פריך עם איולי', tag: 'תוספת חובה', img: './assets/d20/french_fries.jpg', wiki: 'French_fries', bg: '#a16207' },
-      { emoji: '🧆', name: 'פלאפל וחומוס פול חם', tag: 'ישראלי', img: './assets/d20/falafel.jpg', wiki: 'Falafel', bg: '#3f6212' },
-      { emoji: '🌮', name: 'טאקוס מקסיקניים חריפים', tag: 'חריף', img: './assets/d20/taco.jpg', wiki: 'Taco', bg: '#b45309' },
-      { emoji: '🍝', name: 'פסטה שמנת פטריות כמהין', tag: 'איטלקי', img: './assets/d20/fettuccine_alfredo.jpg', wiki: 'Fettuccine_Alfredo', bg: '#854d0e' },
-      { emoji: '🍮', name: 'כנאפה חמה עם פיסטוק', tag: 'קינוח אש', img: './assets/d20/knafeh.jpg', wiki: 'Knafeh', bg: '#c2410c' },
-      { emoji: '🍰', name: 'סופלה שוקולד חם וגלידה', tag: 'מתוק', img: './assets/d20/souffle.jpg', wiki: 'Molten_chocolate_cake', bg: '#4c1d95' },
-      { emoji: '🥤', name: 'קולה קרה עם קרח ולימון', tag: 'שתייה', img: './assets/d20/coca_cola.jpg', wiki: 'Coca-Cola', bg: '#991b1b' },
-      { emoji: '🍺', name: 'בירה קרה מהחבית', tag: 'אלכוהול', img: './assets/d20/beer.jpg', wiki: 'Beer', bg: '#b45309' },
-      { emoji: '🧀', name: 'פלטת גבינות ויין אדום', tag: 'אלגנטי', img: './assets/d20/cheese.jpg', wiki: 'Cheese', bg: '#581c87' },
-      { emoji: '🥗', name: 'שקשוקה רותחת במחבת', tag: 'ישראלי', img: './assets/d20/shakshouka.jpg', wiki: 'Shakshouka', bg: '#b91c1c' },
-      { emoji: '🍞', name: 'פרוסת לחם יבש ומים', tag: 'מלכודת 😂', img: './assets/d20/sliced_bread.jpg', wiki: 'Sliced_bread', bg: '#334155' },
-    ],
+    "id": "dinner",
+    "name": "ארוחת הערב המושלמת",
+    "emoji": "🍽️",
+    "desc": "בנו עם $20 את הארוחה הכי מטורפת — תמונות אמיתיות ובידים בזמן אמת!",
+    "items": [
+      {
+        "emoji": "🥩",
+        "name": "סטייק אנטריקוט עסיסי",
+        "tag": "יוקרה",
+        "img": "./assets/d20/steak.jpg",
+        "wiki": "Rib_eye_steak",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🥙",
+        "name": "לאפה שווארמה מפוצצת",
+        "tag": "קלאסיקה",
+        "img": "./assets/d20/shawarma.jpg",
+        "wiki": "Shawarma",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🍕",
+        "name": "פיצה נפוליטנית מהטאבון",
+        "tag": "אהוב הקהל",
+        "img": "./assets/d20/pizza.jpg",
+        "wiki": "Neapolitan_pizza",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🍣",
+        "name": "מגש סושי ענק 40 יח׳",
+        "tag": "סטייל",
+        "img": "./assets/d20/sushi.jpg",
+        "wiki": "Sushi",
+        "bg": "#1e3a5f"
+      },
+      {
+        "emoji": "🍔",
+        "name": "המבורגר כפול עם גבינה",
+        "tag": "מפנק",
+        "img": "./assets/d20/burger.jpg",
+        "wiki": "Cheeseburger",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🍟",
+        "name": "הר צ׳יפס פריך עם איולי",
+        "tag": "תוספת חובה",
+        "img": "./assets/d20/french_fries.jpg",
+        "wiki": "French_fries",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🧆",
+        "name": "פלאפל וחומוס פול חם",
+        "tag": "ישראלי",
+        "img": "./assets/d20/falafel.jpg",
+        "wiki": "Falafel",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🌮",
+        "name": "טאקוס מקסיקניים חריפים",
+        "tag": "חריף",
+        "img": "./assets/d20/taco.jpg",
+        "wiki": "Taco",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍝",
+        "name": "פסטה שמנת פטריות כמהין",
+        "tag": "איטלקי",
+        "img": "./assets/d20/fettuccine_alfredo.jpg",
+        "wiki": "Fettuccine_Alfredo",
+        "bg": "#854d0e"
+      },
+      {
+        "emoji": "🍮",
+        "name": "כנאפה חמה עם פיסטוק",
+        "tag": "קינוח אש",
+        "img": "./assets/d20/knafeh.jpg",
+        "wiki": "Knafeh",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🍰",
+        "name": "סופלה שוקולד חם וגלידה",
+        "tag": "מתוק",
+        "img": "./assets/d20/souffle.jpg",
+        "wiki": "Molten_chocolate_cake",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🥤",
+        "name": "קולה קרה עם קרח ולימון",
+        "tag": "שתייה",
+        "img": "./assets/d20/coca_cola.jpg",
+        "wiki": "Coca-Cola",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🍺",
+        "name": "בירה קרה מהחבית",
+        "tag": "אלכוהול",
+        "img": "./assets/d20/beer.jpg",
+        "wiki": "Beer",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🧀",
+        "name": "פלטת גבינות ויין אדום",
+        "tag": "אלגנטי",
+        "img": "./assets/d20/cheese.jpg",
+        "wiki": "Cheese",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🥗",
+        "name": "שקשוקה רותחת במחבת",
+        "tag": "ישראלי",
+        "img": "./assets/d20/shakshouka.jpg",
+        "wiki": "Shakshouka",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "🍞",
+        "name": "פרוסת לחם יבש ומים",
+        "tag": "מלכודת 😂",
+        "img": "./assets/d20/sliced_bread.jpg",
+        "wiki": "Sliced_bread",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🍜",
+        "name": "קערת ראמן יפני מהביל",
+        "tag": "חם אש",
+        "img": "./assets/d20/ramen.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🥢",
+        "name": "פאד תאי תאילנדי מהווק",
+        "tag": "אסייתי",
+        "img": "./assets/d20/pad_thai.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍗",
+        "name": "שניצל פריך זהוב עם פירה",
+        "tag": "ישראלי",
+        "img": "./assets/d20/schnitzel.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🍆",
+        "name": "פיתה סביח שלם עם חציל וביצה",
+        "tag": "מלך הרחוב",
+        "img": "./assets/d20/sabich.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🥘",
+        "name": "ג׳חנון חם עם רסק וביצה",
+        "tag": "שבת",
+        "img": "./assets/d20/jachnun.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🥐",
+        "name": "בורקס גבינה רותח עם חמוצים",
+        "tag": "קלאסי",
+        "img": "./assets/d20/bourekas.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍝",
+        "name": "לזניה איטלקית מבעבעת מהתנור",
+        "tag": "מנחם",
+        "img": "./assets/d20/lasagna.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🐟",
+        "name": "פילה סלמון צלוי על הפלנצ׳ה",
+        "tag": "בריא",
+        "img": "./assets/d20/grilled_salmon.jpg",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🧀",
+        "name": "מגש נאצ׳וס מוקרם עם גוואקמולי",
+        "tag": "לפתיחה",
+        "img": "./assets/d20/nachos.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🥟",
+        "name": "סלסילת דים סאם וגיוזה מאודים",
+        "tag": "אסייתי",
+        "img": "./assets/d20/dim_sum.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🍲",
+        "name": "קוסקוס של סבתא עם ירקות",
+        "tag": "בית",
+        "img": "./assets/d20/couscous.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🥣",
+        "name": "קובה סלק אדומה וחמוצה",
+        "tag": "חלום",
+        "img": "./assets/d20/kubbeh.jpg",
+        "bg": "#9f1239"
+      },
+      {
+        "emoji": "🥔",
+        "name": "ניוקי ערמונים בשמנת ופרמזן",
+        "tag": "איטלקי",
+        "img": "./assets/d20/gnocchi.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🥘",
+        "name": "פאייה ספרדית במחבת ענקית",
+        "tag": "חגיגה",
+        "img": "./assets/d20/paella.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🥩",
+        "name": "בריסקט מעושן 12 שעות",
+        "tag": "בשר אש",
+        "img": "./assets/d20/beef_brisket.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🥗",
+        "name": "סלט קיסר פריך עם פרמזן",
+        "tag": "רענן",
+        "img": "./assets/d20/caesar_salad.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🫒",
+        "name": "סלט יווני ענק עם פטה וזיתים",
+        "tag": "ים תיכוני",
+        "img": "./assets/d20/greek_salad.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🧄",
+        "name": "לחם שום חם ומוקרם מהתנור",
+        "tag": "נשנוש",
+        "img": "./assets/d20/garlic_bread.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🧅",
+        "name": "מגדל טבעות בצל פריכות",
+        "tag": "תוספת",
+        "img": "./assets/d20/onion_rings.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🐟",
+        "name": "פיש אנד צ׳יפס פריך עם איולי",
+        "tag": "קראנצ׳י",
+        "img": "./assets/d20/fish_chips.jpg",
+        "bg": "#854d0e"
+      },
+      {
+        "emoji": "🍗",
+        "name": "עוף שלם צלוי בעשבי תיבול",
+        "tag": "ארוחת שישי",
+        "img": "./assets/d20/roasted_chicken.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🥑",
+        "name": "פוקי בול סלמון ואבוקדו",
+        "tag": "טרנדי",
+        "img": "./assets/d20/poke_bowl.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🍰",
+        "name": "טירמיסו איטלקי לקינוח",
+        "tag": "סיום מתוק",
+        "img": "./assets/d20/tiramisu.jpg",
+        "bg": "#713f12"
+      },
+      {
+        "emoji": "🍸",
+        "name": "קוקטייל הבית לצד הארוחה",
+        "tag": "דרינק",
+        "img": "./assets/d20/cocktail.jpg",
+        "bg": "#be123c"
+      }
+    ]
   },
   {
-    id: 'football',
-    name: 'הרכב אגדות כדורגל',
-    emoji: '⚽',
-    desc: 'יש לך $20 להרכיב את קבוצת ה-5 על 5 הכי בלתי מנוצחת בהיסטוריה!',
-    items: [
-      { emoji: '🐐', name: 'ליאו מסי', tag: 'אגדה', img: './assets/d20/lionel_messi.jpg', wiki: 'Lionel_Messi', bg: '#1d4ed8' },
-      { emoji: '⚡', name: 'כריסטיאנו רונאלדו', tag: 'מכונת שערים', img: './assets/d20/cristiano_ronaldo.jpg', wiki: 'Cristiano_Ronaldo', bg: '#991b1b' },
-      { emoji: '🧙', name: 'רונאלדיניו', tag: 'קסם טהור', img: './assets/d20/ronaldinho.jpg', wiki: 'Ronaldinho', bg: '#047857' },
-      { emoji: '🎯', name: 'זינדין זידאן', tag: 'מאסטרו', img: './assets/d20/zinedine_zidane.jpg', wiki: 'Zinedine_Zidane', bg: '#1e40af' },
-      { emoji: '🚀', name: 'קיליאן אמבפה', tag: 'מהירות', img: './assets/d20/kylian_mbapp.jpg', wiki: 'Kylian_Mbappé', bg: '#1e3a8a' },
-      { emoji: '🤖', name: 'ארלינג הולאנד', tag: 'סקורר', img: './assets/d20/erling_haaland.jpg', wiki: 'Erling_Haaland', bg: '#0369a1' },
-      { emoji: '🔥', name: 'ניימאר', tag: 'דריבלים', img: './assets/d20/neymar.jpg', wiki: 'Neymar', bg: '#a16207' },
-      { emoji: '🧤', name: 'ג׳אנלואיג׳י בופון', tag: 'שוער על', img: './assets/d20/gianluigi_buffon.jpg', wiki: 'Gianluigi_Buffon', bg: '#1e293b' },
-      { emoji: '🧱', name: 'סרחיו ראמוס', tag: 'בלם קשוח', img: './assets/d20/sergio_ramos.jpg', wiki: 'Sergio_Ramos', bg: '#475569' },
-      { emoji: '🦁', name: 'זלאטן איברהימוביץ׳', tag: 'אופי', img: './assets/d20/zlatan_ibrahimovi.jpg', wiki: 'Zlatan_Ibrahimović', bg: '#7f1d1d' },
-      { emoji: '🌟', name: 'לאמין ימאל', tag: 'כישרון על', img: './assets/d20/lamine_yamal.jpg', wiki: 'Lamine_Yamal', bg: '#6d28d9' },
-      { emoji: '🇮🇱', name: 'ערן זהבי', tag: 'קלאץ׳ ישראלי', img: './assets/d20/eran_zahavi.jpg', wiki: 'Eran_Zahavi', bg: '#0284c7' },
-      { emoji: '🧠', name: 'פפ גווארדיולה (מאמן)', tag: 'טקטיקה', img: './assets/d20/pep_guardiola.jpg', wiki: 'Pep_Guardiola', bg: '#0f766e' },
-      { emoji: '👑', name: 'פלה', tag: 'המלך', img: './assets/d20/pel.jpg', wiki: 'Pelé', bg: '#ca8a04' },
-      { emoji: '💎', name: 'דייגו מראדונה', tag: 'אגדה', img: './assets/d20/diego_maradona.jpg', wiki: 'Diego_Maradona', bg: '#2563eb' },
-    ],
+    "id": "football",
+    "name": "הרכב אגדות כדורגל",
+    "emoji": "⚽",
+    "desc": "יש לך $20 להרכיב את קבוצת ה-5 על 5 הכי בלתי מנוצחת בהיסטוריה!",
+    "items": [
+      {
+        "emoji": "🐐",
+        "name": "ליאו מסי",
+        "tag": "אגדה",
+        "img": "./assets/d20/lionel_messi.jpg",
+        "wiki": "Lionel_Messi",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "⚡",
+        "name": "כריסטיאנו רונאלדו",
+        "tag": "מכונת שערים",
+        "img": "./assets/d20/cristiano_ronaldo.jpg",
+        "wiki": "Cristiano_Ronaldo",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🧙",
+        "name": "רונאלדיניו",
+        "tag": "קסם טהור",
+        "img": "./assets/d20/ronaldinho.jpg",
+        "wiki": "Ronaldinho",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🎯",
+        "name": "זינדין זידאן",
+        "tag": "מאסטרו",
+        "img": "./assets/d20/zinedine_zidane.jpg",
+        "wiki": "Zinedine_Zidane",
+        "bg": "#1e40af"
+      },
+      {
+        "emoji": "🚀",
+        "name": "קיליאן אמבפה",
+        "tag": "מהירות",
+        "img": "./assets/d20/kylian_mbapp.jpg",
+        "wiki": "Kylian_Mbappé",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🤖",
+        "name": "ארלינג הולאנד",
+        "tag": "סקורר",
+        "img": "./assets/d20/erling_haaland.jpg",
+        "wiki": "Erling_Haaland",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🔥",
+        "name": "ניימאר",
+        "tag": "דריבלים",
+        "img": "./assets/d20/neymar.jpg",
+        "wiki": "Neymar",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🧤",
+        "name": "ג׳אנלואיג׳י בופון",
+        "tag": "שוער על",
+        "img": "./assets/d20/gianluigi_buffon.jpg",
+        "wiki": "Gianluigi_Buffon",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🧱",
+        "name": "סרחיו ראמוס",
+        "tag": "בלם קשוח",
+        "img": "./assets/d20/sergio_ramos.jpg",
+        "wiki": "Sergio_Ramos",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🦁",
+        "name": "זלאטן איברהימוביץ׳",
+        "tag": "אופי",
+        "img": "./assets/d20/zlatan_ibrahimovi.jpg",
+        "wiki": "Zlatan_Ibrahimović",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🌟",
+        "name": "לאמין ימאל",
+        "tag": "כישרון על",
+        "img": "./assets/d20/lamine_yamal.jpg",
+        "wiki": "Lamine_Yamal",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🇮🇱",
+        "name": "ערן זהבי",
+        "tag": "קלאץ׳ ישראלי",
+        "img": "./assets/d20/eran_zahavi.jpg",
+        "wiki": "Eran_Zahavi",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🧠",
+        "name": "פפ גווארדיולה (מאמן)",
+        "tag": "טקטיקה",
+        "img": "./assets/d20/pep_guardiola.jpg",
+        "wiki": "Pep_Guardiola",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "👑",
+        "name": "פלה",
+        "tag": "המלך",
+        "img": "./assets/d20/pel.jpg",
+        "wiki": "Pelé",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "💎",
+        "name": "דייגו מראדונה",
+        "tag": "אגדה",
+        "img": "./assets/d20/diego_maradona.jpg",
+        "wiki": "Diego_Maradona",
+        "bg": "#2563eb"
+      },
+      {
+        "emoji": "🇭🇷",
+        "name": "לוקה מודריץ׳",
+        "tag": "קשר על",
+        "img": "./assets/d20/modric.jpg",
+        "bg": "#1e40af"
+      },
+      {
+        "emoji": "🇫🇷",
+        "name": "תיירי הנרי",
+        "tag": "אגדת ארסנל",
+        "img": "./assets/d20/henry.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🇧🇪",
+        "name": "קווין דה בריינה",
+        "tag": "מלך הבישולים",
+        "img": "./assets/d20/de_bruyne.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🇪🇬",
+        "name": "מוחמד סלאח",
+        "tag": "המלך המצרי",
+        "img": "./assets/d20/salah.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+        "name": "ג׳וד בלינגהאם",
+        "tag": "כוכב ריאל",
+        "img": "./assets/d20/bellingham.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🇧🇷",
+        "name": "רונאלדו הברזילאי (R9)",
+        "tag": "הפנומן",
+        "img": "./assets/d20/ronaldo_r9.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🇪🇸",
+        "name": "אנדרס אינייסטה",
+        "tag": "גאון",
+        "img": "./assets/d20/iniesta.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🇮🇹",
+        "name": "פאולו מלדיני",
+        "tag": "הבלם הגדול",
+        "img": "./assets/d20/maldini.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🧤",
+        "name": "מנואל נוייר",
+        "tag": "שוער-בלם",
+        "img": "./assets/d20/neuer.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🇮🇱",
+        "name": "יוסי בניון",
+        "tag": "אגדה ישראלית",
+        "img": "./assets/d20/benayoun.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "⚡",
+        "name": "ויניסיוס ג׳וניור",
+        "tag": "דריבלים",
+        "img": "./assets/d20/vinicius.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🎯",
+        "name": "דייוויד בקהאם",
+        "tag": "בעיטות חופשיות",
+        "img": "./assets/d20/beckham.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🚀",
+        "name": "רוברטו קרלוס",
+        "tag": "תותח בשמאל",
+        "img": "./assets/d20/roberto_carlos.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "✨",
+        "name": "קאקה",
+        "tag": "כדור הזהב",
+        "img": "./assets/d20/kaka.jpg",
+        "bg": "#9f1239"
+      },
+      {
+        "emoji": "🧠",
+        "name": "צ׳אבי הרננדז",
+        "tag": "טיקי-טאקה",
+        "img": "./assets/d20/xavi.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🍷",
+        "name": "אנדראה פירלו",
+        "tag": "קלאס טהור",
+        "img": "./assets/d20/pirlo.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🇵🇱",
+        "name": "רוברט לבנדובסקי",
+        "tag": "מכונת שערים",
+        "img": "./assets/d20/lewandowski.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "👑",
+        "name": "כרים בנזמה",
+        "tag": "קלאץ׳",
+        "img": "./assets/d20/benzema.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🇺🇾",
+        "name": "לואיס סוארס",
+        "tag": "טורף רחבה",
+        "img": "./assets/d20/suarez.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "💪",
+        "name": "דידייה דרוגבה",
+        "tag": "איש הגמרים",
+        "img": "./assets/d20/drogba.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+        "name": "וויין רוני",
+        "tag": "לוחם",
+        "img": "./assets/d20/rooney.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🧱",
+        "name": "וירג׳יל ואן דייק",
+        "tag": "חומה",
+        "img": "./assets/d20/van_dijk.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🧤",
+        "name": "איקר קסיאס",
+        "tag": "סן איקר",
+        "img": "./assets/d20/casillas.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🎯",
+        "name": "הארי קיין",
+        "tag": "סקורר",
+        "img": "./assets/d20/kane.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🧡",
+        "name": "יוהאן קרויף",
+        "tag": "המהפכן",
+        "img": "./assets/d20/cruyff.jpg",
+        "bg": "#c2410c"
+      }
+    ]
   },
   {
-    id: 'cars_garage',
-    name: 'מוסך רכבי החלומות',
-    emoji: '🏎️',
-    desc: 'בנו עם $20 את אוסף הרכבים הכי מטורף בחניה!',
-    items: [
-      { emoji: '🏎️', name: 'פרארי אדומה', tag: 'על-אנושי', img: './assets/d20/ferrari.jpg', wiki: 'Ferrari_488', bg: '#b91c1c' },
-      { emoji: '🐂', name: 'למבורגיני הוראקן', tag: 'שואו', img: './assets/d20/lamborghini_hurac_n.jpg', wiki: 'Lamborghini_Huracán', bg: '#ca8a04' },
-      { emoji: '🏁', name: 'פורשה 911', tag: 'קלאסיקה', img: './assets/d20/porsche_911.jpg', wiki: 'Porsche_911', bg: '#334155' },
-      { emoji: '⚡', name: 'טסלה מודל S פלייד', tag: 'חשמלי', img: './assets/d20/tesla_model_s.jpg', wiki: 'Tesla_Model_S', bg: '#1e40af' },
-      { emoji: '🚙', name: 'מרצדס G-Class (ג׳י וואגן)', tag: 'סטטוס', img: './assets/d20/mercedes_benz_g_class.jpg', wiki: 'Mercedes-Benz_G-Class', bg: '#1e293b' },
-      { emoji: '💎', name: 'רולס רויס פנטום', tag: 'יוקרה', img: './assets/d20/rolls_royce_phantom_viii.jpg', wiki: 'Rolls-Royce_Phantom_VIII', bg: '#4c1d95' },
-      { emoji: '🚀', name: 'בוגאטי שירון', tag: 'הכי מהיר', img: './assets/d20/bugatti_chiron.jpg', wiki: 'Bugatti_Chiron', bg: '#1d4ed8' },
-      { emoji: '🏜️', name: 'ג׳יפ רנגלר לשטח', tag: 'הרפתקה', img: './assets/d20/jeep_wrangler.jpg', wiki: 'Jeep_Wrangler', bg: '#3f6212' },
-      { emoji: '🏍️', name: 'אופנוע דוקאטי ספורט', tag: 'אדרנלין', img: './assets/d20/ducati_panigale_v4.jpg', wiki: 'Ducati_Panigale_V4', bg: '#991b1b' },
-      { emoji: '🚘', name: 'ב.מ.וו M4', tag: 'ספורט', img: './assets/d20/bmw_m4.jpg', wiki: 'BMW_M4', bg: '#0369a1' },
-      { emoji: '🚐', name: 'קמפר וואן לטיולים', tag: 'חופש', img: './assets/d20/volkswagen_type_2.jpg', wiki: 'Volkswagen_Type_2', bg: '#0f766e' },
-      { emoji: '🛴', name: 'קורקינט חשמלי בתל אביב', tag: 'עוקף פקקים', img: './assets/d20/electric_kick_scooter.jpg', wiki: 'Electric_kick_scooter', bg: '#047857' },
-      { emoji: '🚲', name: 'אופני הרים מקצועיים', tag: 'כושר', img: './assets/d20/mountain_bike.jpg', wiki: 'Mountain_bike', bg: '#4d7c0f' },
-      { emoji: '🚜', name: 'סובארו DL משנת 1991', tag: 'נוסטלגיה 😂', img: './assets/d20/subaru_leone.jpg', wiki: 'Subaru_Leone', bg: '#78350f' },
-    ],
+    "id": "cars_garage",
+    "name": "מוסך רכבי החלומות",
+    "emoji": "🏎️",
+    "desc": "בנו עם $20 את אוסף הרכבים הכי מטורף בחניה!",
+    "items": [
+      {
+        "emoji": "🏎️",
+        "name": "פרארי אדומה",
+        "tag": "על-אנושי",
+        "img": "./assets/d20/ferrari.jpg",
+        "wiki": "Ferrari_488",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "🐂",
+        "name": "למבורגיני הוראקן",
+        "tag": "שואו",
+        "img": "./assets/d20/lamborghini_hurac_n.jpg",
+        "wiki": "Lamborghini_Huracán",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🏁",
+        "name": "פורשה 911",
+        "tag": "קלאסיקה",
+        "img": "./assets/d20/porsche_911.jpg",
+        "wiki": "Porsche_911",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "⚡",
+        "name": "טסלה מודל S פלייד",
+        "tag": "חשמלי",
+        "img": "./assets/d20/tesla_model_s.jpg",
+        "wiki": "Tesla_Model_S",
+        "bg": "#1e40af"
+      },
+      {
+        "emoji": "🚙",
+        "name": "מרצדס G-Class (ג׳י וואגן)",
+        "tag": "סטטוס",
+        "img": "./assets/d20/mercedes_benz_g_class.jpg",
+        "wiki": "Mercedes-Benz_G-Class",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "💎",
+        "name": "רולס רויס פנטום",
+        "tag": "יוקרה",
+        "img": "./assets/d20/rolls_royce_phantom_viii.jpg",
+        "wiki": "Rolls-Royce_Phantom_VIII",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🚀",
+        "name": "בוגאטי שירון",
+        "tag": "הכי מהיר",
+        "img": "./assets/d20/bugatti_chiron.jpg",
+        "wiki": "Bugatti_Chiron",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🏜️",
+        "name": "ג׳יפ רנגלר לשטח",
+        "tag": "הרפתקה",
+        "img": "./assets/d20/jeep_wrangler.jpg",
+        "wiki": "Jeep_Wrangler",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🏍️",
+        "name": "אופנוע דוקאטי ספורט",
+        "tag": "אדרנלין",
+        "img": "./assets/d20/ducati_panigale_v4.jpg",
+        "wiki": "Ducati_Panigale_V4",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🚘",
+        "name": "ב.מ.וו M4",
+        "tag": "ספורט",
+        "img": "./assets/d20/bmw_m4.jpg",
+        "wiki": "BMW_M4",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🚐",
+        "name": "קמפר וואן לטיולים",
+        "tag": "חופש",
+        "img": "./assets/d20/volkswagen_type_2.jpg",
+        "wiki": "Volkswagen_Type_2",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🛴",
+        "name": "קורקינט חשמלי בתל אביב",
+        "tag": "עוקף פקקים",
+        "img": "./assets/d20/electric_kick_scooter.jpg",
+        "wiki": "Electric_kick_scooter",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🚲",
+        "name": "אופני הרים מקצועיים",
+        "tag": "כושר",
+        "img": "./assets/d20/mountain_bike.jpg",
+        "wiki": "Mountain_bike",
+        "bg": "#4d7c0f"
+      },
+      {
+        "emoji": "🚜",
+        "name": "סובארו DL משנת 1991",
+        "tag": "נוסטלגיה 😂",
+        "img": "./assets/d20/subaru_leone.jpg",
+        "wiki": "Subaru_Leone",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🏎️",
+        "name": "אאודי R8 V10",
+        "tag": "איירון מן",
+        "img": "./assets/d20/audi_r8.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🦋",
+        "name": "מקלארן 720S",
+        "tag": "חללית",
+        "img": "./assets/d20/mclaren_720s.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🕶️",
+        "name": "אסטון מרטין DB11 (007)",
+        "tag": "ג׳יימס בונד",
+        "img": "./assets/d20/aston_martin.jpg",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "🐎",
+        "name": "פורד מוסטנג GT",
+        "tag": "שרירים",
+        "img": "./assets/d20/mustang.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "👑",
+        "name": "ריינג׳ רובר יוקרתי",
+        "tag": "סטייל",
+        "img": "./assets/d20/range_rover.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "📐",
+        "name": "טסלה סייברטראק",
+        "tag": "עתידני",
+        "img": "./assets/d20/cybertruck.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🏁",
+        "name": "שברולט קורבט C8",
+        "tag": "אמריקאי",
+        "img": "./assets/d20/corvette.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "💎",
+        "name": "בנטלי קונטיננטל GT",
+        "tag": "מיליארדר",
+        "img": "./assets/d20/bentley.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🇮🇹",
+        "name": "קטנוע ווספה איטלקי קלאסי",
+        "tag": "שיק",
+        "img": "./assets/d20/vespa.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🏜️",
+        "name": "טרקטורון שטח לדיונות",
+        "tag": "אקסטרים",
+        "img": "./assets/d20/atv_quad.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🌊",
+        "name": "אופנוע ים ספורטיבי",
+        "tag": "ים",
+        "img": "./assets/d20/jetski.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🚀",
+        "name": "פגאני הוואירה (Pagani)",
+        "tag": "אמנות",
+        "img": "./assets/d20/pagani.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "⚡",
+        "name": "קוניגסג (Koenigsegg)",
+        "tag": "שיא מהירות",
+        "img": "./assets/d20/koenigsegg.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🔥",
+        "name": "מרצדס AMG GT",
+        "tag": "מפלצת",
+        "img": "./assets/d20/amg_gt.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🔱",
+        "name": "מזראטי MC20",
+        "tag": "איטלקי",
+        "img": "./assets/d20/maserati.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🍀",
+        "name": "אלפא רומיאו ג׳וליה תלתן",
+        "tag": "נשמה",
+        "img": "./assets/d20/alfa_romeo.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🦖",
+        "name": "ניסאן GT-R (גודזילה)",
+        "tag": "אגדה יפנית",
+        "img": "./assets/d20/nissan_gtr.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🏎️",
+        "name": "טויוטה סופרה (מהיר ועצבני)",
+        "tag": "קאלט",
+        "img": "./assets/d20/toyota_supra.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "⛰️",
+        "name": "טויוטה לנד קרוזר לשטח",
+        "tag": "בלתי שביר",
+        "img": "./assets/d20/land_cruiser.jpg",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🔋",
+        "name": "האמר EV חשמלי ענק",
+        "tag": "טנק",
+        "img": "./assets/d20/hummer_ev.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🛻",
+        "name": "ריביאן R1T חשמלי",
+        "tag": "טיולים",
+        "img": "./assets/d20/rivian.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🇬🇧",
+        "name": "מיני קופר S ספורטיבית",
+        "tag": "עיר",
+        "img": "./assets/d20/mini_cooper.jpg",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🇮🇹",
+        "name": "פיאט 500 חמודה לתל אביב",
+        "tag": "חניה קלה",
+        "img": "./assets/d20/fiat_500.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🏍️",
+        "name": "קוואסאקי נינג׳ה H2",
+        "tag": "טיל",
+        "img": "./assets/d20/kawasaki_ninja.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🛞",
+        "name": "מאנסטר טראק ענק",
+        "tag": "טירוף!",
+        "img": "./assets/d20/monster_truck.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🚲",
+        "name": "אופניים חשמליים פרימיום",
+        "tag": "עיר",
+        "img": "./assets/d20/ebike.jpg",
+        "bg": "#0369a1"
+      }
+    ]
   },
   {
-    id: 'vacation',
-    name: 'חופשת החלומות בחו״ל',
-    emoji: '✈️',
-    desc: 'תכננו עם $20 את היעדים והפינוקים של טיול החיים!',
-    items: [
-      { emoji: '🏝️', name: 'ריזורט על המים במלדיביים', tag: 'חלום', img: './assets/d20/maldives.jpg', wiki: 'Maldives', bg: '#0369a1' },
-      { emoji: '🗼', name: 'סופ״ש רומנטי בפריז', tag: 'קלאסי', img: './assets/d20/eiffel_tower.jpg', wiki: 'Eiffel_Tower', bg: '#4c1d95' },
-      { emoji: '🗽', name: 'מנהטן וניו יורק', tag: 'עיר ללא הפסקה', img: './assets/d20/times_square.jpg', wiki: 'Times_Square', bg: '#1e3a8a' },
-      { emoji: '🏯', name: 'טוקיו ויפן', tag: 'מטורף', img: './assets/d20/shibuya_crossing.jpg', wiki: 'Shibuya_Crossing', bg: '#be123c' },
-      { emoji: '🏖️', name: 'סנטוריני ביוון', tag: 'שקיעות', img: './assets/d20/santorini.jpg', wiki: 'Santorini', bg: '#0284c7' },
-      { emoji: '🌴', name: 'חופי תאילנד (קופיפי)', tag: 'גן עדן', img: './assets/d20/phi_phi_islands.jpg', wiki: 'Phi_Phi_Islands', bg: '#047857' },
-      { emoji: '⛷️', name: 'בקתת סקי בשווייץ', tag: 'שלג', img: './assets/d20/zermatt.jpg', wiki: 'Zermatt', bg: '#334155' },
-      { emoji: '🌆', name: 'דובאי ובורג׳ ח׳ליפה', tag: 'יוקרה', img: './assets/d20/burj_khalifa.jpg', wiki: 'Burj_Khalifa', bg: '#92400e' },
-      { emoji: '🍝', name: 'רומא וטוסקנה באיטליה', tag: 'אוכל ונוף', img: './assets/d20/colosseum.jpg', wiki: 'Colosseum', bg: '#9a3412' },
-      { emoji: '🛥️', name: 'יאכטה פרטית ליום שלם', tag: 'VIP', img: './assets/d20/superyacht.jpg', wiki: 'Superyacht', bg: '#0f766e' },
-      { emoji: '💺', name: 'טיסה במחלקת עסקים', tag: 'פינוק', img: './assets/d20/business_class.jpg', wiki: 'Business_class', bg: '#1e293b' },
-      { emoji: '🎢', name: 'דיסנילנד / פארק שעשועים', tag: 'אדרנלין', img: './assets/d20/disneyland.jpg', wiki: 'Disneyland', bg: '#7e22ce' },
-      { emoji: '🦁', name: 'ספארי בטנזניה', tag: 'טבע פראי', img: './assets/d20/serengeti.jpg', wiki: 'Serengeti', bg: '#854d0e' },
-      { emoji: '⛺', name: 'לילה באוהל בגינה', tag: 'חסכוני 😂', img: './assets/d20/tent.jpg', wiki: 'Tent', bg: '#475569' },
-    ],
+    "id": "vacation",
+    "name": "חופשת החלומות בחו״ל",
+    "emoji": "✈️",
+    "desc": "תכננו עם $20 את היעדים והפינוקים של טיול החיים!",
+    "items": [
+      {
+        "emoji": "🏝️",
+        "name": "ריזורט על המים במלדיביים",
+        "tag": "חלום",
+        "img": "./assets/d20/maldives.jpg",
+        "wiki": "Maldives",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🗼",
+        "name": "סופ״ש רומנטי בפריז",
+        "tag": "קלאסי",
+        "img": "./assets/d20/eiffel_tower.jpg",
+        "wiki": "Eiffel_Tower",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🗽",
+        "name": "מנהטן וניו יורק",
+        "tag": "עיר ללא הפסקה",
+        "img": "./assets/d20/times_square.jpg",
+        "wiki": "Times_Square",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🏯",
+        "name": "טוקיו ויפן",
+        "tag": "מטורף",
+        "img": "./assets/d20/shibuya_crossing.jpg",
+        "wiki": "Shibuya_Crossing",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🏖️",
+        "name": "סנטוריני ביוון",
+        "tag": "שקיעות",
+        "img": "./assets/d20/santorini.jpg",
+        "wiki": "Santorini",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🌴",
+        "name": "חופי תאילנד (קופיפי)",
+        "tag": "גן עדן",
+        "img": "./assets/d20/phi_phi_islands.jpg",
+        "wiki": "Phi_Phi_Islands",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "⛷️",
+        "name": "בקתת סקי בשווייץ",
+        "tag": "שלג",
+        "img": "./assets/d20/zermatt.jpg",
+        "wiki": "Zermatt",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🌆",
+        "name": "דובאי ובורג׳ ח׳ליפה",
+        "tag": "יוקרה",
+        "img": "./assets/d20/burj_khalifa.jpg",
+        "wiki": "Burj_Khalifa",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🍝",
+        "name": "רומא וטוסקנה באיטליה",
+        "tag": "אוכל ונוף",
+        "img": "./assets/d20/colosseum.jpg",
+        "wiki": "Colosseum",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🛥️",
+        "name": "יאכטה פרטית ליום שלם",
+        "tag": "VIP",
+        "img": "./assets/d20/superyacht.jpg",
+        "wiki": "Superyacht",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "💺",
+        "name": "טיסה במחלקת עסקים",
+        "tag": "פינוק",
+        "img": "./assets/d20/business_class.jpg",
+        "wiki": "Business_class",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🎢",
+        "name": "דיסנילנד / פארק שעשועים",
+        "tag": "אדרנלין",
+        "img": "./assets/d20/disneyland.jpg",
+        "wiki": "Disneyland",
+        "bg": "#7e22ce"
+      },
+      {
+        "emoji": "🦁",
+        "name": "ספארי בטנזניה",
+        "tag": "טבע פראי",
+        "img": "./assets/d20/serengeti.jpg",
+        "wiki": "Serengeti",
+        "bg": "#854d0e"
+      },
+      {
+        "emoji": "⛺",
+        "name": "לילה באוהל בגינה",
+        "tag": "חסכוני 😂",
+        "img": "./assets/d20/tent.jpg",
+        "wiki": "Tent",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🎡",
+        "name": "לונדון ורחוב אוקספורד",
+        "tag": "סטייל",
+        "img": "./assets/d20/london.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "⚽",
+        "name": "ברצלונה וכדורגל בספרד",
+        "tag": "שמש ואוכל",
+        "img": "./assets/d20/barcelona.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🚲",
+        "name": "אמסטרדם והתעלות",
+        "tag": "צ׳יל",
+        "img": "./assets/d20/amsterdam.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "💃",
+        "name": "ריו דה ז׳ניירו והקרנבל",
+        "tag": "מסיבה",
+        "img": "./assets/d20/rio.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🌺",
+        "name": "וילה פרטית בבאלי",
+        "tag": "אקזוטי",
+        "img": "./assets/d20/bali.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🌌",
+        "name": "איסלנד והזוהר הצפוני",
+        "tag": "פעם בחיים",
+        "img": "./assets/d20/iceland.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🦘",
+        "name": "סידני ואוסטרליה",
+        "tag": "רחוק ושווה",
+        "img": "./assets/d20/sydney.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🎰",
+        "name": "לאס וגאס — עיר החטאים",
+        "tag": "לילה מטורף",
+        "img": "./assets/d20/las_vegas.jpg",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🎈",
+        "name": "כדור פורח בזריחה בקפדוקיה",
+        "tag": "אינסטגרם",
+        "img": "./assets/d20/hot_air_balloon.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "☀️",
+        "name": "מלון הכול כלול באילת",
+        "tag": "ישראלי 🇮🇱",
+        "img": "./assets/d20/eilat.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🛩️",
+        "name": "מטוס פרטי צמוד לכל הטיול",
+        "tag": "VIP על",
+        "img": "./assets/d20/private_jet.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🏰",
+        "name": "פראג וגשר קארל",
+        "tag": "אירופה",
+        "img": "./assets/d20/prague.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🎻",
+        "name": "וינה ובתי הקפה באוסטריה",
+        "tag": "אלגנטי",
+        "img": "./assets/d20/vienna.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🌉",
+        "name": "בודפשט והמרחצאות החמים",
+        "tag": "משתלם",
+        "img": "./assets/d20/budapest.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🚋",
+        "name": "ליסבון ופורטוגל",
+        "tag": "טרנדי",
+        "img": "./assets/d20/lisbon.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🚣",
+        "name": "ונציה ושיט בגונדולה",
+        "tag": "רומנטי",
+        "img": "./assets/d20/venice.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🌴",
+        "name": "מיאמי ביץ׳ ומסיבות חוף",
+        "tag": "קיץ",
+        "img": "./assets/d20/miami.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🏄",
+        "name": "הוואי וחופי הגלישה",
+        "tag": "גן עדן",
+        "img": "./assets/d20/hawaii.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🦙",
+        "name": "מאצ׳ו פיצ׳ו בפרו",
+        "tag": "דרום אמריקה",
+        "img": "./assets/d20/machu_picchu.jpg",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "🇰🇷",
+        "name": "סיאול וקוריאה הדרומית",
+        "tag": "עתידני",
+        "img": "./assets/d20/seoul.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🏙️",
+        "name": "סינגפור ובריכת המרינה ביי",
+        "tag": "וואו!",
+        "img": "./assets/d20/singapore.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🧂",
+        "name": "ספא ומלון בים המלח",
+        "tag": "רגוע",
+        "img": "./assets/d20/dead_sea.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🕌",
+        "name": "סופ״ש בוטיק בירושלים",
+        "tag": "אווירה",
+        "img": "./assets/d20/jerusalem.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🌊",
+        "name": "קפריסין ואיה נאפה",
+        "tag": "קרוב וכיף",
+        "img": "./assets/d20/cyprus.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🚂",
+        "name": "רכבת נוף פנורמית באלפים",
+        "tag": "חלום",
+        "img": "./assets/d20/swiss_train.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🏔️",
+        "name": "סופ״ש שלג בחרמון וגולן",
+        "tag": "חורף 🇮🇱",
+        "img": "./assets/pg/mount_hermon.jpg",
+        "bg": "#334155"
+      }
+    ]
   },
   {
-    id: 'zombies',
-    name: 'הישרדות באפוקליפסת זומבים',
-    emoji: '🧟',
-    desc: 'יש לך $20 להרכיב את צוות וציוד ההישרדות הכי חזק!',
-    items: [
-      { emoji: '🚁', name: 'מסוק עם דלק מלא', tag: 'שובר שוויון', img: './assets/d20/helicopter.jpg', wiki: 'Helicopter', bg: '#1e3a8a' },
-      { emoji: '🏰', name: 'בונקר תת-קרקעי מאובזר', tag: 'הגנה', img: './assets/d20/bunker.jpg', wiki: 'Bunker', bg: '#334155' },
-      { emoji: '⚔️', name: 'חרב קטאנה יפנית', tag: 'בלי תחמושת', img: './assets/d20/katana.jpg', wiki: 'Katana', bg: '#7f1d1d' },
-      { emoji: '🐕', name: 'כלב רועה גרמני מאומן', tag: 'נאמן', img: './assets/d20/german_shepherd.jpg', wiki: 'German_Shepherd', bg: '#78350f' },
-      { emoji: '🚙', name: 'רכב שטח ממוגן (האמר)', tag: 'תחבורה', img: './assets/d20/humvee.jpg', wiki: 'Humvee', bg: '#3f6212' },
-      { emoji: '🩺', name: 'תיק רפואה ורופא צמוד', tag: 'מציל חיים', img: './assets/d20/first_aid_kit.jpg', wiki: 'First_aid_kit', bg: '#991b1b' },
-      { emoji: '🔋', name: 'פאנלים סולאריים וגנרטור', tag: 'אנרגיה', img: './assets/d20/solar_panel.jpg', wiki: 'Solar_panel', bg: '#0369a1' },
-      { emoji: '🥫', name: 'אספקת מזון ומים לשנה', tag: 'אספקה', img: './assets/d20/meal_ready_to_eat.jpg', wiki: 'Meal,_Ready-to-Eat', bg: '#854d0e' },
-      { emoji: '🔦', name: 'משקפת ראיית לילה', tag: 'טקטי', img: './assets/d20/night_vision_device.jpg', wiki: 'Night-vision_device', bg: '#065f46' },
-      { emoji: '🏹', name: 'קשת ציד שקטה + חצים', tag: 'שקט', img: './assets/d20/compound_bow.jpg', wiki: 'Compound_bow', bg: '#475569' },
-      { emoji: '📻', name: 'מכשיר קשר לווייני', tag: 'תקשורת', img: './assets/d20/walkie_talkie.jpg', wiki: 'Walkie-talkie', bg: '#1e293b' },
-      { emoji: '⛵', name: 'מפרשית בלב ים', tag: 'אי-אפשר לשחות!', img: './assets/d20/sailboat.jpg', wiki: 'Sailboat', bg: '#0284c7' },
-      { emoji: '🎸', name: 'גיטרה להעלאת המורל', tag: 'מרעיש 😂', img: './assets/d20/acoustic_guitar.jpg', wiki: 'Acoustic_guitar', bg: '#9a3412' },
-      { emoji: '🩴', name: 'כפכפי אצבע ומטרייה', tag: 'מלכודת 😂', img: './assets/d20/flip_flops.jpg', wiki: 'Flip-flops', bg: '#52525b' },
-    ],
+    "id": "zombies",
+    "name": "הישרדות באפוקליפסת זומבים",
+    "emoji": "🧟",
+    "desc": "יש לך $20 להרכיב את צוות וציוד ההישרדות הכי חזק!",
+    "items": [
+      {
+        "emoji": "🚁",
+        "name": "מסוק עם דלק מלא",
+        "tag": "שובר שוויון",
+        "img": "./assets/d20/helicopter.jpg",
+        "wiki": "Helicopter",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🏰",
+        "name": "בונקר תת-קרקעי מאובזר",
+        "tag": "הגנה",
+        "img": "./assets/d20/bunker.jpg",
+        "wiki": "Bunker",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "⚔️",
+        "name": "חרב קטאנה יפנית",
+        "tag": "בלי תחמושת",
+        "img": "./assets/d20/katana.jpg",
+        "wiki": "Katana",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🐕",
+        "name": "כלב רועה גרמני מאומן",
+        "tag": "נאמן",
+        "img": "./assets/d20/german_shepherd.jpg",
+        "wiki": "German_Shepherd",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🚙",
+        "name": "רכב שטח ממוגן (האמר)",
+        "tag": "תחבורה",
+        "img": "./assets/d20/humvee.jpg",
+        "wiki": "Humvee",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🩺",
+        "name": "תיק רפואה ורופא צמוד",
+        "tag": "מציל חיים",
+        "img": "./assets/d20/first_aid_kit.jpg",
+        "wiki": "First_aid_kit",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🔋",
+        "name": "פאנלים סולאריים וגנרטור",
+        "tag": "אנרגיה",
+        "img": "./assets/d20/solar_panel.jpg",
+        "wiki": "Solar_panel",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🥫",
+        "name": "אספקת מזון ומים לשנה",
+        "tag": "אספקה",
+        "img": "./assets/d20/meal_ready_to_eat.jpg",
+        "wiki": "Meal,_Ready-to-Eat",
+        "bg": "#854d0e"
+      },
+      {
+        "emoji": "🔦",
+        "name": "משקפת ראיית לילה",
+        "tag": "טקטי",
+        "img": "./assets/d20/night_vision_device.jpg",
+        "wiki": "Night-vision_device",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "🏹",
+        "name": "קשת ציד שקטה + חצים",
+        "tag": "שקט",
+        "img": "./assets/d20/compound_bow.jpg",
+        "wiki": "Compound_bow",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "📻",
+        "name": "מכשיר קשר לווייני",
+        "tag": "תקשורת",
+        "img": "./assets/d20/walkie_talkie.jpg",
+        "wiki": "Walkie-talkie",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "⛵",
+        "name": "מפרשית בלב ים",
+        "tag": "אי-אפשר לשחות!",
+        "img": "./assets/d20/sailboat.jpg",
+        "wiki": "Sailboat",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🎸",
+        "name": "גיטרה להעלאת המורל",
+        "tag": "מרעיש 😂",
+        "img": "./assets/d20/acoustic_guitar.jpg",
+        "wiki": "Acoustic_guitar",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🩴",
+        "name": "כפכפי אצבע ומטרייה",
+        "tag": "מלכודת 😂",
+        "img": "./assets/d20/flip_flops.jpg",
+        "wiki": "Flip-flops",
+        "bg": "#52525b"
+      },
+      {
+        "emoji": "🛡️",
+        "name": "טנק מרכבה ממוגן עם דלק",
+        "tag": "מפלצת!",
+        "img": "./assets/d20/tank.jpg",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🏹",
+        "name": "רובה קשת טקטי שקט",
+        "tag": "דריל!",
+        "img": "./assets/d20/crossbow.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🔦",
+        "name": "פנס צבאי עוצמתי + סוללות",
+        "tag": "חובה בלילה",
+        "img": "./assets/d20/flashlight.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🚲",
+        "name": "אופניים חשמליים שקטים",
+        "tag": "בלי רעש",
+        "img": "./assets/d20/ebike.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "😷",
+        "name": "מסכת אב״כ וחליפת מיגון",
+        "tag": "ביולוגי",
+        "img": "./assets/d20/gas_mask.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🎒",
+        "name": "תיק הישרדות טקטי 80 ליטר",
+        "tag": "ציוד",
+        "img": "./assets/d20/backpack.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🧭",
+        "name": "מצפן ומפות ניווט לכל הארץ",
+        "tag": "ניווט",
+        "img": "./assets/d20/compass_map.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🏰",
+        "name": "מבצר אבן מוקף חומה על הר",
+        "tag": "בסיס על",
+        "img": "./assets/d20/castle.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🔭",
+        "name": "משקפת תצפית לטווח רחוק",
+        "tag": "סיור",
+        "img": "./assets/d20/binoculars.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🔪",
+        "name": "אולר שוויצרי רב-שימושי",
+        "tag": "קלאסי",
+        "img": "./assets/d20/swiss_knife.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🚐",
+        "name": "רכב משוריין של ברינקס",
+        "tag": "ממוגן",
+        "img": "./assets/d20/armored_truck.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🪚",
+        "name": "מסור שרשרת + דלק",
+        "tag": "אקשן",
+        "img": "./assets/d20/chainsaw.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "🧨",
+        "name": "אקדח נורים להסחת זומבים",
+        "tag": "חכם",
+        "img": "./assets/d20/flare_gun.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🛌",
+        "name": "שק שינה טרמי ואוהל הסוואה",
+        "tag": "שטח",
+        "img": "./assets/d20/sleeping_bag.jpg",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "💧",
+        "name": "מסנן מים נייד (מנקה כל מים)",
+        "tag": "חיים!",
+        "img": "./assets/d20/water_filter.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🐎",
+        "name": "סוס מאומן לרכיבה בלי דלק",
+        "tag": "טבעי",
+        "img": "./assets/d20/horse.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🛸",
+        "name": "רחפן סיור לבדוק את הרחוב",
+        "tag": "מודיעין",
+        "img": "./assets/d20/unmanned_aerial_vehicle.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🛰️",
+        "name": "אינטרנט Starlink סולארי",
+        "tag": "תקשורת",
+        "img": "./assets/d20/starlink.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🧰",
+        "name": "ארגז כלי עבודה מלא לביצורים",
+        "tag": "בנייה",
+        "img": "./assets/d20/toolbox.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🚤",
+        "name": "סירת מנוע לבריחה לאי",
+        "tag": "ים",
+        "img": "./assets/d20/motorboat.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🏜️",
+        "name": "ג׳יפ רנגלר מוגבה לשטח",
+        "tag": "עבירות",
+        "img": "./assets/d20/jeep_wrangler.jpg",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🔋",
+        "name": "מטען נייד ענק לטלפון ופנסים",
+        "tag": "כוח",
+        "img": "./assets/pg/power_bank.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🎣",
+        "name": "ציוד דיג להשגת אוכל טרי",
+        "tag": "מזון",
+        "img": "./assets/d20/fishing_rod.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🔥",
+        "name": "מדורה וערכה להדלקת אש",
+        "tag": "חום",
+        "img": "./assets/d20/campfire.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🐶",
+        "name": "גולדן רטריבר לחברה ומורל",
+        "tag": "חבר",
+        "img": "./assets/d20/golden_retriever.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🏕️",
+        "name": "מחנה אוהלים מוסתר ביער",
+        "tag": "מסתור",
+        "img": "./assets/d20/tent.jpg",
+        "bg": "#15803d"
+      }
+    ]
   },
   {
-    id: 'dream_home',
-    name: 'דירת החלומות שלך',
-    emoji: '🏠',
-    desc: 'עצבו עם $20 את הבית הכי מטורף שאפשר לגור בו!',
-    items: [
-      { emoji: '🏊', name: 'בריכת אינסוף על הגג', tag: 'יוקרה', img: './assets/d20/pool.jpg', wiki: 'Infinity_pool', bg: '#0284c7' },
-      { emoji: '🎬', name: 'חדר קולנוע פרטי VIP', tag: 'פינוק', img: './assets/d20/home_cinema.jpg', wiki: 'Home_cinema', bg: '#581c87' },
-      { emoji: '🎮', name: 'חדר גיימינג מטורף', tag: 'גיימינג', img: './assets/d20/gamingpc.jpg', wiki: 'Gaming_computer', bg: '#4c1d95' },
-      { emoji: '🧖', name: 'ג׳קוזי וסאונה במרפסת', tag: 'ספא', img: './assets/d20/hot_tub.jpg', wiki: 'Hot_tub', bg: '#0f766e' },
-      { emoji: '🍖', name: 'מטבח חוץ עם טאבון פיצה', tag: 'אירוח', img: './assets/d20/pizza_oven.jpg', wiki: 'Pizza_oven', bg: '#9a3412' },
-      { emoji: '🏋️', name: 'חדר כושר ביתי מאובזר', tag: 'ספורט', img: './assets/d20/gym.jpg', wiki: 'Gym', bg: '#1e293b' },
-      { emoji: '🛏️', name: 'סוויטת שינה של מלון 5★', tag: 'שינה', img: './assets/d20/bedroom.jpg', wiki: 'Bedroom', bg: '#312e81' },
-      { emoji: '🌳', name: 'גינה ירוקה עם ערסלים', tag: 'טבע', img: './assets/d20/backyard.jpg', wiki: 'Backyard', bg: '#166534' },
-      { emoji: '☕', name: 'מכונת אספרסו איטלקית מקצועית', tag: 'בוקר טוב', img: './assets/d20/espresso_machine.jpg', wiki: 'Espresso_machine', bg: '#78350f' },
-      { emoji: '🤖', name: 'שואב רובוטי ובית חכם', tag: 'נוחות', img: './assets/d20/robotic_vacuum_cleaner.jpg', wiki: 'Robotic_vacuum_cleaner', bg: '#334155' },
-      { emoji: '🅿️', name: '2 חניות מקורות בתל אביב', tag: 'זהב טהור!', img: './assets/d20/parking_garage.jpg', wiki: 'Parking_garage', bg: '#0369a1' },
-      { emoji: '❄️', name: 'מזגן מקפיא בכל חדר חינם', tag: 'ישראלי חובה', img: './assets/d20/air_conditioning.jpg', wiki: 'Air_conditioning', bg: '#0284c7' },
-      { emoji: '🐶', name: 'גור גולדן רטריבר בחצר', tag: 'אושר', img: './assets/d20/golden_retriever.jpg', wiki: 'Golden_Retriever', bg: '#b45309' },
-      { emoji: '🪜', name: 'מרתף בלי חלונות', tag: 'מלכודת 😂', img: './assets/d20/basement.jpg', wiki: 'Basement', bg: '#3f3f46' },
-    ],
+    "id": "dream_home",
+    "name": "דירת החלומות שלך",
+    "emoji": "🏠",
+    "desc": "עצבו עם $20 את הבית הכי מטורף שאפשר לגור בו!",
+    "items": [
+      {
+        "emoji": "🏊",
+        "name": "בריכת אינסוף על הגג",
+        "tag": "יוקרה",
+        "img": "./assets/d20/pool.jpg",
+        "wiki": "Infinity_pool",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🎬",
+        "name": "חדר קולנוע פרטי VIP",
+        "tag": "פינוק",
+        "img": "./assets/d20/home_cinema.jpg",
+        "wiki": "Home_cinema",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🎮",
+        "name": "חדר גיימינג מטורף",
+        "tag": "גיימינג",
+        "img": "./assets/d20/gamingpc.jpg",
+        "wiki": "Gaming_computer",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🧖",
+        "name": "ג׳קוזי וסאונה במרפסת",
+        "tag": "ספא",
+        "img": "./assets/d20/hot_tub.jpg",
+        "wiki": "Hot_tub",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🍖",
+        "name": "מטבח חוץ עם טאבון פיצה",
+        "tag": "אירוח",
+        "img": "./assets/d20/pizza_oven.jpg",
+        "wiki": "Pizza_oven",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🏋️",
+        "name": "חדר כושר ביתי מאובזר",
+        "tag": "ספורט",
+        "img": "./assets/d20/gym.jpg",
+        "wiki": "Gym",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🛏️",
+        "name": "סוויטת שינה של מלון 5★",
+        "tag": "שינה",
+        "img": "./assets/d20/bedroom.jpg",
+        "wiki": "Bedroom",
+        "bg": "#312e81"
+      },
+      {
+        "emoji": "🌳",
+        "name": "גינה ירוקה עם ערסלים",
+        "tag": "טבע",
+        "img": "./assets/d20/backyard.jpg",
+        "wiki": "Backyard",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "☕",
+        "name": "מכונת אספרסו איטלקית מקצועית",
+        "tag": "בוקר טוב",
+        "img": "./assets/d20/espresso_machine.jpg",
+        "wiki": "Espresso_machine",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🤖",
+        "name": "שואב רובוטי ובית חכם",
+        "tag": "נוחות",
+        "img": "./assets/d20/robotic_vacuum_cleaner.jpg",
+        "wiki": "Robotic_vacuum_cleaner",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🅿️",
+        "name": "2 חניות מקורות בתל אביב",
+        "tag": "זהב טהור!",
+        "img": "./assets/d20/parking_garage.jpg",
+        "wiki": "Parking_garage",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "❄️",
+        "name": "מזגן מקפיא בכל חדר חינם",
+        "tag": "ישראלי חובה",
+        "img": "./assets/d20/air_conditioning.jpg",
+        "wiki": "Air_conditioning",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🐶",
+        "name": "גור גולדן רטריבר בחצר",
+        "tag": "אושר",
+        "img": "./assets/d20/golden_retriever.jpg",
+        "wiki": "Golden_Retriever",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🪜",
+        "name": "מרתף בלי חלונות",
+        "tag": "מלכודת 😂",
+        "img": "./assets/d20/basement.jpg",
+        "wiki": "Basement",
+        "bg": "#3f3f46"
+      },
+      {
+        "emoji": "🎳",
+        "name": "מסלול באולינג פרטי בקומת מרתף",
+        "tag": "מיליארדר",
+        "img": "./assets/d20/bowling.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🍷",
+        "name": "מרתף יינות ממוזג עם 500 בקבוקים",
+        "tag": "קלאס",
+        "img": "./assets/d20/wine_cellar.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "👗",
+        "name": "חדר ארונות ענק כמו בסרטים",
+        "tag": "חלום",
+        "img": "./assets/d20/walk_in_closet.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🌊",
+        "name": "מרפסת פנטהאוז עם נוף לים",
+        "tag": "נוף אש",
+        "img": "./assets/d20/balcony_view.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "📚",
+        "name": "ספרייה ביתית עם כורסאות עור",
+        "tag": "שקט",
+        "img": "./assets/d20/library_home.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🔥",
+        "name": "אח עצים בוערת בסלון לחורף",
+        "tag": "אווירה",
+        "img": "./assets/d20/fireplace_fix.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🐠",
+        "name": "אקווריום קיר ענק עם דגים טרופיים",
+        "tag": "וואו!",
+        "img": "./assets/d20/aquarium.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🛁",
+        "name": "אמבטיה חופשית מפוארת מול חלון",
+        "tag": "ספא",
+        "img": "./assets/d20/jacuzzi_indoor.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🌿",
+        "name": "גג ירוק עם פינת ישיבה וזולה",
+        "tag": "תל אביב",
+        "img": "./assets/d20/rooftop_lounge.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "💻",
+        "name": "משרד ביתי מעוצב לעבודה מהבית",
+        "tag": "הייטק",
+        "img": "./assets/d20/home_office.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🍳",
+        "name": "מטבח שף עם אי שיש ענק",
+        "tag": "בישול",
+        "img": "./assets/d20/kitchen_island.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🛗",
+        "name": "מעלית זכוכית פרטית בין הקומות",
+        "tag": "יוקרה",
+        "img": "./assets/d20/elevator_home.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "💡",
+        "name": "תאורה חכמה ווילונות חשמליים",
+        "tag": "בית חכם",
+        "img": "./assets/d20/smart_lights.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🎙️",
+        "name": "אולפן הקלטות ומוזיקה אטום לרעש",
+        "tag": "אמנות",
+        "img": "./assets/d20/music_studio.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🐱",
+        "name": "חתול ביתי מתפנק על הספה",
+        "tag": "חמוד",
+        "img": "./assets/d20/cat_persian.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🥃",
+        "name": "בר ביתי מעוצב עם כל המשקאות",
+        "tag": "אירוח",
+        "img": "./assets/d20/bar_cart.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🎱",
+        "name": "חדר משחקים עם שולחן ביליארד",
+        "tag": "כיף",
+        "img": "./assets/d20/billiards.jpg",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "🧖",
+        "name": "סאונה פינית פרטית בבית",
+        "tag": "בריאות",
+        "img": "./assets/d20/sauna.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "📺",
+        "name": "טלוויזיית OLED 77 אינץ׳ בסלון",
+        "tag": "קולנוע",
+        "img": "./assets/d20/oled.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🧹",
+        "name": "עוזרת בית שמגיעה פעמיים בשבוע",
+        "tag": "חלום אמיתי!",
+        "img": "./assets/d20/cleaning.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "⚡",
+        "name": "פאנלים סולאריים — אפס חשבון חשמל",
+        "tag": "חסכוני",
+        "img": "./assets/d20/solar_roof.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🏀",
+        "name": "חצי מגרש כדורסל בחצר",
+        "tag": "ספורט",
+        "img": "./assets/d20/basketball_court.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🏓",
+        "name": "שולחן פינג-פונג במרפסת",
+        "tag": "חבר׳ה",
+        "img": "./assets/d20/ping_pong.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🌿",
+        "name": "חממת תבלינים וירקות אורגניים",
+        "tag": "טרי",
+        "img": "./assets/d20/greenhouse.jpg",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "📶",
+        "name": "אינטרנט סיבים 5Gbps בכל פינה",
+        "tag": "מהיר",
+        "img": "./assets/d20/fiber_optic_communication.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🪑",
+        "name": "פינת סלון בסגנון איקאה מינימליסטי",
+        "tag": "נעים",
+        "img": "./assets/pg/ikea_table.jpg",
+        "bg": "#475569"
+      }
+    ]
   },
   {
-    id: 'gaming_setup',
-    name: 'חדר הגיימינג והגאדג׳טים',
-    emoji: '🎮',
-    desc: 'בנו עם $20 את עמדת החלומות של כל גיימר!',
-    items: [
-      { emoji: '🖥️', name: 'מחשב גיימינג RTX מפלצתי', tag: 'כוח טהור', img: './assets/d20/gamingpc.jpg', wiki: 'Gaming_computer', bg: '#4c1d95' },
-      { emoji: '🎮', name: 'פלייסטיישן 5', tag: 'קונסולה', img: './assets/d20/playstation_5.jpg', wiki: 'PlayStation_5', bg: '#1d4ed8' },
-      { emoji: '🕹️', name: 'נינטנדו סוויץ׳', tag: 'נייד', img: './assets/d20/nintendo_switch.jpg', wiki: 'Nintendo_Switch', bg: '#dc2626' },
-      { emoji: '🥽', name: 'משקפי מציאות מדומה VR', tag: 'עתידני', img: './assets/d20/virtual_reality_headset.jpg', wiki: 'Virtual_reality_headset', bg: '#0f766e' },
-      { emoji: '📱', name: 'אייפון פרו מקס חדש', tag: 'סלולר', img: './assets/d20/iphone.jpg', wiki: 'IPhone', bg: '#334155' },
-      { emoji: '🎧', name: 'אוזניות ביטול רעשים פרימיום', tag: 'סאונד', img: './assets/d20/headphones.jpg', wiki: 'Headphones', bg: '#1e293b' },
-      { emoji: '🏎️', name: 'סימולטור נהיגה עם הגה ופדלים', tag: 'אדרנלין', img: './assets/d20/sim_racing.jpg', wiki: 'Sim_racing', bg: '#991b1b' },
-      { emoji: '📺', name: 'טלוויזיית OLED 77 אינץ׳', tag: 'תמונה', img: './assets/d20/oled.jpg', wiki: 'OLED', bg: '#1e3a8a' },
-      { emoji: '⌨️', name: 'מקלדת מכנית ועכבר פרו', tag: 'ציוד', img: './assets/d20/computer_keyboard.jpg', wiki: 'Computer_keyboard', bg: '#581c87' },
-      { emoji: '🛸', name: 'רחפן DJI עם מצלמת 4K', tag: 'אקסטרים', img: './assets/d20/unmanned_aerial_vehicle.jpg', wiki: 'Unmanned_aerial_vehicle', bg: '#0369a1' },
-      { emoji: '🧊', name: 'מיני-מקרר משקאות ליד השולחן', tag: 'פינוק', img: './assets/d20/refrigerator.jpg', wiki: 'Refrigerator', bg: '#047857' },
-      { emoji: '📶', name: 'אינטרנט סיבים פינג 1ms', tag: 'חובה', img: './assets/d20/fiber_optic_communication.jpg', wiki: 'Fiber-optic_communication', bg: '#0284c7' },
-      { emoji: '🕹️', name: 'ג׳ויסטיק שבור משנות ה-90', tag: 'מלכודת 😂', img: './assets/d20/atari_cx40_joystick.jpg', wiki: 'Atari_CX40_joystick', bg: '#52525b' },
-    ],
+    "id": "gaming_setup",
+    "name": "חדר הגיימינג והגאדג׳טים",
+    "emoji": "🎮",
+    "desc": "בנו עם $20 את עמדת החלומות של כל גיימר!",
+    "items": [
+      {
+        "emoji": "🖥️",
+        "name": "מחשב גיימינג RTX מפלצתי",
+        "tag": "כוח טהור",
+        "img": "./assets/d20/gamingpc.jpg",
+        "wiki": "Gaming_computer",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🎮",
+        "name": "פלייסטיישן 5",
+        "tag": "קונסולה",
+        "img": "./assets/d20/playstation_5.jpg",
+        "wiki": "PlayStation_5",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🕹️",
+        "name": "נינטנדו סוויץ׳",
+        "tag": "נייד",
+        "img": "./assets/d20/nintendo_switch.jpg",
+        "wiki": "Nintendo_Switch",
+        "bg": "#dc2626"
+      },
+      {
+        "emoji": "🥽",
+        "name": "משקפי מציאות מדומה VR",
+        "tag": "עתידני",
+        "img": "./assets/d20/virtual_reality_headset.jpg",
+        "wiki": "Virtual_reality_headset",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "📱",
+        "name": "אייפון פרו מקס חדש",
+        "tag": "סלולר",
+        "img": "./assets/d20/iphone.jpg",
+        "wiki": "IPhone",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🎧",
+        "name": "אוזניות ביטול רעשים פרימיום",
+        "tag": "סאונד",
+        "img": "./assets/d20/headphones.jpg",
+        "wiki": "Headphones",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🏎️",
+        "name": "סימולטור נהיגה עם הגה ופדלים",
+        "tag": "אדרנלין",
+        "img": "./assets/d20/sim_racing.jpg",
+        "wiki": "Sim_racing",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "📺",
+        "name": "טלוויזיית OLED 77 אינץ׳",
+        "tag": "תמונה",
+        "img": "./assets/d20/oled.jpg",
+        "wiki": "OLED",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "⌨️",
+        "name": "מקלדת מכנית ועכבר פרו",
+        "tag": "ציוד",
+        "img": "./assets/d20/computer_keyboard.jpg",
+        "wiki": "Computer_keyboard",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🛸",
+        "name": "רחפן DJI עם מצלמת 4K",
+        "tag": "אקסטרים",
+        "img": "./assets/d20/unmanned_aerial_vehicle.jpg",
+        "wiki": "Unmanned_aerial_vehicle",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🧊",
+        "name": "מיני-מקרר משקאות ליד השולחן",
+        "tag": "פינוק",
+        "img": "./assets/d20/refrigerator.jpg",
+        "wiki": "Refrigerator",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "📶",
+        "name": "אינטרנט סיבים פינג 1ms",
+        "tag": "חובה",
+        "img": "./assets/d20/fiber_optic_communication.jpg",
+        "wiki": "Fiber-optic_communication",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🕹️",
+        "name": "ג׳ויסטיק שבור משנות ה-90",
+        "tag": "מלכודת 😂",
+        "img": "./assets/d20/atari_cx40_joystick.jpg",
+        "wiki": "Atari_CX40_joystick",
+        "bg": "#52525b"
+      },
+      {
+        "emoji": "🪑",
+        "name": "כיסא גיימינג ארגונומי פרימיום",
+        "tag": "נוחות",
+        "img": "./assets/d20/gaming_chair.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🎙️",
+        "name": "מיקרופון אולפן לסטרימינג ודיסקורד",
+        "tag": "סאונד פרו",
+        "img": "./assets/d20/mic_podcast.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "📱",
+        "name": "אייפד פרו עם Apple Pencil",
+        "tag": "טאבלט על",
+        "img": "./assets/d20/ipad_pro.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🕹️",
+        "name": "קונסולת Steam Deck ניידת",
+        "tag": "גיימינג בכל מקום",
+        "img": "./assets/d20/steam_deck.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🖥️",
+        "name": "מסך גיימינג קעור אולטרה-רחב 49״",
+        "tag": "טירוף",
+        "img": "./assets/d20/curved_monitor.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "👾",
+        "name": "מכונת ארקייד רטרו מקורית בחדר",
+        "tag": "נוסטלגיה",
+        "img": "./assets/d20/arcade_cabinet.jpg",
+        "bg": "#be185d"
+      },
+      {
+        "emoji": "🎮",
+        "name": "אקסבוקס Series X + Game Pass",
+        "tag": "קונסולה",
+        "img": "./assets/d20/xbox_series.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🖱️",
+        "name": "עכבר גיימינג אלחוטי קל-משקל",
+        "tag": "דיוק",
+        "img": "./assets/d20/gaming_mouse.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🌈",
+        "name": "תאורת RGB חכמה מאחורי כל הקירות",
+        "tag": "אווירה",
+        "img": "./assets/d20/led_strips.jpg",
+        "bg": "#7e22ce"
+      },
+      {
+        "emoji": "🕹️",
+        "name": "מכונת פינבול קלאסית מוארת",
+        "tag": "אספנות",
+        "img": "./assets/d20/pinball.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "📽️",
+        "name": "מקרן קולנוע 4K על כל הקיר",
+        "tag": "מסך ענק",
+        "img": "./assets/d20/projector_4k.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🔊",
+        "name": "רמקול חכם לבית ושליטה קולית",
+        "tag": "חכם",
+        "img": "./assets/d20/smart_speaker.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🎨",
+        "name": "לוח גרפי מקצועי לציור ועיצוב",
+        "tag": "יצירה",
+        "img": "./assets/d20/tablet_draw.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "💻",
+        "name": "מקבוק אייר מהיר לדרכים",
+        "tag": "לפטופ",
+        "img": "./assets/pg/macbook_air.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🎧",
+        "name": "איירפודס פרו 2 לביטול רעשים",
+        "tag": "אפל",
+        "img": "./assets/pg/airpods_pro.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "⌚",
+        "name": "שעון Apple Watch חכם",
+        "tag": "טכנולוגיה",
+        "img": "./assets/pg/apple_watch.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🎮",
+        "name": "שלט DualSense Edge פרו",
+        "tag": "שליטה",
+        "img": "./assets/pg/fifa_controller.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🔋",
+        "name": "מטען נייד מהיר 100W לכולם",
+        "tag": "גיבוי",
+        "img": "./assets/pg/power_bank.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "📷",
+        "name": "מצלמת אקסטרים GoPro 4K",
+        "tag": "וולוגים",
+        "img": "./assets/pg/gopro.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "📱",
+        "name": "סמסונג גלקסי אולטרה",
+        "tag": "אנדרואיד",
+        "img": "./assets/pg/samsung_galaxy.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "📖",
+        "name": "קורא ספרים Kindle מואר",
+        "tag": "צ׳יל",
+        "img": "./assets/pg/kindle.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🔊",
+        "name": "רמקול בלוטות׳ JBL חזק",
+        "tag": "בס",
+        "img": "./assets/d20/loudspeaker.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "☕",
+        "name": "מכונת אספרסו ללילות לבנים",
+        "tag": "אנרגיה",
+        "img": "./assets/d20/espresso_machine.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "❄️",
+        "name": "מזגן אישי שקט בחדר",
+        "tag": "חובה",
+        "img": "./assets/d20/air_conditioning.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🎙️",
+        "name": "אולפן סאונד אקוסטי מושלם",
+        "tag": "סטודיו",
+        "img": "./assets/d20/music_studio.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🤖",
+        "name": "שואב רובוטי שמנקה את החדר",
+        "tag": "עצלן חכם",
+        "img": "./assets/d20/robotic_vacuum_cleaner.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "⚡",
+        "name": "מקרר מפוצץ משקאות אנרגיה",
+        "tag": "לילה לבן",
+        "img": "./assets/pg/energy_drink.jpg",
+        "bg": "#047857"
+      }
+    ]
   },
   {
-    id: 'party',
-    name: 'המסיבה הכי טובה של השנה',
-    emoji: '🎉',
-    desc: 'יש לכם $20 להרים את הערב שכולם ידברו עליו חודש!',
-    items: [
-      { emoji: '🎧', name: 'DJ מטורף עם עמדת מועדון', tag: 'אווירה', img: './assets/d20/disc_jockey.jpg', wiki: 'Disc_jockey', bg: '#6d28d9' },
-      { emoji: '🍸', name: 'בר קוקטיילים חופשי', tag: 'אלכוהול', img: './assets/d20/cocktail.jpg', wiki: 'Cocktail', bg: '#be123c' },
-      { emoji: '🏡', name: 'וילה פרטית עם בריכה', tag: 'לוקיישן', img: './assets/d20/pool.jpg', wiki: 'Swimming_pool', bg: '#0284c7' },
-      { emoji: '🎤', name: 'הופעה חיה בהפתעה', tag: 'וואו!', img: './assets/d20/concert.jpg', wiki: 'Concert', bg: '#9333ea' },
-      { emoji: '🌮', name: 'פוד-טראק ב-2 בלילה', tag: 'מציל חיים', img: './assets/d20/food_truck.jpg', wiki: 'Food_truck', bg: '#b45309' },
-      { emoji: '🎆', name: 'זיקוקים ותותחי קונפטי', tag: 'דרמטי', img: './assets/d20/fireworks.jpg', wiki: 'Fireworks', bg: '#1e3a8a' },
-      { emoji: '📸', name: 'צלם מקצועי + עמדת צילום', tag: 'זיכרונות', img: './assets/d20/photography.jpg', wiki: 'Photography', bg: '#334155' },
-      { emoji: '🔊', name: 'מערכת סאונד ותאורת לייזר', tag: 'ציוד', img: './assets/d20/laser_lighting_display.jpg', wiki: 'Laser_lighting_display', bg: '#4c1d95' },
-      { emoji: '🍕', name: '20 מגשי פיצה רותחים', tag: 'אוכל', img: './assets/d20/pizza.jpg', wiki: 'Pizza', bg: '#c2410c' },
-      { emoji: '🎤', name: 'עמדת קריוקי על מסך ענק', tag: 'צחוקים', img: './assets/d20/karaoke.jpg', wiki: 'Karaoke', bg: '#be185d' },
-      { emoji: '🚌', name: 'הסעה מסודרת הביתה לכולם', tag: 'חכם', img: './assets/d20/party_bus.jpg', wiki: 'Party_bus', bg: '#0f766e' },
-      { emoji: '🧹', name: 'צוות ניקיון בבוקר שאחרי', tag: 'גאוני!', img: './assets/d20/cleaning.jpg', wiki: 'Cleaning', bg: '#047857' },
-      { emoji: '🥨', name: 'שקית בייגלה ומים פושרים', tag: 'קמצנות 😂', img: './assets/d20/pretzel.jpg', wiki: 'Pretzel', bg: '#52525b' },
-    ],
+    "id": "party",
+    "name": "המסיבה הכי טובה של השנה",
+    "emoji": "🎉",
+    "desc": "יש לכם $20 להרים את הערב שכולם ידברו עליו חודש!",
+    "items": [
+      {
+        "emoji": "🎧",
+        "name": "DJ מטורף עם עמדת מועדון",
+        "tag": "אווירה",
+        "img": "./assets/d20/disc_jockey.jpg",
+        "wiki": "Disc_jockey",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🍸",
+        "name": "בר קוקטיילים חופשי",
+        "tag": "אלכוהול",
+        "img": "./assets/d20/cocktail.jpg",
+        "wiki": "Cocktail",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🏡",
+        "name": "וילה פרטית עם בריכה",
+        "tag": "לוקיישן",
+        "img": "./assets/d20/pool.jpg",
+        "wiki": "Swimming_pool",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🎤",
+        "name": "הופעה חיה בהפתעה",
+        "tag": "וואו!",
+        "img": "./assets/d20/concert.jpg",
+        "wiki": "Concert",
+        "bg": "#9333ea"
+      },
+      {
+        "emoji": "🌮",
+        "name": "פוד-טראק ב-2 בלילה",
+        "tag": "מציל חיים",
+        "img": "./assets/d20/food_truck.jpg",
+        "wiki": "Food_truck",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🎆",
+        "name": "זיקוקים ותותחי קונפטי",
+        "tag": "דרמטי",
+        "img": "./assets/d20/fireworks.jpg",
+        "wiki": "Fireworks",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "📸",
+        "name": "צלם מקצועי + עמדת צילום",
+        "tag": "זיכרונות",
+        "img": "./assets/d20/photography.jpg",
+        "wiki": "Photography",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🔊",
+        "name": "מערכת סאונד ותאורת לייזר",
+        "tag": "ציוד",
+        "img": "./assets/d20/laser_lighting_display.jpg",
+        "wiki": "Laser_lighting_display",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🍕",
+        "name": "20 מגשי פיצה רותחים",
+        "tag": "אוכל",
+        "img": "./assets/d20/pizza.jpg",
+        "wiki": "Pizza",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🎤",
+        "name": "עמדת קריוקי על מסך ענק",
+        "tag": "צחוקים",
+        "img": "./assets/d20/karaoke.jpg",
+        "wiki": "Karaoke",
+        "bg": "#be185d"
+      },
+      {
+        "emoji": "🚌",
+        "name": "הסעה מסודרת הביתה לכולם",
+        "tag": "חכם",
+        "img": "./assets/d20/party_bus.jpg",
+        "wiki": "Party_bus",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🧹",
+        "name": "צוות ניקיון בבוקר שאחרי",
+        "tag": "גאוני!",
+        "img": "./assets/d20/cleaning.jpg",
+        "wiki": "Cleaning",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🥨",
+        "name": "שקית בייגלה ומים פושרים",
+        "tag": "קמצנות 😂",
+        "img": "./assets/d20/pretzel.jpg",
+        "wiki": "Pretzel",
+        "bg": "#52525b"
+      },
+      {
+        "emoji": "🪩",
+        "name": "כדור דיסקו ענק ותאורת מועדון",
+        "tag": "רחבה",
+        "img": "./assets/d20/disco_ball.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🚘",
+        "name": "לימוזינה מפוארת לכניסה VIP",
+        "tag": "שואו",
+        "img": "./assets/d20/limousine.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🟥",
+        "name": "שטיח אדום ומאבטחים בכניסה",
+        "tag": "סלבס",
+        "img": "./assets/d20/red_carpet.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🍫",
+        "name": "מפל שוקולד ענק עם פירות ומרשמלו",
+        "tag": "מושחת",
+        "img": "./assets/d20/chocolate_fountain.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🔥",
+        "name": "מופע להטוטני אש בלילה",
+        "tag": "מטורף",
+        "img": "./assets/d20/fire_dancer.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🎧",
+        "name": "מסיבת אוזניות (Silent Disco) ב-3 ערוצים",
+        "tag": "מגניב",
+        "img": "./assets/d20/silent_disco.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🫧",
+        "name": "מסיבת קצף ומתנפחים בבריכה",
+        "tag": "קיץ",
+        "img": "./assets/d20/foam_party.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🍭",
+        "name": "בר מתוקים, פופקורן ושערות סבתא",
+        "tag": "מתוק",
+        "img": "./assets/d20/candy_bar.jpg",
+        "bg": "#be185d"
+      },
+      {
+        "emoji": "😂",
+        "name": "מופע סטנדאפ פרטי של קומיקאי",
+        "tag": "צחוקים",
+        "img": "./assets/d20/standup_mic.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🎩",
+        "name": "אמן חושים ומנטליסט שמטריף את כולם",
+        "tag": "קסם",
+        "img": "./assets/d20/magic_show.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🌈",
+        "name": "תפאורת ניאון ועמדות סלפי",
+        "tag": "אינסטגרם",
+        "img": "./assets/d20/neon_lights.jpg",
+        "bg": "#7e22ce"
+      },
+      {
+        "emoji": "🛸",
+        "name": "מופע רחפנים מואר בשמיים",
+        "tag": "הלם!",
+        "img": "./assets/d20/drone_swarm.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🥂",
+        "name": "מגדל שמפניה להרמת כוסית",
+        "tag": "לחיים!",
+        "img": "./assets/pg/wedding_envelope.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🍔",
+        "name": "עמדת סמאש בורגרים על הפלנצ׳ה",
+        "tag": "אוכל אש",
+        "img": "./assets/d20/burger.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🍣",
+        "name": "שף סושי שמגלגל בלייב",
+        "tag": "יוקרה",
+        "img": "./assets/d20/sushi.jpg",
+        "bg": "#1e3a5f"
+      },
+      {
+        "emoji": "🍦",
+        "name": "עגלת גלידות גולדה חופשית",
+        "tag": "קינוח",
+        "img": "./assets/d20/gelato_sundae.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🍺",
+        "name": "ברז בירה קרה ללא הגבלה",
+        "tag": "אלכוהול",
+        "img": "./assets/d20/beer.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍿",
+        "name": "מכונת פופקורן חם של קולנוע",
+        "tag": "נשנוש",
+        "img": "./assets/pg/cinema_popcorn.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🚤",
+        "name": "אפטר פארטי על יאכטה בים",
+        "tag": "VIP",
+        "img": "./assets/d20/superyacht.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🧖",
+        "name": "ג׳קוזי חם פתוח כל הלילה",
+        "tag": "צ׳יל",
+        "img": "./assets/d20/hot_tub.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🎬",
+        "name": "הקרנת סרט קאלט על מסך חוץ",
+        "tag": "אפטר",
+        "img": "./assets/d20/outdoor_cinema.jpg",
+        "bg": "#312e81"
+      },
+      {
+        "emoji": "🍪",
+        "name": "שולחן קינוחים של קונדיטוריה",
+        "tag": "מושחת",
+        "img": "./assets/d20/pistachio_croissant.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🧇",
+        "name": "עמדת וופל בלגי וצ׳ורוס חם",
+        "tag": "מתוק",
+        "img": "./assets/d20/churros.jpg",
+        "bg": "#7c2d12"
+      },
+      {
+        "emoji": "🎳",
+        "name": "השכרת אולם באולינג פרטי ללילה",
+        "tag": "פעילות",
+        "img": "./assets/d20/bowling.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🎱",
+        "name": "טורניר סנוקר ופינג-פונג עם פרסים",
+        "tag": "משחקים",
+        "img": "./assets/d20/billiards.jpg",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "☕",
+        "name": "עגלת אייס קפה ואספרסו לבוקר שאחרי",
+        "tag": "מציל!",
+        "img": "./assets/pg/iced_coffee.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🥜",
+        "name": "100 שקיות במבה וביסלי",
+        "tag": "ישראלי 🇮🇱",
+        "img": "./assets/pg/bamba_snack.jpg",
+        "bg": "#ca8a04"
+      }
+    ]
   },
   {
-    id: 'mangal',
-    name: 'מנגל יום העצמאות המושלם',
-    emoji: '🔥',
-    desc: 'בנו עם $20 את שולחן ה-"על האש" האולטימטיבי!',
-    items: [
-      { emoji: '🥩', name: 'אנטריקוט מיושן וצלעות טלה', tag: 'מלך המנגל', img: './assets/d20/steak.jpg', wiki: 'Steak', bg: '#7f1d1d' },
-      { emoji: '🍢', name: 'שיפודי פרגית עסיסיים', tag: 'חובה', img: './assets/d20/shish_kebab.jpg', wiki: 'Shish_kebab', bg: '#9a3412' },
-      { emoji: '🥙', name: 'קבב ביתי + פיתות על האש', tag: 'קלאסיקה', img: './assets/d20/kebab.jpg', wiki: 'Kebab', bg: '#92400e' },
-      { emoji: '🥗', name: 'שולחן 12 סלטים וחומוס', tag: 'פותח תיאבון', img: './assets/d20/hummus.jpg', wiki: 'Hummus', bg: '#3f6212' },
-      { emoji: '🍉', name: 'אבטיח קר מתוק + בולגרית', tag: 'קינוח', img: './assets/d20/watermelon.jpg', wiki: 'Watermelon', bg: '#be123c' },
-      { emoji: '🍺', name: 'צידנית בירות קרות וערק', tag: 'שתייה', img: './assets/d20/arak_drink.jpg', wiki: 'Arak_(drink)', bg: '#0369a1' },
-      { emoji: '🍗', name: 'כנפיים ברוטב צ׳ילי חריף', tag: 'חימום', img: './assets/d20/buffalo_wing.jpg', wiki: 'Buffalo_wing', bg: '#b45309' },
-      { emoji: '🥔', name: 'תפו״א ובטטה בגחלים', tag: 'טעים', img: './assets/d20/baked_potato.jpg', wiki: 'Baked_potato', bg: '#78350f' },
-      { emoji: '🔊', name: 'רמקול בלוטות׳ ענק', tag: 'אווירה', img: './assets/d20/loudspeaker.jpg', wiki: 'Loudspeaker', bg: '#1e293b' },
-      { emoji: '🌳', name: 'שולחן בצל הכי טוב בפארק', tag: 'לוקיישן', img: './assets/d20/picnic.jpg', wiki: 'Picnic', bg: '#166534' },
-      { emoji: '🔥', name: 'גריל גז מקצועי', tag: 'ציוד', img: './assets/d20/barbecue_grill.jpg', wiki: 'Barbecue_grill', bg: '#991b1b' },
-      { emoji: '🍡', name: 'מרשמלו שרוף על שיפוד', tag: 'נוסטלגיה 😂', img: './assets/d20/marshmallow.jpg', wiki: 'Marshmallow', bg: '#6d28d9' },
-    ],
+    "id": "mangal",
+    "name": "מנגל יום העצמאות המושלם",
+    "emoji": "🔥",
+    "desc": "בנו עם $20 את שולחן ה-\"על האש\" האולטימטיבי!",
+    "items": [
+      {
+        "emoji": "🥩",
+        "name": "אנטריקוט מיושן וצלעות טלה",
+        "tag": "מלך המנגל",
+        "img": "./assets/d20/steak.jpg",
+        "wiki": "Steak",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🍢",
+        "name": "שיפודי פרגית עסיסיים",
+        "tag": "חובה",
+        "img": "./assets/d20/shish_kebab.jpg",
+        "wiki": "Shish_kebab",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🥙",
+        "name": "קבב ביתי + פיתות על האש",
+        "tag": "קלאסיקה",
+        "img": "./assets/d20/kebab.jpg",
+        "wiki": "Kebab",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🥗",
+        "name": "שולחן 12 סלטים וחומוס",
+        "tag": "פותח תיאבון",
+        "img": "./assets/d20/hummus.jpg",
+        "wiki": "Hummus",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🍉",
+        "name": "אבטיח קר מתוק + בולגרית",
+        "tag": "קינוח",
+        "img": "./assets/d20/watermelon.jpg",
+        "wiki": "Watermelon",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🍺",
+        "name": "צידנית בירות קרות וערק",
+        "tag": "שתייה",
+        "img": "./assets/d20/arak_drink.jpg",
+        "wiki": "Arak_(drink)",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🍗",
+        "name": "כנפיים ברוטב צ׳ילי חריף",
+        "tag": "חימום",
+        "img": "./assets/d20/buffalo_wing.jpg",
+        "wiki": "Buffalo_wing",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🥔",
+        "name": "תפו״א ובטטה בגחלים",
+        "tag": "טעים",
+        "img": "./assets/d20/baked_potato.jpg",
+        "wiki": "Baked_potato",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🔊",
+        "name": "רמקול בלוטות׳ ענק",
+        "tag": "אווירה",
+        "img": "./assets/d20/loudspeaker.jpg",
+        "wiki": "Loudspeaker",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🌳",
+        "name": "שולחן בצל הכי טוב בפארק",
+        "tag": "לוקיישן",
+        "img": "./assets/d20/picnic.jpg",
+        "wiki": "Picnic",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "🔥",
+        "name": "גריל גז מקצועי",
+        "tag": "ציוד",
+        "img": "./assets/d20/barbecue_grill.jpg",
+        "wiki": "Barbecue_grill",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🍡",
+        "name": "מרשמלו שרוף על שיפוד",
+        "tag": "נוסטלגיה 😂",
+        "img": "./assets/d20/marshmallow.jpg",
+        "wiki": "Marshmallow",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🍖",
+        "name": "צלעות טלה עסיסיות על האש",
+        "tag": "יוקרה",
+        "img": "./assets/d20/lamb_chops.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🌭",
+        "name": "נקניקיות מרגז חריפות אש",
+        "tag": "חריף",
+        "img": "./assets/d20/sausages.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🌽",
+        "name": "קלחי תירס חם על הגריל",
+        "tag": "חובה",
+        "img": "./assets/d20/corn_cob.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🍆",
+        "name": "ירקות אנטיפסטי וחציל שרוף בטחינה",
+        "tag": "טעים אש",
+        "img": "./assets/d20/grilled_veggies.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🫓",
+        "name": "ערימת פיתות חמות ישר מהאש",
+        "tag": "בסיס",
+        "img": "./assets/d20/pita_bread.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🍋",
+        "name": "קנקן לימונענע גרוס קפוא",
+        "tag": "מרענן",
+        "img": "./assets/d20/lemonade.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🧊",
+        "name": "צידנית ענקית מפוצצת קרח ושתייה",
+        "tag": "מציל חיים",
+        "img": "./assets/d20/cooler_box.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🥩",
+        "name": "בריסקט מעושן נמס בפה",
+        "tag": "מעשנה",
+        "img": "./assets/d20/beef_brisket.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🍖",
+        "name": "אסאדו בבישול איטי על גחלים",
+        "tag": "שף",
+        "img": "./assets/d20/pork_ribs.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🍔",
+        "name": "המבורגרים עסיסיים על הרשת",
+        "tag": "לילדים ולכולם",
+        "img": "./assets/d20/burger.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🍟",
+        "name": "הר צ׳יפס חם בצד",
+        "tag": "תוספת",
+        "img": "./assets/d20/french_fries.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🥤",
+        "name": "שישיות קוקה קולה קפואה",
+        "tag": "שתייה",
+        "img": "./assets/d20/coca_cola.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🍺",
+        "name": "חבית בירה קרה מהברז",
+        "tag": "לחיים",
+        "img": "./assets/d20/beer.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🥗",
+        "name": "סלט יווני וירקות קצוץ טרי",
+        "tag": "מרענן",
+        "img": "./assets/d20/greek_salad.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🧄",
+        "name": "לחם שום ובגט על הגריל",
+        "tag": "קראנצ׳י",
+        "img": "./assets/d20/garlic_bread.jpg",
+        "bg": "#854d0e"
+      },
+      {
+        "emoji": "🐟",
+        "name": "פילה סלמון ודניס על האש",
+        "tag": "דגים",
+        "img": "./assets/d20/grilled_salmon.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🍯",
+        "name": "מגש כנאפה חמה על הגחלים",
+        "tag": "קינוח אש",
+        "img": "./assets/d20/knafeh.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🍨",
+        "name": "קילו גלידה קרה לסיום",
+        "tag": "מתוק",
+        "img": "./assets/d20/gelato_sundae.jpg",
+        "bg": "#be185d"
+      },
+      {
+        "emoji": "🥣",
+        "name": "טחינה גולמית ירוקה ביתית",
+        "tag": "חובה!",
+        "img": "./assets/pg/tahini.jpg",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "🥖",
+        "name": "חלה טרייה לנגב את הרוטב",
+        "tag": "טעים",
+        "img": "./assets/pg/challah.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍷",
+        "name": "בקבוקי יין אדום איכותי",
+        "tag": "אלגנטי",
+        "img": "./assets/pg/wine_bottle.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🎲",
+        "name": "שש-בש מעץ למנוחה אחרי האוכל",
+        "tag": "ישראלי 🇮🇱",
+        "img": "./assets/d20/backgammon.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🌴",
+        "name": "ערסלים קשורים בין העצים",
+        "tag": "שנ״צ",
+        "img": "./assets/d20/hammock.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🏡",
+        "name": "גזיבו ורשת צל ענקית מעל כולם",
+        "tag": "צל",
+        "img": "./assets/d20/gazebo.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🪑",
+        "name": "20 כיסאות כתר לבנים לכולם",
+        "tag": "קלאסיקה",
+        "img": "./assets/d20/monobloc_chair.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🎸",
+        "name": "גיטרה לשירי ארץ ישראל בערב",
+        "tag": "אווירה",
+        "img": "./assets/d20/acoustic_guitar.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "☕",
+        "name": "פק״ל קפה שחור עם הל ובקלאווה",
+        "tag": "סיום מושלם",
+        "img": "./assets/d20/baklava.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🧹",
+        "name": "מישהו אחר מנקה ומנפנף במקומך",
+        "tag": "מלך! 😂",
+        "img": "./assets/d20/cleaning.jpg",
+        "bg": "#047857"
+      }
+    ]
   },
   {
-    id: 'superpowers',
-    name: 'חבילת כוחות-העל שלך',
-    emoji: '🦸',
-    desc: 'הרכיבו עם $20 את גיבור-העל הכי שבור ביקום!',
-    items: [
-      { emoji: '⚡', name: 'טלפורטציה לכל מקום בעולם', tag: 'OP!', img: './assets/d20/teleportation.jpg', wiki: 'Teleportation', bg: '#4c1d95' },
-      { emoji: '⏳', name: 'עצירת הזמן ל-5 דקות', tag: 'מטורף', img: './assets/d20/hourglass.jpg', wiki: 'Hourglass', bg: '#1e3a8a' },
-      { emoji: '🧠', name: 'קריאת מחשבות', tag: 'חכם', img: './assets/d20/telepathy.jpg', wiki: 'Telepathy', bg: '#6d28d9' },
-      { emoji: '👻', name: 'היעלמות (בלתי נראה)', tag: 'התגנבות', img: './assets/d20/invisibility.jpg', wiki: 'Invisibility', bg: '#334155' },
-      { emoji: '🪽', name: 'תעופה במהירות מטוס', tag: 'קלאסי', img: './assets/d20/flight.jpg', wiki: 'Flight', bg: '#0284c7' },
-      { emoji: '🔄', name: 'חזרה 10 דקות אחורה בזמן', tag: 'מציל פאדיחות', img: './assets/d20/time_travel.jpg', wiki: 'Time_travel', bg: '#0f766e' },
-      { emoji: '💪', name: 'כוח-על וחסינות לפציעות', tag: 'טנק', img: './assets/d20/superhero.jpg', wiki: 'Superhero', bg: '#991b1b' },
-      { emoji: '🗣️', name: 'דיבור בכל השפות + חיות', tag: 'מגניב', img: './assets/d20/parrot.jpg', wiki: 'Parrot', bg: '#047857' },
-      { emoji: '💰', name: 'ניבוי מניות יום מראש', tag: 'מיליארדר', img: './assets/d20/stock_market.jpg', wiki: 'Stock_market', bg: '#166534' },
-      { emoji: '🔥', name: 'שליטה באש וברקים', tag: 'קרבי', img: './assets/d20/lightning.jpg', wiki: 'Lightning', bg: '#b45309' },
-      { emoji: '🍀', name: 'מזל אבסורדי בכל דבר', tag: 'אנדרייטד!', img: './assets/d20/four_leaf_clover.jpg', wiki: 'Four-leaf_clover', bg: '#15803d' },
-      { emoji: '🐢', name: 'דיבור עם צבים בלבד', tag: 'שבור 😂', img: './assets/d20/turtle.jpg', wiki: 'Turtle', bg: '#475569' },
-    ],
+    "id": "superpowers",
+    "name": "חבילת כוחות-העל שלך",
+    "emoji": "🦸",
+    "desc": "הרכיבו עם $20 את גיבור-העל הכי שבור ביקום!",
+    "items": [
+      {
+        "emoji": "⚡",
+        "name": "טלפורטציה לכל מקום בעולם",
+        "tag": "OP!",
+        "img": "./assets/d20/teleportation.jpg",
+        "wiki": "Teleportation",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "⏳",
+        "name": "עצירת הזמן ל-5 דקות",
+        "tag": "מטורף",
+        "img": "./assets/d20/hourglass.jpg",
+        "wiki": "Hourglass",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🧠",
+        "name": "קריאת מחשבות",
+        "tag": "חכם",
+        "img": "./assets/d20/telepathy.jpg",
+        "wiki": "Telepathy",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "👻",
+        "name": "היעלמות (בלתי נראה)",
+        "tag": "התגנבות",
+        "img": "./assets/d20/invisibility.jpg",
+        "wiki": "Invisibility",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🪽",
+        "name": "תעופה במהירות מטוס",
+        "tag": "קלאסי",
+        "img": "./assets/d20/flight.jpg",
+        "wiki": "Flight",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🔄",
+        "name": "חזרה 10 דקות אחורה בזמן",
+        "tag": "מציל פאדיחות",
+        "img": "./assets/d20/time_travel.jpg",
+        "wiki": "Time_travel",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "💪",
+        "name": "כוח-על וחסינות לפציעות",
+        "tag": "טנק",
+        "img": "./assets/d20/superhero.jpg",
+        "wiki": "Superhero",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🗣️",
+        "name": "דיבור בכל השפות + חיות",
+        "tag": "מגניב",
+        "img": "./assets/d20/parrot.jpg",
+        "wiki": "Parrot",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "💰",
+        "name": "ניבוי מניות יום מראש",
+        "tag": "מיליארדר",
+        "img": "./assets/d20/stock_market.jpg",
+        "wiki": "Stock_market",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "🔥",
+        "name": "שליטה באש וברקים",
+        "tag": "קרבי",
+        "img": "./assets/d20/lightning.jpg",
+        "wiki": "Lightning",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍀",
+        "name": "מזל אבסורדי בכל דבר",
+        "tag": "אנדרייטד!",
+        "img": "./assets/d20/four_leaf_clover.jpg",
+        "wiki": "Four-leaf_clover",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🐢",
+        "name": "דיבור עם צבים בלבד",
+        "tag": "שבור 😂",
+        "img": "./assets/d20/turtle.jpg",
+        "wiki": "Turtle",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🧬",
+        "name": "ריפוי עצמי מיידי (כמו וולברין)",
+        "tag": "אלמוות",
+        "img": "./assets/d20/dna_helix.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "💎",
+        "name": "יצירת יהלומים וזהב מהאוויר",
+        "tag": "עשיר",
+        "img": "./assets/d20/diamond.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🌌",
+        "name": "שליטה בכוח המשיכה",
+        "tag": "OP!",
+        "img": "./assets/d20/galaxy_space.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🧲",
+        "name": "שליטה במתכות (כמו מגנטו)",
+        "tag": "חזק אש",
+        "img": "./assets/d20/magnet.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "❄️",
+        "name": "שליטה בקרח ושלג (כמו אלזה)",
+        "tag": "קר",
+        "img": "./assets/d20/glacier_ice.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "⚡",
+        "name": "מהירות אור (כמו פלאש)",
+        "tag": "הכי מהיר",
+        "img": "./assets/d20/stopwatch.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🌋",
+        "name": "שליטה באדמה ולבה",
+        "tag": "עוצמה",
+        "img": "./assets/d20/volcano_lava.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "🌊",
+        "name": "שליטה במים ונשימה מתחת לים",
+        "tag": "אקווהמן",
+        "img": "./assets/d20/ocean_wave.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🦅",
+        "name": "ראיית רנטגן וראייה למרחק 10 ק״מ",
+        "tag": "סופרמן",
+        "img": "./assets/d20/eagle_vision.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🦎",
+        "name": "שינוי צורה לכל אדם או חיה",
+        "tag": "הסוואה",
+        "img": "./assets/d20/chameleon.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🌪️",
+        "name": "שליטה במזג האוויר וסופות",
+        "tag": "סטורם",
+        "img": "./assets/d20/tornado.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🤖",
+        "name": "שליטה בכל המחשבים והטכנולוגיה",
+        "tag": "סייבר",
+        "img": "./assets/d20/robot_ai.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "🧠",
+        "name": "IQ 500 וזיכרון צילומי מושלם",
+        "tag": "גאון",
+        "img": "./assets/d20/chess.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🔫",
+        "name": "קרני לייזר מהעיניים",
+        "tag": "אקשן",
+        "img": "./assets/d20/laser.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "😴",
+        "name": "חיים בלי צורך לישון לעולם",
+        "tag": "24/7",
+        "img": "./assets/d20/espresso_machine.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🎭",
+        "name": "כריזמה אינסופית — כולם מסכימים איתך",
+        "tag": "שבור!",
+        "img": "./assets/d20/mask.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🚀",
+        "name": "טיסה בחלל בלי חליפה",
+        "tag": "קוסמי",
+        "img": "./assets/d20/starlink.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🏃",
+        "name": "טיפוס על קירות וקורי עכביש",
+        "tag": "ספיידרמן",
+        "img": "./assets/d20/climbing_wall.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🌿",
+        "name": "הצמחת יערות ואוכל בשנייה",
+        "tag": "טבע",
+        "img": "./assets/d20/greenhouse.jpg",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "🔮",
+        "name": "ראיית העתיד 24 שעות קדימה",
+        "tag": "לוטו!",
+        "img": "./assets/d20/iceland.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🗣️",
+        "name": "זיהוי 100% מתי מישהו משקר",
+        "tag": "גלאי אמת",
+        "img": "./assets/d20/gavel.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🍕",
+        "name": "לאכול כמה שרוצים בלי להשמין",
+        "tag": "חלום!",
+        "img": "./assets/d20/pizza.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🎵",
+        "name": "שליטה מיידית בכל כלי נגינה ושפה",
+        "tag": "כישרון",
+        "img": "./assets/d20/acoustic_guitar.jpg",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🐕",
+        "name": "זימון צבא חיות לעזרתך",
+        "tag": "מגניב",
+        "img": "./assets/d20/german_shepherd.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🔋",
+        "name": "טעינת טלפונים וסוללות במגע יד",
+        "tag": "שימושי 😂",
+        "img": "./assets/pg/power_bank.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🛸",
+        "name": "יצירת כפילים (שכפול עצמי ×5)",
+        "tag": "מולטי-טאסק",
+        "img": "./assets/d20/drone_swarm.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🛡️",
+        "name": "מגן אנרגיה בלתי חדיר סביבך",
+        "tag": "הגנה",
+        "img": "./assets/d20/bunker.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "💨",
+        "name": "הפיכת חפצים לבלתי נראים",
+        "tag": "טריק",
+        "img": "./assets/d20/smoke_grenade.jpg",
+        "bg": "#52525b"
+      }
+    ]
   },
   {
-    id: 'desert_island',
-    name: 'אי בודד לשנה שלמה',
-    emoji: '🏝️',
-    desc: 'נתקעתם על אי טרופי — מה תקנו ב-$20 כדי לחיות כמו מלכים?',
-    items: [
-      { emoji: '🛖', name: 'בקתת עץ מפנקת עם ערסל', tag: 'מגורים', img: './assets/d20/bungalow.jpg', wiki: 'Bungalow', bg: '#78350f' },
-      { emoji: '💧', name: 'מתקן התפלת מים סולארי', tag: 'חיים', img: './assets/d20/desalination.jpg', wiki: 'Desalination', bg: '#0284c7' },
-      { emoji: '🎣', name: 'ציוד דיג מקצועי ומצית נצחי', tag: 'אוכל', img: './assets/d20/fishing_rod.jpg', wiki: 'Fishing_rod', bg: '#0f766e' },
-      { emoji: '📶', name: 'Starlink + טלפון סולארי', tag: 'שפיות', img: './assets/d20/starlink.jpg', wiki: 'Starlink', bg: '#1e3a8a' },
-      { emoji: '🚤', name: 'סירת מנוע לסיבובים באי', tag: 'כיף', img: './assets/d20/motorboat.jpg', wiki: 'Motorboat', bg: '#0369a1' },
-      { emoji: '🐶', name: 'כלב נאמן וחכם', tag: 'חברה', img: './assets/d20/dog.jpg', wiki: 'Dog', bg: '#92400e' },
-      { emoji: '🥭', name: 'מטע מנגו וקוקוסים ליד הבקתה', tag: 'שפע', img: './assets/d20/coconut.jpg', wiki: 'Coconut', bg: '#15803d' },
-      { emoji: '🧰', name: 'ארגז כלים שלם וחבלים', tag: 'בנייה', img: './assets/d20/toolbox.jpg', wiki: 'Toolbox', bg: '#991b1b' },
-      { emoji: '📚', name: 'ספרייה דיגיטלית אינסופית', tag: 'תרבות', img: './assets/d20/e_reader.jpg', wiki: 'E-reader', bg: '#4c1d95' },
-      { emoji: '🤿', name: 'ציוד שנורקלינג וגלשן', tag: 'ים', img: './assets/d20/snorkeling.jpg', wiki: 'Snorkeling', bg: '#0284c7' },
-      { emoji: '🎸', name: 'גיטרה לערבים מול המדורה', tag: 'מוזיקה', img: './assets/d20/campfire.jpg', wiki: 'Campfire', bg: '#b45309' },
-      { emoji: '🏐', name: 'כדורעף וילסון לדבר איתו', tag: 'קלאסי 😂', img: './assets/d20/volleyball.jpg', wiki: 'Volleyball', bg: '#475569' },
-    ],
+    "id": "desert_island",
+    "name": "אי בודד לשנה שלמה",
+    "emoji": "🏝️",
+    "desc": "נתקעתם על אי טרופי — מה תקנו ב-$20 כדי לחיות כמו מלכים?",
+    "items": [
+      {
+        "emoji": "🛖",
+        "name": "בקתת עץ מפנקת עם ערסל",
+        "tag": "מגורים",
+        "img": "./assets/d20/bungalow.jpg",
+        "wiki": "Bungalow",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "💧",
+        "name": "מתקן התפלת מים סולארי",
+        "tag": "חיים",
+        "img": "./assets/d20/desalination.jpg",
+        "wiki": "Desalination",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🎣",
+        "name": "ציוד דיג מקצועי ומצית נצחי",
+        "tag": "אוכל",
+        "img": "./assets/d20/fishing_rod.jpg",
+        "wiki": "Fishing_rod",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "📶",
+        "name": "Starlink + טלפון סולארי",
+        "tag": "שפיות",
+        "img": "./assets/d20/starlink.jpg",
+        "wiki": "Starlink",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🚤",
+        "name": "סירת מנוע לסיבובים באי",
+        "tag": "כיף",
+        "img": "./assets/d20/motorboat.jpg",
+        "wiki": "Motorboat",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🐶",
+        "name": "כלב נאמן וחכם",
+        "tag": "חברה",
+        "img": "./assets/d20/dog.jpg",
+        "wiki": "Dog",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🥭",
+        "name": "מטע מנגו וקוקוסים ליד הבקתה",
+        "tag": "שפע",
+        "img": "./assets/d20/coconut.jpg",
+        "wiki": "Coconut",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🧰",
+        "name": "ארגז כלים שלם וחבלים",
+        "tag": "בנייה",
+        "img": "./assets/d20/toolbox.jpg",
+        "wiki": "Toolbox",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "📚",
+        "name": "ספרייה דיגיטלית אינסופית",
+        "tag": "תרבות",
+        "img": "./assets/d20/e_reader.jpg",
+        "wiki": "E-reader",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🤿",
+        "name": "ציוד שנורקלינג וגלשן",
+        "tag": "ים",
+        "img": "./assets/d20/snorkeling.jpg",
+        "wiki": "Snorkeling",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🎸",
+        "name": "גיטרה לערבים מול המדורה",
+        "tag": "מוזיקה",
+        "img": "./assets/d20/campfire.jpg",
+        "wiki": "Campfire",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🏐",
+        "name": "כדורעף וילסון לדבר איתו",
+        "tag": "קלאסי 😂",
+        "img": "./assets/d20/volleyball.jpg",
+        "wiki": "Volleyball",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🏄",
+        "name": "גלשן גלים מקצועי",
+        "tag": "אדרנלין",
+        "img": "./assets/d20/surfboard.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🛶",
+        "name": "קיאק זוגי לחקור מפרצים",
+        "tag": "הרפתקה",
+        "img": "./assets/d20/kayak.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🥭",
+        "name": "מטע מנגו ואננס טרי כל השנה",
+        "tag": "מתוק",
+        "img": "./assets/d20/mango_tree.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🎲",
+        "name": "שש-בש, שחמט וקלפים לערבים",
+        "tag": "בידור",
+        "img": "./assets/d20/backgammon.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🔪",
+        "name": "אולר שוויצרי וגרזן איכותי",
+        "tag": "חובה",
+        "img": "./assets/d20/swiss_knife.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🥥",
+        "name": "בר קוקוסים ומיצים טרופיים",
+        "tag": "גן עדן",
+        "img": "./assets/d20/coconut_drink.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🪵",
+        "name": "רפסודה חזקה למקרה שרוצים לברוח",
+        "tag": "גיבוי",
+        "img": "./assets/d20/raft_wood.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🐠",
+        "name": "שונית אלמוגים פרטית מול החוף",
+        "tag": "נוף",
+        "img": "./assets/d20/coral_reef.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🐟",
+        "name": "רשת דיג וסירה קטנה",
+        "tag": "אוכל טרי",
+        "img": "./assets/d20/spear_fishing.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "☀️",
+        "name": "פאנלים סולאריים + מקרר שדה",
+        "tag": "חשמל",
+        "img": "./assets/d20/solar_panel.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "💧",
+        "name": "מסנן מים אישי לכל נחל",
+        "tag": "בטיחות",
+        "img": "./assets/d20/water_filter.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🩺",
+        "name": "ערכת עזרה ראשונה ותרופות מלאה",
+        "tag": "מציל חיים",
+        "img": "./assets/d20/first_aid_kit.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🌴",
+        "name": "ערסל זוגי בין שני דקלים",
+        "tag": "סטלבט",
+        "img": "./assets/d20/hammock.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🌳",
+        "name": "בית עץ עם תצפית על כל האי",
+        "tag": "מגורים",
+        "img": "./assets/d20/tree_house.jpg",
+        "bg": "#3f6212"
+      },
+      {
+        "emoji": "⛵",
+        "name": "מפרשית לשיט בשקיעה",
+        "tag": "חופש",
+        "img": "./assets/d20/sailboat.jpg",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🌊",
+        "name": "אופנוע ים + דלק לשנה",
+        "tag": "טירוף",
+        "img": "./assets/d20/jetski.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🍸",
+        "name": "בר טיקי על החוף עם קרח",
+        "tag": "חופשה",
+        "img": "./assets/d20/tiki_bar.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🔦",
+        "name": "פנס ראש סולארי חזק",
+        "tag": "לילה",
+        "img": "./assets/d20/flashlight.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🧭",
+        "name": "מצפן ומשקפת לאוניות באופק",
+        "tag": "חילוץ",
+        "img": "./assets/d20/binoculars.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🧨",
+        "name": "אקדח נורים לחילוץ חירום",
+        "tag": "חירום",
+        "img": "./assets/d20/flare_gun.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🛌",
+        "name": "מזרן אורטופדי ושק שינה מפנק",
+        "tag": "שינה",
+        "img": "./assets/d20/sleeping_bag.jpg",
+        "bg": "#166534"
+      },
+      {
+        "emoji": "🔊",
+        "name": "רמקול בלוטות׳ עמיד למים",
+        "tag": "מוזיקה",
+        "img": "./assets/d20/loudspeaker.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "☕",
+        "name": "אספקת קפה שחור לשנה שלמה",
+        "tag": "שפיות",
+        "img": "./assets/pg/instant_coffee.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🍉",
+        "name": "גינת ירק ואבטיחים מתוקים",
+        "tag": "חקלאות",
+        "img": "./assets/d20/watermelon.jpg",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🦜",
+        "name": "תוכי מדבר שלא סותם את הפה",
+        "tag": "חברה 😂",
+        "img": "./assets/d20/parrot.jpg",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🐱",
+        "name": "חתול חמוד שצד עכברים באי",
+        "tag": "חבר",
+        "img": "./assets/d20/cat_persian.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "⛺",
+        "name": "אוהל עמיד לגשם ורוחות",
+        "tag": "מחסה",
+        "img": "./assets/d20/tent.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🩴",
+        "name": "כפכפים, משקפי שמש וקרם הגנה",
+        "tag": "בסיס",
+        "img": "./assets/pg/rayban_sunglasses.jpg",
+        "bg": "#ca8a04"
+      }
+    ]
   },
   {
-    id: 'heist',
-    name: 'צוות שוד בנק (בית הנייר)',
-    emoji: '💰',
-    desc: 'גייסו עם $20 את הצוות שיפרוץ לכספת וייצא נקי!',
-    items: [
-      { emoji: '🧠', name: 'הפרופסור — המוח מאחורי הכול', tag: 'מנהיג', img: './assets/d20/chess.jpg', wiki: 'Chess', bg: '#1e293b' },
-      { emoji: '💻', name: 'האקרית על שמנטרלת מצלמות', tag: 'סייבר', img: './assets/d20/security_hacker.jpg', wiki: 'Security_hacker', bg: '#065f46' },
-      { emoji: '🏎️', name: 'נהג מילוט עם רכב ספורט', tag: 'בריחה', img: './assets/d20/sports_car.jpg', wiki: 'Sports_car', bg: '#991b1b' },
-      { emoji: '🔐', name: 'פורץ כספות ב-60 שניות', tag: 'מומחה', img: './assets/d20/bank_vault.jpg', wiki: 'Bank_vault', bg: '#475569' },
-      { emoji: '🚁', name: 'מסוק מילוט על הגג', tag: 'אקזיט', img: './assets/d20/helicopter.jpg', wiki: 'Helicopter', bg: '#1d4ed8' },
-      { emoji: '🎭', name: 'מאסטר תחפושות ומסמכים', tag: 'הסוואה', img: './assets/d20/mask.jpg', wiki: 'Mask', bg: '#6d28d9' },
-      { emoji: '🕵️', name: 'חפרפרת בתוך הבנק', tag: 'מידע פנים', img: './assets/d20/espionage.jpg', wiki: 'Espionage', bg: '#334155' },
-      { emoji: '⚖️', name: 'עורך דין פלילי מספר 1', tag: 'גיבוי', img: './assets/d20/gavel.jpg', wiki: 'Gavel', bg: '#78350f' },
-      { emoji: '🧨', name: 'מומחה לייזרים וחומרי נפץ', tag: 'אקשן', img: './assets/d20/laser.jpg', wiki: 'Laser', bg: '#b91c1c' },
-      { emoji: '💎', name: 'תיקי ענק למזומן וזהב', tag: 'ציוד', img: './assets/d20/gold_bar.jpg', wiki: 'Gold_bar', bg: '#ca8a04' },
-      { emoji: '🗺️', name: 'שרטוטים מלאים של הבנק', tag: 'תכנון', img: './assets/d20/blueprint.jpg', wiki: 'Blueprint', bg: '#0369a1' },
-      { emoji: '🤡', name: 'חבר שצועק "יהיה בסדר!"', tag: 'סכנה 😂', img: './assets/d20/clown.jpg', wiki: 'Clown', bg: '#be123c' },
-    ],
+    "id": "heist",
+    "name": "צוות שוד בנק (בית הנייר)",
+    "emoji": "💰",
+    "desc": "גייסו עם $20 את הצוות שיפרוץ לכספת וייצא נקי!",
+    "items": [
+      {
+        "emoji": "🧠",
+        "name": "הפרופסור — המוח מאחורי הכול",
+        "tag": "מנהיג",
+        "img": "./assets/d20/chess.jpg",
+        "wiki": "Chess",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "💻",
+        "name": "האקרית על שמנטרלת מצלמות",
+        "tag": "סייבר",
+        "img": "./assets/d20/security_hacker.jpg",
+        "wiki": "Security_hacker",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "🏎️",
+        "name": "נהג מילוט עם רכב ספורט",
+        "tag": "בריחה",
+        "img": "./assets/d20/sports_car.jpg",
+        "wiki": "Sports_car",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🔐",
+        "name": "פורץ כספות ב-60 שניות",
+        "tag": "מומחה",
+        "img": "./assets/d20/bank_vault.jpg",
+        "wiki": "Bank_vault",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🚁",
+        "name": "מסוק מילוט על הגג",
+        "tag": "אקזיט",
+        "img": "./assets/d20/helicopter.jpg",
+        "wiki": "Helicopter",
+        "bg": "#1d4ed8"
+      },
+      {
+        "emoji": "🎭",
+        "name": "מאסטר תחפושות ומסמכים",
+        "tag": "הסוואה",
+        "img": "./assets/d20/mask.jpg",
+        "wiki": "Mask",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🕵️",
+        "name": "חפרפרת בתוך הבנק",
+        "tag": "מידע פנים",
+        "img": "./assets/d20/espionage.jpg",
+        "wiki": "Espionage",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "⚖️",
+        "name": "עורך דין פלילי מספר 1",
+        "tag": "גיבוי",
+        "img": "./assets/d20/gavel.jpg",
+        "wiki": "Gavel",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🧨",
+        "name": "מומחה לייזרים וחומרי נפץ",
+        "tag": "אקשן",
+        "img": "./assets/d20/laser.jpg",
+        "wiki": "Laser",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "💎",
+        "name": "תיקי ענק למזומן וזהב",
+        "tag": "ציוד",
+        "img": "./assets/d20/gold_bar.jpg",
+        "wiki": "Gold_bar",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🗺️",
+        "name": "שרטוטים מלאים של הבנק",
+        "tag": "תכנון",
+        "img": "./assets/d20/blueprint.jpg",
+        "wiki": "Blueprint",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🤡",
+        "name": "חבר שצועק \"יהיה בסדר!\"",
+        "tag": "סכנה 😂",
+        "img": "./assets/d20/clown.jpg",
+        "wiki": "Clown",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🚢",
+        "name": "צוללת זעירה למילוט תת-ימי",
+        "tag": "גאוני!",
+        "img": "./assets/d20/submarine.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🕳️",
+        "name": "מכונת חפירת מנהרות ישר לכספת",
+        "tag": "אושן 11",
+        "img": "./assets/d20/tunnel_drill.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🚤",
+        "name": "סירת מרוץ מהירה לבריחה בים",
+        "tag": "אקזיט",
+        "img": "./assets/d20/speedboat.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🔐",
+        "name": "מקדח יהלום וכספית לפריצת כספות",
+        "tag": "ציוד",
+        "img": "./assets/d20/safe_box.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "💵",
+        "name": "מזוודות מזומן + דרכונים חדשים",
+        "tag": "היעלמות",
+        "img": "./assets/d20/money_stack.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🗝️",
+        "name": "סט כלי פריצת מנעולים שקטים",
+        "tag": "התגנבות",
+        "img": "./assets/d20/lockpick.jpg",
+        "bg": "#52525b"
+      },
+      {
+        "emoji": "💨",
+        "name": "רימוני עשן צבעוניים להסחה",
+        "tag": "טקטי",
+        "img": "./assets/d20/smoke_grenade.jpg",
+        "bg": "#6d28d9"
+      },
+      {
+        "emoji": "🚀",
+        "name": "חליפת ג׳טפק למילוט מהגג",
+        "tag": "סרט אקשן",
+        "img": "./assets/d20/jetpack.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🪢",
+        "name": "אמן סנפלינג ואקרובטיקה בלייזרים",
+        "tag": "משימה בלתי אפשרית",
+        "img": "./assets/d20/zipline_heist.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🎧",
+        "name": "אוזניות קשר מוצפנות לכל הצוות",
+        "tag": "תקשורת",
+        "img": "./assets/d20/radio_earpiece.jpg",
+        "bg": "#0f766e"
+      },
+      {
+        "emoji": "⌚",
+        "name": "שעון סנכרון מדויק לשנייה",
+        "tag": "תזמון",
+        "img": "./assets/d20/compass_watch.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🚐",
+        "name": "משאית ברינקס מזויפת להובלה",
+        "tag": "תחפושת",
+        "img": "./assets/d20/armored_truck.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🕶️",
+        "name": "משקפי ראיית לילה לחושך מוחלט",
+        "tag": "לילה",
+        "img": "./assets/d20/night_vision_device.jpg",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "🛸",
+        "name": "רחפן שקט לסיור ומעקב משטרה",
+        "tag": "מודיעין",
+        "img": "./assets/d20/unmanned_aerial_vehicle.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🛩️",
+        "name": "מטוס פרטי מחכה על המסלול",
+        "tag": "אקזיט VIP",
+        "img": "./assets/d20/private_jet.jpg",
+        "bg": "#1e3a8a"
+      },
+      {
+        "emoji": "🏎️",
+        "name": "פרארי אדומה להטעיית ניידות",
+        "tag": "הסחה",
+        "img": "./assets/d20/ferrari.jpg",
+        "bg": "#b91c1c"
+      },
+      {
+        "emoji": "🏍️",
+        "name": "אופנוע דוקאטי לסמטאות צרות",
+        "tag": "מהיר",
+        "img": "./assets/d20/ducati_panigale_v4.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🛂",
+        "name": "זייפן דרכונים וזהויות בדויות",
+        "tag": "חופש",
+        "img": "./assets/pg/israeli_passport.jpg",
+        "bg": "#1e40af"
+      },
+      {
+        "emoji": "🚔",
+        "name": "משבש תדרים שמנתק קשר משטרה",
+        "tag": "סייבר",
+        "img": "./assets/pg/police_fine.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🎩",
+        "name": "אמן אשליות שמסיח את המאבטחים",
+        "tag": "טריק",
+        "img": "./assets/d20/magic_show.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "💻",
+        "name": "לפטופ עם קוד פריצה ב-10 שניות",
+        "tag": "האקינג",
+        "img": "./assets/pg/ai_laptop.jpg",
+        "bg": "#065f46"
+      },
+      {
+        "emoji": "🔦",
+        "name": "פנס UV לגילוי קרני לייזר",
+        "tag": "חכם",
+        "img": "./assets/d20/flashlight.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🏰",
+        "name": "בית מסתור סודי מחוץ לעיר",
+        "tag": "מקלט",
+        "img": "./assets/d20/bunker.jpg",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "💎",
+        "name": "מומחה להערכת יהלומים וזהב",
+        "tag": "כסף גדול",
+        "img": "./assets/d20/diamond.jpg",
+        "bg": "#0284c7"
+      },
+      {
+        "emoji": "🔭",
+        "name": "תצפיתן על הבניין ממול",
+        "tag": "גיבוי",
+        "img": "./assets/d20/binoculars.jpg",
+        "bg": "#334155"
+      },
+      {
+        "emoji": "🏝️",
+        "name": "אי טרופי ללא הסכם הסגרה",
+        "tag": "סוף טוב",
+        "img": "./assets/d20/maldives.jpg",
+        "bg": "#0369a1"
+      },
+      {
+        "emoji": "🚘",
+        "name": "לימוזינה שיוצאים בה כמו דיפלומטים",
+        "tag": "קלאס",
+        "img": "./assets/d20/limousine.jpg",
+        "bg": "#1e293b"
+      },
+      {
+        "emoji": "🔋",
+        "name": "גנרטור נייד לניתוק החשמל בבנק",
+        "tag": "האפלה",
+        "img": "./assets/pg/power_bank.jpg",
+        "bg": "#92400e"
+      }
+    ]
   },
   {
-    id: 'desserts_table',
-    name: 'שולחן הקינוחים המושחת (ספיישל אור טולדנו)',
-    emoji: '🍪',
-    desc: 'תקציב $20 בלבד בקונדיטוריית החלומות — בנו את מגש הקינוחים הכי מושחת בארץ!',
-    items: [
-      { emoji: '🥐', name: 'קרואסון פיסטוק מפוצץ קרם', tag: 'ויראלי 🔥', img: './assets/d20/pistachio_croissant.jpg', wiki: 'Croissant', bg: '#15803d' },
-      { emoji: '🍪', name: 'עוגיית שוקולד צ׳יפס נימוחה חמה', tag: 'מושחת', img: './assets/d20/choc_chip_cookie.jpg', wiki: 'Chocolate_chip_cookie', bg: '#78350f' },
-      { emoji: '🧀', name: 'עוגת גבינה באסקית שרופה', tag: 'חובה!', img: './assets/d20/basque_cheesecake.jpg', wiki: 'Cheesecake', bg: '#92400e' },
-      { emoji: '🍮', name: 'סופלה שוקולד חם ונמס', tag: 'קלאסיקה', img: './assets/d20/souffle.jpg', wiki: 'Chocolate_cake', bg: '#451a03' },
-      { emoji: '🍯', name: 'כנאפה חמה עם פיסטוק וגלידה', tag: 'ישראלי 🇮🇱', img: './assets/d20/knafeh.jpg', wiki: 'Knafeh', bg: '#b45309' },
-      { emoji: '☕', name: 'טירמיסו איטלקי אמיתי', tag: 'יוקרה', img: './assets/d20/tiramisu.jpg', wiki: 'Tiramisu', bg: '#713f12' },
-      { emoji: '🧇', name: 'וופל בלגי עם גלידה ונוטלה', tag: 'מפוצץ', img: './assets/d20/belgian_waffle.jpg', wiki: 'Belgian_waffle', bg: '#9a3412' },
-      { emoji: '🥨', name: 'צ׳ורוס חם עם מטבל שוקולד', tag: 'פריך', img: './assets/d20/churros.jpg', wiki: 'Churro', bg: '#7c2d12' },
-      { emoji: '🌀', name: 'סינבון קינמון חם ומזוגג', tag: 'ממכר', img: './assets/d20/cinnamon_roll.jpg', wiki: 'Cinnamon_roll', bg: '#a16207' },
-      { emoji: '🔥', name: 'קרם ברולה עם קרמל פריך', tag: 'שף', img: './assets/d20/creme_brulee.jpg', wiki: 'Crème_brûlée', bg: '#b45309' },
-      { emoji: '🍫', name: 'פחזניות קרם פטיסייר ושוקולד', tag: 'צרפתי', img: './assets/d20/profiteroles.jpg', wiki: 'Profiterole', bg: '#581c87' },
-      { emoji: '🍨', name: 'גביע גלידת פיסטוק ושוקולד', tag: 'מרענן', img: './assets/d20/gelato_sundae.jpg', wiki: 'Gelato', bg: '#047857' },
-      { emoji: '🍩', name: 'סופגניית בריוש ריבת חלב', tag: 'חלום', img: './assets/d20/glazed_donut.jpg', wiki: 'Sufganiyah', bg: '#be185d' },
-      { emoji: '🍘', name: 'פריכית אורז יבשה בלי כלום', tag: 'דיאטה 😂', img: './assets/d20/rice_cake.jpg', wiki: 'Puffed_rice_cakes', bg: '#475569' },
-    ],
-  },
+    "id": "desserts_table",
+    "name": "שולחן הקינוחים המושחת (ספיישל אור טולדנו)",
+    "emoji": "🍪",
+    "desc": "תקציב $20 בלבד בקונדיטוריית החלומות — בנו את מגש הקינוחים הכי מושחת בארץ!",
+    "items": [
+      {
+        "emoji": "🥐",
+        "name": "קרואסון פיסטוק מפוצץ קרם",
+        "tag": "ויראלי 🔥",
+        "img": "./assets/d20/pistachio_croissant.jpg",
+        "wiki": "Croissant",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🍪",
+        "name": "עוגיית שוקולד צ׳יפס נימוחה חמה",
+        "tag": "מושחת",
+        "img": "./assets/d20/choc_chip_cookie.jpg",
+        "wiki": "Chocolate_chip_cookie",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🧀",
+        "name": "עוגת גבינה באסקית שרופה",
+        "tag": "חובה!",
+        "img": "./assets/d20/basque_cheesecake.jpg",
+        "wiki": "Cheesecake",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🍮",
+        "name": "סופלה שוקולד חם ונמס",
+        "tag": "קלאסיקה",
+        "img": "./assets/d20/souffle.jpg",
+        "wiki": "Chocolate_cake",
+        "bg": "#451a03"
+      },
+      {
+        "emoji": "🍯",
+        "name": "כנאפה חמה עם פיסטוק וגלידה",
+        "tag": "ישראלי 🇮🇱",
+        "img": "./assets/d20/knafeh.jpg",
+        "wiki": "Knafeh",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "☕",
+        "name": "טירמיסו איטלקי אמיתי",
+        "tag": "יוקרה",
+        "img": "./assets/d20/tiramisu.jpg",
+        "wiki": "Tiramisu",
+        "bg": "#713f12"
+      },
+      {
+        "emoji": "🧇",
+        "name": "וופל בלגי עם גלידה ונוטלה",
+        "tag": "מפוצץ",
+        "img": "./assets/d20/belgian_waffle.jpg",
+        "wiki": "Belgian_waffle",
+        "bg": "#9a3412"
+      },
+      {
+        "emoji": "🥨",
+        "name": "צ׳ורוס חם עם מטבל שוקולד",
+        "tag": "פריך",
+        "img": "./assets/d20/churros.jpg",
+        "wiki": "Churro",
+        "bg": "#7c2d12"
+      },
+      {
+        "emoji": "🌀",
+        "name": "סינבון קינמון חם ומזוגג",
+        "tag": "ממכר",
+        "img": "./assets/d20/cinnamon_roll.jpg",
+        "wiki": "Cinnamon_roll",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🔥",
+        "name": "קרם ברולה עם קרמל פריך",
+        "tag": "שף",
+        "img": "./assets/d20/creme_brulee.jpg",
+        "wiki": "Crème_brûlée",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍫",
+        "name": "פחזניות קרם פטיסייר ושוקולד",
+        "tag": "צרפתי",
+        "img": "./assets/d20/profiteroles.jpg",
+        "wiki": "Profiterole",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🍨",
+        "name": "גביע גלידת פיסטוק ושוקולד",
+        "tag": "מרענן",
+        "img": "./assets/d20/gelato_sundae.jpg",
+        "wiki": "Gelato",
+        "bg": "#047857"
+      },
+      {
+        "emoji": "🍩",
+        "name": "סופגניית בריוש ריבת חלב",
+        "tag": "חלום",
+        "img": "./assets/d20/glazed_donut.jpg",
+        "wiki": "Sufganiyah",
+        "bg": "#be185d"
+      },
+      {
+        "emoji": "🍘",
+        "name": "פריכית אורז יבשה בלי כלום",
+        "tag": "דיאטה 😂",
+        "img": "./assets/d20/rice_cake.jpg",
+        "wiki": "Puffed_rice_cakes",
+        "bg": "#475569"
+      },
+      {
+        "emoji": "🍫",
+        "name": "בראוניז פאדג׳ שוקולד מריר",
+        "tag": "עשיר",
+        "img": "./assets/d20/brownie.jpg",
+        "bg": "#451a03"
+      },
+      {
+        "emoji": "🥞",
+        "name": "מגדל פנקייקים אמריקאי עם מייפל",
+        "tag": "בוקר חלום",
+        "img": "./assets/d20/pancakes.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🍬",
+        "name": "מארז מקרונים צרפתיים צבעוניים",
+        "tag": "שיק פריזאי",
+        "img": "./assets/d20/macaron.jpg",
+        "bg": "#be185d"
+      },
+      {
+        "emoji": "🍯",
+        "name": "מגש בקלאווה חמה עם פיסטוק",
+        "tag": "מזרחי",
+        "img": "./assets/d20/baklava.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🍋",
+        "name": "טארט לימון מרנג חרוך",
+        "tag": "חמוץ-מתוק",
+        "img": "./assets/d20/lemon_tart.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🥧",
+        "name": "פאי תפוחים חם עם גלידת וניל",
+        "tag": "מנחם",
+        "img": "./assets/d20/apple_pie.jpg",
+        "bg": "#92400e"
+      },
+      {
+        "emoji": "🌹",
+        "name": "מלבי קר עם סירופ ורדים ובוטנים",
+        "tag": "ישראלי 🇮🇱",
+        "img": "./assets/d20/malabi.jpg",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "🥤",
+        "name": "מילקשייק אוראו ושוקולד מושחת",
+        "tag": "קפוא",
+        "img": "./assets/d20/milkshake.jpg",
+        "bg": "#4c1d95"
+      },
+      {
+        "emoji": "🍓",
+        "name": "פונדו שוקולד עם תותים ומרשמלו",
+        "tag": "חגיגה",
+        "img": "./assets/d20/fondue.jpg",
+        "bg": "#7f1d1d"
+      },
+      {
+        "emoji": "🫐",
+        "name": "פבלובה מרנג עם קצפת ופירות יער",
+        "tag": "אוורירי",
+        "img": "./assets/d20/pavlova.jpg",
+        "bg": "#9f1239"
+      },
+      {
+        "emoji": "🥖",
+        "name": "אקלר שוקולד צרפתי מפוצץ קרם",
+        "tag": "פטיסרי",
+        "img": "./assets/d20/eclair.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🍫",
+        "name": "מארז קרמבו וניל ומוקה ישראלי",
+        "tag": "חורף 🇮🇱",
+        "img": "./assets/d20/krembo.jpg",
+        "bg": "#581c87"
+      },
+      {
+        "emoji": "🍰",
+        "name": "עוגת תותים וקצפת קלאסית",
+        "tag": "חגיגי",
+        "img": "./assets/d20/strawberry_cake.jpg",
+        "bg": "#be123c"
+      },
+      {
+        "emoji": "❤️",
+        "name": "עוגת רד ולווט עם קרם גבינה",
+        "tag": "אמריקאי",
+        "img": "./assets/d20/red_velvet.jpg",
+        "bg": "#991b1b"
+      },
+      {
+        "emoji": "🥕",
+        "name": "עוגת גזר עסיסית עם אגוזים",
+        "tag": "מפתיע",
+        "img": "./assets/d20/carrot_cake.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "🥞",
+        "name": "קרפ צרפתי דק עם נוטלה ובננה",
+        "tag": "רחוב אש",
+        "img": "./assets/d20/crepe_nutella.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🍰",
+        "name": "מילפיי (עוגת נפוליאון) פריך",
+        "tag": "קלאס",
+        "img": "./assets/d20/mille_feuille.jpg",
+        "bg": "#a16207"
+      },
+      {
+        "emoji": "🇮🇹",
+        "name": "קנולי סיציליאני עם ריקוטה ופיסטוק",
+        "tag": "איטלקי",
+        "img": "./assets/d20/cannoli.jpg",
+        "bg": "#15803d"
+      },
+      {
+        "emoji": "🍮",
+        "name": "פנה קוטה איטלקית עם רוטב פירות יער",
+        "tag": "עדין",
+        "img": "./assets/d20/panna_cotta.jpg",
+        "bg": "#9f1239"
+      },
+      {
+        "emoji": "🥐",
+        "name": "קילו רוגלך שוקולד חמים ממאפייה",
+        "tag": "שוק מחנה יהודה!",
+        "img": "./assets/d20/rugelach.jpg",
+        "bg": "#451a03"
+      },
+      {
+        "emoji": "🍞",
+        "name": "עוגת שמרים בבקא שוקולד נוזלי",
+        "tag": "בית",
+        "img": "./assets/d20/babka.jpg",
+        "bg": "#78350f"
+      },
+      {
+        "emoji": "🍩",
+        "name": "ספינג׳ מרוקאי חם טבול בסוכר",
+        "tag": "חנוכה 🔥",
+        "img": "./assets/d20/sfenj.jpg",
+        "bg": "#c2410c"
+      },
+      {
+        "emoji": "🥥",
+        "name": "אלפחורס נימוח עם ריבת חלב וקוקוס",
+        "tag": "דרום אמריקה",
+        "img": "./assets/d20/alfajores.jpg",
+        "bg": "#ca8a04"
+      },
+      {
+        "emoji": "🍌",
+        "name": "בננה ספליט עם 3 כדורי גלידה",
+        "tag": "ענק",
+        "img": "./assets/d20/banana_split.jpg",
+        "bg": "#b45309"
+      },
+      {
+        "emoji": "☕",
+        "name": "אפוגטו — גלידת וניל עם אספרסו רותח",
+        "tag": "גאוני",
+        "img": "./assets/d20/affogato.jpg",
+        "bg": "#713f12"
+      },
+      {
+        "emoji": "🍪",
+        "name": "מגדל עוגיות אוראו ושוקולד",
+        "tag": "נשנוש",
+        "img": "./assets/d20/oreo_cookies.jpg",
+        "bg": "#1e293b"
+      }
+    ]
+  }
 ];

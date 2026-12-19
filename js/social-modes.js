@@ -514,6 +514,7 @@ export function createBlindRankController({
   let placed = [];
   let turnPlayerIdx = 0;
   let finished = false;
+  const usedByCat = {}; // מניעת חזרות בין סיבובים באותה קטגוריה!
 
   function pickCategory(forceRandom = false) {
     const chosen = forceRandom ? 'random' : state.settings.blindRankCategory || 'israeli_food';
@@ -523,6 +524,18 @@ export function createBlindRankController({
       return pool[Math.floor(Math.random() * pool.length)];
     }
     return BLIND_RANK_CATEGORIES.find((c) => c.id === chosen) || BLIND_RANK_CATEGORIES[0];
+  }
+
+  function drawFreshItemsForCat(cat, count) {
+    if (!usedByCat[cat.id]) usedByCat[cat.id] = new Set();
+    let unused = cat.items.filter((x) => !usedByCat[cat.id].has(x));
+    if (unused.length < count) {
+      usedByCat[cat.id].clear();
+      unused = [...cat.items];
+    }
+    const picked = shuffle(unused).slice(0, count);
+    picked.forEach((x) => usedByCat[cat.id].add(x));
+    return picked;
   }
 
   function getActiveRankerName() {
@@ -586,10 +599,8 @@ export function createBlindRankController({
 
   function startRound(forceRandomCat = false) {
     activeCat = pickCategory(forceRandomCat);
-    totalSlots = Number(state.settings.blindRankSize) === 10 ? 10 : 5;
-    const pool = shuffle(activeCat.items);
-    totalSlots = Math.min(totalSlots, pool.length);
-    queue = pool.slice(0, totalSlots);
+    totalSlots = Math.min(Number(state.settings.blindRankSize) === 10 ? 10 : 5, activeCat.items.length);
+    queue = drawFreshItemsForCat(activeCat, totalSlots);
     placed = Array(totalSlots).fill(null);
     currentIndex = 0;
     finished = false;
