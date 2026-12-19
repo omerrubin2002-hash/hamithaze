@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hamithaze-v13';
+const CACHE_NAME = 'hamithaze-v14';
 const MEDIA_CACHE = 'hamithaze-media-v2';
 
 const CORE_ASSETS = [
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './js/ai-pack.js',
   './js/nano-banana.js',
   './js/party-modes.js',
+  './js/social-modes.js',
   './js/qr.js',
   './js/room.js',
   './js/data/categories.js',
@@ -23,6 +24,7 @@ const CORE_ASSETS = [
   './js/data/locations.js',
   './js/data/questions.js',
   './js/data/party-games.js',
+  './js/data/social-games.js',
 ];
 
 const ALL_D20_IMAGES = [

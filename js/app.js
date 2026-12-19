@@ -6,6 +6,11 @@ import { BUILTIN_PAIRS } from './data/pairs.js';
 import { BUILTIN_LOCATIONS } from './data/locations.js';
 import { BUILTIN_QUESTIONS, QUESTION_CATEGORIES, DISCUSSION_PROMPTS } from './data/questions.js';
 import { WAVELENGTH_CATEGORIES, BOMB_CATEGORIES, DRAFT20_THEMES } from './data/party-games.js';
+import {
+  REVERSE_CATEGORIES,
+  BLIND_RANK_CATEGORIES,
+  PRICE_GUESS_CATEGORIES,
+} from './data/social-games.js';
 import { loadAppState, saveAppState, generateId } from './storage.js';
 import { feedback } from './feedback.js';
 import { LocalPassAndPlayTransport } from './transport.js';
@@ -32,6 +37,11 @@ import {
   createBombController,
   createDraft20Controller,
 } from './party-modes.js';
+import {
+  createReverseController,
+  createBlindRankController,
+  createPriceGuessController,
+} from './social-modes.js';
 import { generateQrSvg } from './qr.js';
 import { MultiPhoneRoomManager } from './room.js';
 
@@ -78,6 +88,9 @@ const screens = {
   bomb: $('screen-bomb'),
   draft20: $('screen-draft20'),
   guest: $('screen-guest'),
+  reverse: $('screen-reverse'),
+  blindrank: $('screen-blindrank'),
+  priceguess: $('screen-priceguess'),
 };
 
 const el = {
@@ -146,6 +159,16 @@ const el = {
   draft20ThemeGrid: $('draft20ThemeGrid'),
   draft20CapRow: $('draft20CapRow'),
   draft20CapGroup: $('draft20CapGroup'),
+  revCategoryRow: $('revCategoryRow'),
+  revCategoryOptions: $('revCategoryOptions'),
+  brCategoryRow: $('brCategoryRow'),
+  brCategoryGrid: $('brCategoryGrid'),
+  brSizeRow: $('brSizeRow'),
+  brSizeGroup: $('brSizeGroup'),
+  pgCategoryRow: $('pgCategoryRow'),
+  pgCategoryOptions: $('pgCategoryOptions'),
+  pgRoundsRow: $('pgRoundsRow'),
+  pgRoundsGroup: $('pgRoundsGroup'),
   btnStartGame: $('btnStartGame'),
 
   // Reveal
@@ -340,14 +363,22 @@ function switchScreen(name) {
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
 
-  if (name === 'discuss' || name === 'wavelength' || name === 'bomb' || name === 'draft20') {
+  if (
+    name === 'discuss' ||
+    name === 'wavelength' ||
+    name === 'bomb' ||
+    name === 'draft20' ||
+    name === 'reverse' ||
+    name === 'blindrank' ||
+    name === 'priceguess'
+  ) {
     acquireWakeLock();
   } else {
     releaseWakeLock();
   }
 
   const subtitles = {
-    lobby: '6 משחקי מסיבה בעברית',
+    lobby: '9 משחקי מסיבה בעברית',
     setup: 'הגדרות משחק',
     reveal: 'חשיפת קלפים אישית',
     discuss: 'דיון וחקירה',
@@ -357,9 +388,12 @@ function switchScreen(name) {
     wavelength: 'על הסקאלה — Wavelength',
     bomb: 'הפצצה — תפוח אדמה לוהט',
     draft20: 'משחק ה-20 דולר ($20 Draft)',
+    reverse: 'רוורס! — אתגר הילוך אחורי',
+    blindrank: 'דירוג עיוור (1–5 / 1–10)',
+    priceguess: 'כמה זה עולה בישראל? (₪)',
     guest: 'חדר מרובה טלפונים',
   };
-  el.topbarSubtitle.textContent = subtitles[name] || '6 משחקי מסיבה בעברית';
+  el.topbarSubtitle.textContent = subtitles[name] || '9 משחקי מסיבה בעברית';
 }
 
 async function acquireWakeLock() {
@@ -435,6 +469,9 @@ const GAME_LABELS = {
   draft20: '💵 משחק ה-20 דולר ($20)',
   wavelength: '🎯 על הסקאלה (Wavelength)',
   bomb: '💣 הפצצה!',
+  reverse: '🎙️ רוורס! (הילוך אחורי)',
+  blindrank: '🏆 דירוג עיוור (1–5 / 1–10)',
+  priceguess: '💰 כמה זה עולה בישראל? (₪)',
 };
 
 function getEffectivePlayers() {
@@ -449,10 +486,19 @@ function renderModeSelector() {
   el.setupActiveGamePill.textContent = GAME_LABELS[mode] || '🎭 המתחזה';
 
   const isUndercover = mode === 'undercover';
-  const isPartyQuick = mode === 'wavelength' || mode === 'bomb' || mode === 'draft20';
+  const isPartyQuick =
+    mode === 'wavelength' ||
+    mode === 'bomb' ||
+    mode === 'draft20' ||
+    mode === 'reverse' ||
+    mode === 'blindrank' ||
+    mode === 'priceguess';
   const isBomb = mode === 'bomb';
   const isWl = mode === 'wavelength';
   const isDraft20 = mode === 'draft20';
+  const isReverse = mode === 'reverse';
+  const isBlindRank = mode === 'blindrank';
+  const isPriceGuess = mode === 'priceguess';
   const isBlind = Boolean(state.settings.blindImpostor);
 
   el.playStyleCard.classList.toggle('hidden', isPartyQuick);
@@ -483,13 +529,22 @@ function renderModeSelector() {
   el.draft20ThemeRow.classList.toggle('hidden', !isDraft20);
   el.draft20ThemeGrid.classList.toggle('hidden', !isDraft20);
   el.draft20CapRow.classList.toggle('hidden', !isDraft20);
+  el.revCategoryRow.classList.toggle('hidden', !isReverse);
+  el.brCategoryRow.classList.toggle('hidden', !isBlindRank);
+  el.brCategoryGrid.classList.toggle('hidden', !isBlindRank);
+  el.brSizeRow.classList.toggle('hidden', !isBlindRank);
+  el.pgCategoryRow.classList.toggle('hidden', !isPriceGuess);
+  el.pgRoundsRow.classList.toggle('hidden', !isPriceGuess);
 
   renderBombOptions();
   renderWavelengthCategoryOptions();
   renderDraft20Options();
+  renderReverseOptions();
+  renderBlindRankOptions();
+  renderPriceGuessOptions();
 
   const effectivePlayers = getEffectivePlayers();
-  const minPlayers = isPartyQuick ? 2 : 3;
+  const minPlayers = isBlindRank ? 1 : isPartyQuick ? 2 : 3;
   el.btnStartGame.disabled =
     (playStyle === 'room' && !isPartyQuick && !roomMgr.isHost()) ||
     effectivePlayers.length < minPlayers;
@@ -559,6 +614,43 @@ function renderDraft20Options() {
 
   Array.from(el.draft20CapGroup.querySelectorAll('.seg-btn')).forEach((btn) => {
     btn.classList.toggle('active', Number(btn.dataset.dcap) === cap);
+  });
+}
+
+function renderReverseOptions() {
+  const active = state.settings.reverseCategory || 'all';
+  el.revCategoryOptions.innerHTML = REVERSE_CATEGORIES.map(
+    (c) =>
+      `<button type="button" class="pill-btn ${active === c.id ? 'active' : ''}" data-revcat="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
+  ).join('');
+}
+
+function renderBlindRankOptions() {
+  const chosen = state.settings.blindRankCategory || 'israeli_food';
+  const size = Number(state.settings.blindRankSize) === 10 ? 10 : 5;
+  const allCats = [{ id: 'random', name: 'קטגוריה אקראית', emoji: '🎲' }, ...BLIND_RANK_CATEGORIES];
+  el.brCategoryGrid.innerHTML = allCats
+    .map(
+      (c) =>
+        `<button type="button" class="cat-chip ${chosen === c.id ? 'selected' : ''}" data-brcat="${c.id}"><span>${c.emoji}</span><span>${escapeHtml(c.name)}</span></button>`
+    )
+    .join('');
+
+  Array.from(el.brSizeGroup.querySelectorAll('.seg-btn')).forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.brsize) === size);
+  });
+}
+
+function renderPriceGuessOptions() {
+  const active = state.settings.priceGuessCategory || 'all';
+  const rounds = Number(state.settings.priceGuessRounds) === 8 ? 8 : 5;
+  el.pgCategoryOptions.innerHTML = PRICE_GUESS_CATEGORIES.map(
+    (c) =>
+      `<button type="button" class="pill-btn ${active === c.id ? 'active' : ''}" data-pgcat="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
+  ).join('');
+
+  Array.from(el.pgRoundsGroup.querySelectorAll('.seg-btn')).forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.pgrounds) === rounds);
   });
 }
 
@@ -1720,6 +1812,9 @@ function bindEvents() {
     wavelengthCtrl.stop();
     bombCtrl.stop();
     draft20Ctrl.stop();
+    reverseCtrl.stop();
+    blindRankCtrl.stop();
+    priceGuessCtrl.stop();
     feedback.tap();
     switchScreen('lobby');
   });
@@ -2196,7 +2291,55 @@ function bindEvents() {
     renderDraft20Options();
   });
 
-  // Start Game (dispatches all 6 game modes)
+  // Reverse Voice category options
+  el.revCategoryOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-revcat]');
+    if (!btn) return;
+    state.settings.reverseCategory = btn.dataset.revcat;
+    persist();
+    feedback.tap();
+    renderReverseOptions();
+  });
+
+  // Blind Ranking category & size options
+  el.brCategoryGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-brcat]');
+    if (!btn) return;
+    state.settings.blindRankCategory = btn.dataset.brcat;
+    persist();
+    feedback.tap();
+    renderBlindRankOptions();
+  });
+
+  el.brSizeGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-brsize]');
+    if (!btn) return;
+    state.settings.blindRankSize = Number(btn.dataset.brsize);
+    persist();
+    feedback.tap();
+    renderBlindRankOptions();
+  });
+
+  // Price Guess category & rounds options
+  el.pgCategoryOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pgcat]');
+    if (!btn) return;
+    state.settings.priceGuessCategory = btn.dataset.pgcat;
+    persist();
+    feedback.tap();
+    renderPriceGuessOptions();
+  });
+
+  el.pgRoundsGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pgrounds]');
+    if (!btn) return;
+    state.settings.priceGuessRounds = Number(btn.dataset.pgrounds);
+    persist();
+    feedback.tap();
+    renderPriceGuessOptions();
+  });
+
+  // Start Game (dispatches all 9 game modes)
   el.btnStartGame.addEventListener('click', () => {
     const mode = state.settings.mode;
     if (mode === 'wavelength') {
@@ -2227,6 +2370,36 @@ function bindEvents() {
       }
       feedback.nextPlayer();
       draft20Ctrl.start();
+      return;
+    }
+    if (mode === 'reverse') {
+      if (state.players.length < 2) {
+        feedback.error();
+        showToast('צריך לפחות 2 שחקנים למשחק רוורס!');
+        return;
+      }
+      feedback.nextPlayer();
+      reverseCtrl.start();
+      return;
+    }
+    if (mode === 'blindrank') {
+      if (state.players.length < 1) {
+        feedback.error();
+        showToast('הוסיפו לפחות שחקן 1 לדירוג עיוור!');
+        return;
+      }
+      feedback.nextPlayer();
+      blindRankCtrl.start();
+      return;
+    }
+    if (mode === 'priceguess') {
+      if (state.players.length < 2) {
+        feedback.error();
+        showToast('צריך לפחות 2 שחקנים למשחק כמה זה עולה!');
+        return;
+      }
+      feedback.nextPlayer();
+      priceGuessCtrl.start();
       return;
     }
     startNewRound();
@@ -2868,6 +3041,34 @@ const bombCtrl = createBombController({
 });
 
 const draft20Ctrl = createDraft20Controller({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  escapeHtml,
+  launchConfetti,
+  onExit: exitPartyModeToSetup,
+});
+
+const reverseCtrl = createReverseController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  launchConfetti,
+  onExit: exitPartyModeToSetup,
+});
+
+const blindRankCtrl = createBlindRankController({
+  state,
+  switchScreen,
+  showToast,
+  escapeHtml,
+  launchConfetti,
+  onExit: exitPartyModeToSetup,
+});
+
+const priceGuessCtrl = createPriceGuessController({
   state,
   persist,
   switchScreen,
