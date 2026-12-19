@@ -97,10 +97,10 @@
           <button type="button" class="lobby-card lc-emerald lobby-card-wide" data-pick-game="draft20">
             <div class="lc-top">
               <span class="lc-emoji">💵</span>
-              <span class="badge badge-new">175 תמונות HD 📸</span>
+              <span class="badge badge-new">14 נושאים · 189 תמונות HD 📸</span>
             </div>
             <div class="lc-title">משחק ה-20 דולר ($20 Draft)</div>
-            <div class="lc-desc">13 נושאים (החצר, ארוחת ערב, כדורגל, זומבים...) — בונים הרכב ב-$20 + אופציה ל-Nano Banana 3!</div>
+            <div class="lc-desc">כולל ספיישל 🍪 שולחן הקינוחים המושחת, החצר, ארוחת ערב, כדורגל ועוד — ב-$20!</div>
           </button>
 
           <button type="button" class="lobby-card lc-amber" data-pick-game="wavelength">
@@ -124,31 +124,40 @@
 
         <div class="lobby-section-title">📱 אתגרים ויראליים (סטייל טיקטוק ורילס)</div>
         <div class="lobby-grid">
-          <button type="button" class="lobby-card lc-indigo lobby-card-wide" data-pick-game="reverse">
+          <button type="button" class="lobby-card lc-indigo" data-pick-game="telepathy">
             <div class="lc-top">
-              <span class="lc-emoji">🎙️</span>
-              <span class="badge badge-new">חדש 🔥 · 100% אופליין</span>
+              <span class="lc-emoji">🧠</span>
+              <span class="badge badge-new">חדש 🔥</span>
             </div>
-            <div class="lc-title">רוורס! (אתגר הילוך אחורי)</div>
-            <div class="lc-desc">מקליטים משפט בעברית → הטלפון הופך אותו אחורה → המנחש מחקה את הג׳יבריש והופכים בחזרה 😂</div>
+            <div class="lc-title">טלפתיה!</div>
+            <div class="lc-desc">3-2-1 אומרים אותה מילה! כולל מצב חיבור מילים</div>
+          </button>
+
+          <button type="button" class="lobby-card lc-amber" data-pick-game="fivesec">
+            <div class="lc-top">
+              <span class="lc-emoji">⚡</span>
+              <span class="badge badge-new">חדש 🔥</span>
+            </div>
+            <div class="lc-title">5 שניות!</div>
+            <div class="lc-desc">120 אתגרים · תנו 3 תשובות לפני הבאזר</div>
           </button>
 
           <button type="button" class="lobby-card lc-gold" data-pick-game="blindrank">
             <div class="lc-top">
               <span class="lc-emoji">🏆</span>
-              <span class="badge badge-new">חדש 🔥</span>
+              <span class="lc-meta">16 קטגוריות</span>
             </div>
             <div class="lc-title">דירוג עיוור</div>
-            <div class="lc-desc">1–5 או 1–10 בלי לדעת מה הבא · 12 קטגוריות ישראליות</div>
+            <div class="lc-desc">1–5 או 1–10 בלי לדעת מה הבא · אי אפשר להזיז!</div>
           </button>
 
           <button type="button" class="lobby-card lc-teal" data-pick-game="priceguess">
             <div class="lc-top">
               <span class="lc-emoji">💰</span>
-              <span class="badge badge-new">חדש 🔥</span>
+              <span class="badge badge-new">60 תמונות HD 📸</span>
             </div>
             <div class="lc-title">כמה זה עולה?</div>
-            <div class="lc-desc">ניחוש מחירים ב-₪ · אוכל, קניות וקנסות בארץ</div>
+            <div class="lc-desc">מחירים אמיתיים ב-₪ + תמונות מוצר ומחירון 2026</div>
           </button>
         </div>
       </section>
@@ -358,18 +367,38 @@
             </div>
           </div>
 
-          <div class="setting-row hidden" id="revCategoryRow">
+          <div class="setting-row hidden" id="telCategoryRow">
             <div class="setting-info">
-              <div class="setting-label">סוג משפטים לרוורס 🎙️</div>
-              <div class="setting-sub">85 מילים, סלנג ישראלי ושורות משירים + משפט חופשי</div>
+              <div class="setting-label">קטגוריית טלפתיה 🧠</div>
+              <div class="setting-sub">100 פרומפטים ישראליים — או מצב חיבור למילה אחת</div>
             </div>
-            <div class="timer-pills" id="revCategoryOptions" role="group" aria-label="קטגוריית רוורס"></div>
+            <div class="timer-pills" id="telCategoryOptions" role="group" aria-label="קטגוריית טלפתיה"></div>
+          </div>
+
+          <div class="setting-row hidden" id="f5CategoryRow">
+            <div class="setting-info">
+              <div class="setting-label">קטגוריית אתגרי 5 שניות ⚡</div>
+              <div class="setting-sub">120 אתגרי "תן 3..." ישראליים</div>
+            </div>
+            <div class="timer-pills" id="f5CategoryOptions" role="group" aria-label="קטגוריית 5 שניות"></div>
+          </div>
+
+          <div class="setting-row hidden" id="f5DurationRow">
+            <div class="setting-info">
+              <div class="setting-label">זמן לכל שאלה ⏱️</div>
+              <div class="setting-sub">5 שנ׳ לטירוף · 7 או 10 שנ׳ קליל יותר</div>
+            </div>
+            <div class="segmented" id="f5DurationGroup" role="group" aria-label="זמן אתגר">
+              <button type="button" class="seg-btn active" data-f5dur="5">5 שנ׳</button>
+              <button type="button" class="seg-btn" data-f5dur="7">7 שנ׳</button>
+              <button type="button" class="seg-btn" data-f5dur="10">10 שנ׳</button>
+            </div>
           </div>
 
           <div class="setting-row hidden" id="brCategoryRow">
             <div class="setting-info">
               <div class="setting-label">קטגוריית דירוג עיוור 🏆</div>
-              <div class="setting-sub">12 קטגוריות ישראליות (או הגרלה אקראית)</div>
+              <div class="setting-sub">16 קטגוריות ישראליות (או הגרלה אקראית)</div>
             </div>
           </div>
           <div id="brCategoryGrid" class="categories-grid hidden" style="margin-bottom:10px;"></div>
@@ -1018,85 +1047,92 @@
         </div>
       </section>
 
-      <!-- SCREEN 11: 🎙️ רוורס! (REVERSE VOICE CHALLENGE) -->
-      <section id="screen-reverse" class="screen" aria-label="רוורס - אתגר הילוך אחורי">
+      <!-- SCREEN 11: 🧠 טלפתיה! (TELEPATHY — SAY THE SAME WORD) -->
+      <section id="screen-telepathy" class="screen" aria-label="טלפתיה">
         <div class="d20-mini-bar">
-          <span class="badge badge-subtle" id="revRoundBadge">סיבוב #1</span>
-          <span class="badge badge-accent" id="revScoreBadge">🏆 0 נק׳</span>
+          <span class="badge badge-subtle">🧠 טלפתיה!</span>
+          <span class="badge badge-accent" id="telStreakBadge">🧠 מוכנים לטלפתיה</span>
         </div>
 
-        <div class="card rev-stage-card">
-          <div class="rev-players-strip">
-            <div class="rev-role-box">
-              <span class="rev-role-kicker">🎙️ מקליט/ה</span>
-              <b id="revRecorderName">עומר</b>
+        <div class="card tel-stage-card">
+          <div class="vote-mode-tabs" id="telModeTabs">
+            <button type="button" class="tab-btn active" data-tel-mode="prompt">🎯 אסוציאציה (3-2-1)</button>
+            <button type="button" class="tab-btn" data-tel-mode="converge">🔗 המילה האחת</button>
+          </div>
+
+          <div class="tel-pair-bar">
+            <div class="tel-pair-names">
+              <span class="tel-player-pill" id="telPlayerA">עומר</span>
+              <span class="tel-vs">⚡</span>
+              <span class="tel-player-pill" id="telPlayerB">נועה</span>
             </div>
-            <span class="rev-arrow">←</span>
-            <div class="rev-role-box rev-role-guesser">
-              <span class="rev-role-kicker">🎧 מנחש/ת</span>
-              <b id="revGuesserName">נועה</b>
+            <button type="button" class="btn btn-ghost btn-sm" id="telBtnNextPair">🔀 החלף זוג</button>
+          </div>
+
+          <div class="tel-prompt-card">
+            <div class="tel-prompt-kicker" id="telPromptKicker">ב-3-2-1 תגידו ביחד את אותה התשובה:</div>
+            <h1 class="tel-prompt-text" id="telPromptText">המאכל הישראלי הכי אייקוני 🥙</h1>
+            <div class="tel-prompt-tools">
+              <button type="button" class="btn btn-ghost btn-sm" id="telBtnSwapPrompt">🔀 פרומפט אחר</button>
+              <span class="badge badge-warning hidden" id="telConvergeStepsBox"><span id="telConvergeStepCount">ניסיון #1</span></span>
             </div>
           </div>
 
-          <!-- Step 1: Secret Prompt + Record Original -->
-          <div class="rev-step-block">
-            <div class="rev-step-title">שלב 1: המשפט הסודי והקלטה</div>
-            <div class="rev-prompt-box" id="revPromptBox">
-              <div class="rev-prompt-text" id="revPromptText">🔒 החזק למטה להצצה במשפט הסודי</div>
-            </div>
-            <div class="rev-prompt-tools">
-              <button type="button" class="btn btn-warning btn-sm rev-hold-btn" id="revBtnHoldPrompt">👆 החזק להצצה</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="revBtnSwapPrompt">🔀 משפט אחר</button>
-            </div>
-            <div class="add-player-row" style="margin:10px 0 0;">
-              <input type="text" id="revCustomPromptInput" maxlength="44" placeholder="או כתבו משפט משלכם..." autocomplete="off" />
-              <button type="button" class="btn btn-secondary btn-sm" id="revBtnUseCustom">טען</button>
-            </div>
-            <button type="button" class="btn btn-danger btn-xl rev-record-btn" id="revBtnRecordOrig">
-              🎙️ לחץ להקלטת המשפט
-            </button>
-            <div class="rev-rec-timer" id="revRecOrigTimer"></div>
-          </div>
-
-          <!-- Step 2: Listen Reversed + Optional Mimic & Flip Back -->
-          <div class="rev-step-block hidden" id="revStage2Box">
-            <div class="rev-step-title">שלב 2: האזנה בהילוך אחורי (תור המנחש/ת!)</div>
-            <div class="rev-play-grid">
-              <button type="button" class="btn btn-primary btn-lg" id="revBtnPlayReversed">⏪ השמע בהפוך</button>
-              <button type="button" class="btn btn-secondary btn-lg" id="revBtnPlaySlowRev">🐌 לאט בהפוך</button>
-            </div>
-
-            <div class="rev-mimic-box">
-              <div class="hint-text" style="margin-bottom:8px;">רוצים את אתגר התאומים סבן? הקליטו את עצמכם מחקים את הג׳יבריש ונראה מה יוצא בהיפוך חזרה! 😂</div>
-              <button type="button" class="btn btn-warning btn-full rev-record-btn" id="revBtnRecordMimic">
-                🎙️ הקלט חיקוי בהפוך! (אתגר סבן 😂)
-              </button>
-              <div class="rev-rec-timer" id="revRecMimicTimer"></div>
-
-              <div class="rev-play-grid hidden" id="revMimicPlaybackRow" style="margin-top:10px;">
-                <button type="button" class="btn btn-success btn-lg" id="revBtnPlayMimicForward">⏩ הפוך חיקוי בחזרה!</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="revBtnPlayMimicRaw">🗣️ שמע את החיקוי</button>
-              </div>
+          <div class="tel-countdown-wrap">
+            <div class="tel-countdown-circle" id="telCountdownCircle">
+              <span id="telCountdownNum">3-2-1</span>
             </div>
           </div>
 
-          <!-- Step 3: Reveal & Score -->
-          <div class="rev-step-block hidden" id="revStage3Box">
-            <button type="button" class="btn btn-secondary btn-full" id="revBtnRevealPrompt">👀 חשוף את המשפט המקורי</button>
+          <button type="button" class="btn btn-primary btn-xl" id="telBtnGo321">⚡ התחל ספירה 3-2-1!</button>
 
-            <div class="rev-reveal-box hidden" id="revRevealAnswerBox">
-              <div class="rev-reveal-label">המשפט המקורי היה:</div>
-              <div class="rev-reveal-phrase" id="revRevealedPhraseText"></div>
-              <button type="button" class="btn btn-ghost btn-sm" id="revBtnPlayOrigForward" style="margin-bottom:10px;">▶️ שמע הקלטה מקורית</button>
-              <div class="rev-score-grid">
-                <button type="button" class="btn btn-success btn-lg" id="revBtnScoredWin">✅ ניחשו! (+2 נק׳)</button>
-                <button type="button" class="btn btn-secondary btn-lg" id="revBtnScoredMiss">❌ לא הצליחו</button>
-              </div>
-            </div>
+          <div class="tel-result-row" id="telResultRow">
+            <button type="button" class="btn btn-success btn-lg" id="telBtnMatch">🤯 בול אותו דבר! (+2 נק׳)</button>
+            <button type="button" class="btn btn-secondary btn-lg" id="telBtnMiss">😂 לא תואם — הבא</button>
           </div>
         </div>
 
-        <button type="button" id="revBtnExit" class="btn btn-ghost btn-full">חזרה לתפריט המשחקים</button>
+        <button type="button" id="telBtnExit" class="btn btn-ghost btn-full">חזרה לתפריט המשחקים</button>
+      </section>
+
+      <!-- SCREEN 11B: ⚡ 5 שניות! (FIVE SECOND RULE) -->
+      <section id="screen-fivesec" class="screen" aria-label="5 שניות">
+        <div class="d20-mini-bar">
+          <span class="badge badge-subtle" id="f5DurationBadge">⏱️ 5 שניות</span>
+          <span class="badge badge-accent" id="f5StreakBadge">⚡ 3 תשובות מהירות</span>
+        </div>
+
+        <div class="card f5-stage-card">
+          <div class="br-player-card" style="padding:4px 0;">
+            <span>התור של:</span>
+            <b id="f5PlayerName">עומר</b>
+          </div>
+
+          <div class="f5-prompt-box">
+            <h1 class="f5-prompt-text" id="f5PromptText">תן 3 תוספות חובה בפלאפל 🥙</h1>
+            <button type="button" class="btn btn-ghost btn-sm" id="f5BtnSwap">🔀 החלף שאלה</button>
+          </div>
+
+          <div class="f5-ring-wrap">
+            <svg class="f5-ring-svg" viewBox="0 0 156 156" aria-hidden="true">
+              <circle class="f5-ring-bg" cx="78" cy="78" r="66"></circle>
+              <circle class="f5-ring-prog" id="f5RingProgress" cx="78" cy="78" r="66"></circle>
+            </svg>
+            <div class="f5-ring-center">
+              <div class="f5-timer-text" id="f5TimerText">5.0</div>
+            </div>
+          </div>
+          <div class="f5-timer-sub" id="f5TimerSub">קראו את האתגר בקול והפעילו את השעון!</div>
+
+          <button type="button" class="btn btn-warning btn-xl" id="f5BtnStartTimer">⚡ הפעל שעון!</button>
+
+          <div class="tel-result-row hidden" id="f5JudgeRow">
+            <button type="button" class="btn btn-success btn-xl" id="f5BtnPass">✅ הצליח! (+1 נק׳)</button>
+            <button type="button" class="btn btn-danger btn-xl" id="f5BtnFail">❌ נשרף!</button>
+          </div>
+        </div>
+
+        <button type="button" id="f5BtnExit" class="btn btn-ghost btn-full">חזרה לתפריט המשחקים</button>
       </section>
 
       <!-- SCREEN 12: 🏆 דירוג עיוור (BLIND RANKING 1–5 / 1–10) -->
@@ -1140,10 +1176,19 @@
         </div>
 
         <div id="pgPlayStage" class="d20-stage">
-          <div class="card pg-hero-card">
-            <div class="pg-hero-emoji" id="pgItemEmoji">🥙</div>
-            <h1 class="pg-hero-title" id="pgItemName">מנת פלאפל בפיתה (ממוצע בארץ)</h1>
-            <p class="pg-hero-sub">כמה זה עולה היום בישראל (בשקלים ₪)?</p>
+          <div class="d20-photo-card pg-photo-card">
+            <div class="d20-photo-backdrop">
+              <span class="d20-fallback-emoji" id="pgItemEmoji">🥙</span>
+            </div>
+            <img id="pgItemPhoto" class="d20-item-photo" alt="" loading="eager" decoding="async" />
+            <div class="d20-photo-scrim"></div>
+            <div class="d20-photo-top">
+              <span class="badge badge-subtle" id="pgUpdatedBadge">מחירון ישראל 2026</span>
+            </div>
+            <div class="d20-photo-bottom">
+              <h1 class="d20-photo-title" id="pgItemName">מנת פלאפל בפיתה (ממוצע בארץ)</h1>
+              <div class="pg-photo-sub">כמה זה עולה היום בישראל (בשקלים ₪)?</div>
+            </div>
           </div>
 
           <div class="card pg-inputs-card" id="pgInputsList"></div>
@@ -1152,8 +1197,9 @@
 
           <div class="card pg-result-card hidden" id="pgResultCard">
             <div class="pg-real-kicker">המחיר האמיתי בישראל:</div>
-            <div class="pg-real-price" id="pgRealPriceVal">26 ₪</div>
+            <div class="pg-real-price" id="pgRealPriceVal">27 ₪</div>
             <div class="pg-real-note" id="pgRealPriceNote"></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="pgBtnEditLocalPrice" style="margin-bottom:12px;">✏️ המחיר השתנה בחנות? עדכן מחיר</button>
             <div class="pg-rank-list" id="pgRoundRankList"></div>
             <button type="button" class="btn btn-primary btn-xl" id="pgBtnNextItem" style="margin-top:14px;">לפריט הבא ←</button>
           </div>
@@ -1315,17 +1361,21 @@
           <p>צועקים הצעות מחיר, לוחצים על שם המציע וסוגרים ב-<b>״🔨 נמכר!״</b>. בסוף משווים את ההרכבים של כולם ומכתירים מנצח!</p>
         </div>
         <div class="howto-block">
-          <h3>🎙️ מצב 7: רוורס! (הילוך אחורי)</h3>
-          <p>שחקן אחד מציץ במשפט סודי ומקליט אותו בקולו. הטלפון הופך את ההקלטה <b>אחורה ב-100% אופליין</b>!</p>
-          <p>המנחש מאזין בהפוך, יכול לנסות לנחש ישירות — או <b>להקליט חיקוי של הג׳יבריש</b> ולהפוך אותו בחזרה קדימה לצחוק מובטח!</p>
+          <h3>🧠 מצב 7: טלפתיה! (אמרו את אותה המילה)</h3>
+          <p>במצב <b>אסוציאציה</b>: מופיע פרומפט, סופרים <b>3-2-1</b> ושני שחקנים צועקים ביחד את המילה הראשונה — אם קלעתם בול לאותה מילה, <b>+2 נק׳!</b></p>
+          <p>במצב <b>המילה האחת</b>: מתחילים ממילה אקראית ובכל ספירה מנסים למצוא את מילת הגשר שתחבר בין שתי המילים הקודמות עד שמתאחדים למילה אחת!</p>
         </div>
         <div class="howto-block">
-          <h3>🏆 מצב 8: דירוג עיוור (1–5 / 1–10)</h3>
+          <h3>⚡ מצב 8: 5 שניות!</h3>
+          <p>השחקן מקבל אתגר מהיר (למשל <b>״תן 3 תירוצים לאחר״</b>) ויש לו רק <b>5 שניות</b> (או 7 / 10) לזרוק 3 תשובות לפני הבאזר!</p>
+        </div>
+        <div class="howto-block">
+          <h3>🏆 מצב 9: דירוג עיוור (1–5 / 1–10)</h3>
           <p>מופיעים פריטים אחד-אחד בלי לדעת מה הפריט הבא. חייבים לנעול כל פריט במקום פנוי בדירוג בלי אפשרות להזיז אחר כך!</p>
         </div>
         <div class="howto-block">
-          <h3>💰 מצב 9: כמה זה עולה בישראל? (₪)</h3>
-          <p>מופיע מוצר, מנה או קנס ישראלי — כולם מנחשים את המחיר בשקלים. הכי קרוב מקבל <b>+2 נק׳</b> ובול (עד 5% סטייה) מקבל <b>+3 נק׳</b>!</p>
+          <h3>💰 מצב 10: כמה זה עולה בישראל? (₪)</h3>
+          <p>מופיע מוצר, מנה או קנס ישראלי עם תמונה אמיתית — כולם מנחשים את המחיר בשקלים. הכי קרוב מקבל <b>+2 נק׳</b> ובול (עד 5% סטייה) מקבל <b>+3 נק׳</b>!</p>
         </div>
         <div class="howto-block">
           <h3>👆 חשיפה בטוחה</h3>

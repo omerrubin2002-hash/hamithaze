@@ -13,13 +13,16 @@ const DEFAULT_PLAYERS = [
 const DEFAULT_STATE = {
   players: DEFAULT_PLAYERS,
   settings: {
-    mode: 'undercover', // 'undercover' | 'spyfall' | 'questions' | 'wavelength' | 'bomb' | 'draft20' | 'reverse' | 'blindrank' | 'priceguess'
+    mode: 'undercover', // 'undercover' | 'spyfall' | 'questions' | 'wavelength' | 'bomb' | 'draft20' | 'telepathy' | 'fivesec' | 'blindrank' | 'priceguess'
     categories: ['all'],
     questionCategory: 'all',
     wavelengthCategory: 'all',
     draft20Theme: 'random',
     draft20MaxItems: 5,
-    reverseCategory: 'all',
+    telepathyCategory: 'all',
+    telepathyMode: 'prompt',
+    fiveSecCategory: 'all',
+    fiveSecDuration: 5,
     blindRankCategory: 'israeli_food',
     blindRankSize: 5,
     priceGuessCategory: 'all',

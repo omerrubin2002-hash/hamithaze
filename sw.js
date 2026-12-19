@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hamithaze-v14';
-const MEDIA_CACHE = 'hamithaze-media-v2';
+const CACHE_NAME = 'hamithaze-v15';
+const MEDIA_CACHE = 'hamithaze-media-v3';
 
 const CORE_ASSETS = [
   './',
@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   './js/data/questions.js',
   './js/data/party-games.js',
   './js/data/social-games.js',
+  './data/prices-live.json',
 ];
 
 const ALL_D20_IMAGES = [
@@ -38,8 +39,10 @@ const ALL_D20_IMAGES = [
   "./assets/d20/barbecue_grill.jpg",
   "./assets/d20/basement.jpg",
   "./assets/d20/basketball_court.jpg",
+  "./assets/d20/basque_cheesecake.jpg",
   "./assets/d20/bedroom.jpg",
   "./assets/d20/beer.jpg",
+  "./assets/d20/belgian_waffle.jpg",
   "./assets/d20/blueprint.jpg",
   "./assets/d20/bmw_m4.jpg",
   "./assets/d20/buffalo_wing.jpg",
@@ -53,6 +56,9 @@ const ALL_D20_IMAGES = [
   "./assets/d20/campfire.jpg",
   "./assets/d20/cheese.jpg",
   "./assets/d20/chess.jpg",
+  "./assets/d20/choc_chip_cookie.jpg",
+  "./assets/d20/churros.jpg",
+  "./assets/d20/cinnamon_roll.jpg",
   "./assets/d20/cleaning.jpg",
   "./assets/d20/clown.jpg",
   "./assets/d20/coca_cola.jpg",
@@ -62,6 +68,7 @@ const ALL_D20_IMAGES = [
   "./assets/d20/compound_bow.jpg",
   "./assets/d20/computer_keyboard.jpg",
   "./assets/d20/concert.jpg",
+  "./assets/d20/creme_brulee.jpg",
   "./assets/d20/cristiano_ronaldo.jpg",
   "./assets/d20/desalination.jpg",
   "./assets/d20/diego_maradona.jpg",
@@ -91,8 +98,10 @@ const ALL_D20_IMAGES = [
   "./assets/d20/french_fries.jpg",
   "./assets/d20/gamingpc.jpg",
   "./assets/d20/gavel.jpg",
+  "./assets/d20/gelato_sundae.jpg",
   "./assets/d20/german_shepherd.jpg",
   "./assets/d20/gianluigi_buffon.jpg",
+  "./assets/d20/glazed_donut.jpg",
   "./assets/d20/gold_bar.jpg",
   "./assets/d20/golden_retriever.jpg",
   "./assets/d20/gym.jpg",
@@ -141,13 +150,16 @@ const ALL_D20_IMAGES = [
   "./assets/d20/phi_phi_islands.jpg",
   "./assets/d20/photography.jpg",
   "./assets/d20/picnic.jpg",
+  "./assets/d20/pistachio_croissant.jpg",
   "./assets/d20/pizza.jpg",
   "./assets/d20/pizza_oven.jpg",
   "./assets/d20/playstation_5.jpg",
   "./assets/d20/pool.jpg",
   "./assets/d20/porsche_911.jpg",
   "./assets/d20/pretzel.jpg",
+  "./assets/d20/profiteroles.jpg",
   "./assets/d20/refrigerator.jpg",
+  "./assets/d20/rice_cake.jpg",
   "./assets/d20/robotic_vacuum_cleaner.jpg",
   "./assets/d20/rolls_royce_phantom_viii.jpg",
   "./assets/d20/ronaldinho.jpg",
@@ -181,6 +193,7 @@ const ALL_D20_IMAGES = [
   "./assets/d20/tiki_bar.jpg",
   "./assets/d20/time_travel.jpg",
   "./assets/d20/times_square.jpg",
+  "./assets/d20/tiramisu.jpg",
   "./assets/d20/toolbox.jpg",
   "./assets/d20/tree_house.jpg",
   "./assets/d20/turtle.jpg",
@@ -193,7 +206,42 @@ const ALL_D20_IMAGES = [
   "./assets/d20/watermelon.jpg",
   "./assets/d20/zermatt.jpg",
   "./assets/d20/zinedine_zidane.jpg",
-  "./assets/d20/zlatan_ibrahimovi.jpg"
+  "./assets/d20/zlatan_ibrahimovi.jpg",
+  "./assets/pg/ai_laptop.jpg",
+  "./assets/pg/airpods_pro.jpg",
+  "./assets/pg/apple_watch.jpg",
+  "./assets/pg/bamba_snack.jpg",
+  "./assets/pg/barber_haircut.jpg",
+  "./assets/pg/blundstone_boots.jpg",
+  "./assets/pg/chocolate_bar.jpg",
+  "./assets/pg/cinema_hall.jpg",
+  "./assets/pg/cinema_popcorn.jpg",
+  "./assets/pg/city_bus.jpg",
+  "./assets/pg/cottage_cheese.jpg",
+  "./assets/pg/driving_lesson.jpg",
+  "./assets/pg/eggs_carton.jpg",
+  "./assets/pg/exam_hall.jpg",
+  "./assets/pg/fifa_controller.jpg",
+  "./assets/pg/gas_station.jpg",
+  "./assets/pg/ice_cream_tub.jpg",
+  "./assets/pg/iced_coffee.jpg",
+  "./assets/pg/ikea_table.jpg",
+  "./assets/pg/israel_train.jpg",
+  "./assets/pg/israeli_passport.jpg",
+  "./assets/pg/macbook_air.jpg",
+  "./assets/pg/milk_carton.jpg",
+  "./assets/pg/mount_hermon.jpg",
+  "./assets/pg/music_streaming.jpg",
+  "./assets/pg/nike_af1.jpg",
+  "./assets/pg/parking_ticket.jpg",
+  "./assets/pg/police_fine.jpg",
+  "./assets/pg/power_bank.jpg",
+  "./assets/pg/rayban_sunglasses.jpg",
+  "./assets/pg/rollercoaster.jpg",
+  "./assets/pg/streaming_tv.jpg",
+  "./assets/pg/tel_aviv_apt.jpg",
+  "./assets/pg/tel_aviv_taxi.jpg",
+  "./assets/pg/wedding_envelope.jpg"
 ];
 
 self.addEventListener('install', (event) => {
@@ -248,7 +296,7 @@ self.addEventListener('fetch', (event) => {
   if (!isSameOrigin && !isFontOrExternalMedia) return;
 
   // תמונות מקומיות ב-assets/d20 ופונטים: Cache-First (0ms אונליין ואופליין!)
-  const isLocalAssetImg = isSameOrigin && url.pathname.includes('/assets/d20/');
+  const isLocalAssetImg = isSameOrigin && (url.pathname.includes('/assets/d20/') || url.pathname.includes('/assets/pg/'));
   if (isLocalAssetImg || isFontOrExternalMedia) {
     event.respondWith(
       caches.open(MEDIA_CACHE).then((cache) =>

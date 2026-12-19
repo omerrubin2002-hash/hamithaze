@@ -7,7 +7,8 @@ import { BUILTIN_LOCATIONS } from './data/locations.js';
 import { BUILTIN_QUESTIONS, QUESTION_CATEGORIES, DISCUSSION_PROMPTS } from './data/questions.js';
 import { WAVELENGTH_CATEGORIES, BOMB_CATEGORIES, DRAFT20_THEMES } from './data/party-games.js';
 import {
-  REVERSE_CATEGORIES,
+  TELEPATHY_CATEGORIES,
+  FIVE_SEC_CATEGORIES,
   BLIND_RANK_CATEGORIES,
   PRICE_GUESS_CATEGORIES,
 } from './data/social-games.js';
@@ -38,7 +39,8 @@ import {
   createDraft20Controller,
 } from './party-modes.js';
 import {
-  createReverseController,
+  createTelepathyController,
+  createFiveSecController,
   createBlindRankController,
   createPriceGuessController,
 } from './social-modes.js';
@@ -88,7 +90,8 @@ const screens = {
   bomb: $('screen-bomb'),
   draft20: $('screen-draft20'),
   guest: $('screen-guest'),
-  reverse: $('screen-reverse'),
+  telepathy: $('screen-telepathy'),
+  fivesec: $('screen-fivesec'),
   blindrank: $('screen-blindrank'),
   priceguess: $('screen-priceguess'),
 };
@@ -159,8 +162,12 @@ const el = {
   draft20ThemeGrid: $('draft20ThemeGrid'),
   draft20CapRow: $('draft20CapRow'),
   draft20CapGroup: $('draft20CapGroup'),
-  revCategoryRow: $('revCategoryRow'),
-  revCategoryOptions: $('revCategoryOptions'),
+  telCategoryRow: $('telCategoryRow'),
+  telCategoryOptions: $('telCategoryOptions'),
+  f5CategoryRow: $('f5CategoryRow'),
+  f5CategoryOptions: $('f5CategoryOptions'),
+  f5DurationRow: $('f5DurationRow'),
+  f5DurationGroup: $('f5DurationGroup'),
   brCategoryRow: $('brCategoryRow'),
   brCategoryGrid: $('brCategoryGrid'),
   brSizeRow: $('brSizeRow'),
@@ -368,7 +375,8 @@ function switchScreen(name) {
     name === 'wavelength' ||
     name === 'bomb' ||
     name === 'draft20' ||
-    name === 'reverse' ||
+    name === 'telepathy' ||
+    name === 'fivesec' ||
     name === 'blindrank' ||
     name === 'priceguess'
   ) {
@@ -378,7 +386,7 @@ function switchScreen(name) {
   }
 
   const subtitles = {
-    lobby: '9 משחקי מסיבה בעברית',
+    lobby: '10 משחקי מסיבה בעברית',
     setup: 'הגדרות משחק',
     reveal: 'חשיפת קלפים אישית',
     discuss: 'דיון וחקירה',
@@ -388,12 +396,13 @@ function switchScreen(name) {
     wavelength: 'על הסקאלה — Wavelength',
     bomb: 'הפצצה — תפוח אדמה לוהט',
     draft20: 'משחק ה-20 דולר ($20 Draft)',
-    reverse: 'רוורס! — אתגר הילוך אחורי',
+    telepathy: 'טלפתיה! — אמרו את אותה המילה',
+    fivesec: '5 שניות! — תנו 3 תשובות מהר',
     blindrank: 'דירוג עיוור (1–5 / 1–10)',
     priceguess: 'כמה זה עולה בישראל? (₪)',
     guest: 'חדר מרובה טלפונים',
   };
-  el.topbarSubtitle.textContent = subtitles[name] || '9 משחקי מסיבה בעברית';
+  el.topbarSubtitle.textContent = subtitles[name] || '10 משחקי מסיבה בעברית';
 }
 
 async function acquireWakeLock() {
@@ -469,7 +478,8 @@ const GAME_LABELS = {
   draft20: '💵 משחק ה-20 דולר ($20)',
   wavelength: '🎯 על הסקאלה (Wavelength)',
   bomb: '💣 הפצצה!',
-  reverse: '🎙️ רוורס! (הילוך אחורי)',
+  telepathy: '🧠 טלפתיה! (אמרו אותה מילה)',
+  fivesec: '⚡ 5 שניות! (תנו 3 תשובות)',
   blindrank: '🏆 דירוג עיוור (1–5 / 1–10)',
   priceguess: '💰 כמה זה עולה בישראל? (₪)',
 };
@@ -490,13 +500,15 @@ function renderModeSelector() {
     mode === 'wavelength' ||
     mode === 'bomb' ||
     mode === 'draft20' ||
-    mode === 'reverse' ||
+    mode === 'telepathy' ||
+    mode === 'fivesec' ||
     mode === 'blindrank' ||
     mode === 'priceguess';
   const isBomb = mode === 'bomb';
   const isWl = mode === 'wavelength';
   const isDraft20 = mode === 'draft20';
-  const isReverse = mode === 'reverse';
+  const isTelepathy = mode === 'telepathy';
+  const isFiveSec = mode === 'fivesec';
   const isBlindRank = mode === 'blindrank';
   const isPriceGuess = mode === 'priceguess';
   const isBlind = Boolean(state.settings.blindImpostor);
@@ -529,7 +541,9 @@ function renderModeSelector() {
   el.draft20ThemeRow.classList.toggle('hidden', !isDraft20);
   el.draft20ThemeGrid.classList.toggle('hidden', !isDraft20);
   el.draft20CapRow.classList.toggle('hidden', !isDraft20);
-  el.revCategoryRow.classList.toggle('hidden', !isReverse);
+  el.telCategoryRow.classList.toggle('hidden', !isTelepathy);
+  el.f5CategoryRow.classList.toggle('hidden', !isFiveSec);
+  el.f5DurationRow.classList.toggle('hidden', !isFiveSec);
   el.brCategoryRow.classList.toggle('hidden', !isBlindRank);
   el.brCategoryGrid.classList.toggle('hidden', !isBlindRank);
   el.brSizeRow.classList.toggle('hidden', !isBlindRank);
@@ -539,7 +553,8 @@ function renderModeSelector() {
   renderBombOptions();
   renderWavelengthCategoryOptions();
   renderDraft20Options();
-  renderReverseOptions();
+  renderTelepathyOptions();
+  renderFiveSecOptions();
   renderBlindRankOptions();
   renderPriceGuessOptions();
 
@@ -617,12 +632,24 @@ function renderDraft20Options() {
   });
 }
 
-function renderReverseOptions() {
-  const active = state.settings.reverseCategory || 'all';
-  el.revCategoryOptions.innerHTML = REVERSE_CATEGORIES.map(
+function renderTelepathyOptions() {
+  const active = state.settings.telepathyCategory || 'all';
+  el.telCategoryOptions.innerHTML = TELEPATHY_CATEGORIES.map(
     (c) =>
-      `<button type="button" class="pill-btn ${active === c.id ? 'active' : ''}" data-revcat="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
+      `<button type="button" class="pill-btn ${active === c.id ? 'active' : ''}" data-telcat="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
   ).join('');
+}
+
+function renderFiveSecOptions() {
+  const active = state.settings.fiveSecCategory || 'all';
+  const dur = Number(state.settings.fiveSecDuration) || 5;
+  el.f5CategoryOptions.innerHTML = FIVE_SEC_CATEGORIES.map(
+    (c) =>
+      `<button type="button" class="pill-btn ${active === c.id ? 'active' : ''}" data-f5cat="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
+  ).join('');
+  Array.from(el.f5DurationGroup.querySelectorAll('.seg-btn')).forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.f5dur) === dur);
+  });
 }
 
 function renderBlindRankOptions() {
@@ -1812,7 +1839,8 @@ function bindEvents() {
     wavelengthCtrl.stop();
     bombCtrl.stop();
     draft20Ctrl.stop();
-    reverseCtrl.stop();
+    telepathyCtrl.stop();
+    fiveSecCtrl.stop();
     blindRankCtrl.stop();
     priceGuessCtrl.stop();
     feedback.tap();
@@ -2291,14 +2319,33 @@ function bindEvents() {
     renderDraft20Options();
   });
 
-  // Reverse Voice category options
-  el.revCategoryOptions.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-revcat]');
+  // Telepathy category options
+  el.telCategoryOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-telcat]');
     if (!btn) return;
-    state.settings.reverseCategory = btn.dataset.revcat;
+    state.settings.telepathyCategory = btn.dataset.telcat;
     persist();
     feedback.tap();
-    renderReverseOptions();
+    renderTelepathyOptions();
+  });
+
+  // 5 Seconds category & duration options
+  el.f5CategoryOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-f5cat]');
+    if (!btn) return;
+    state.settings.fiveSecCategory = btn.dataset.f5cat;
+    persist();
+    feedback.tap();
+    renderFiveSecOptions();
+  });
+
+  el.f5DurationGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-f5dur]');
+    if (!btn) return;
+    state.settings.fiveSecDuration = Number(btn.dataset.f5dur);
+    persist();
+    feedback.tap();
+    renderFiveSecOptions();
   });
 
   // Blind Ranking category & size options
@@ -2372,14 +2419,24 @@ function bindEvents() {
       draft20Ctrl.start();
       return;
     }
-    if (mode === 'reverse') {
+    if (mode === 'telepathy') {
       if (state.players.length < 2) {
         feedback.error();
-        showToast('צריך לפחות 2 שחקנים למשחק רוורס!');
+        showToast('צריך לפחות 2 שחקנים למשחק טלפתיה!');
         return;
       }
       feedback.nextPlayer();
-      reverseCtrl.start();
+      telepathyCtrl.start();
+      return;
+    }
+    if (mode === 'fivesec') {
+      if (state.players.length < 2) {
+        feedback.error();
+        showToast('צריך לפחות 2 שחקנים למשחק 5 שניות!');
+        return;
+      }
+      feedback.nextPlayer();
+      fiveSecCtrl.start();
       return;
     }
     if (mode === 'blindrank') {
@@ -3010,11 +3067,11 @@ async function updateOfflineStatusPill() {
     const cache = await caches.open(mediaName);
     const cachedImgs = await cache.keys();
     const count = cachedImgs.length;
-    if (count >= 150) {
+    if (count >= 195) {
       el.offlineStatusPill.classList.add('is-ready');
       el.offlineStatusPill.textContent = '✈️ מוכן 100% אופליין';
     } else {
-      el.offlineStatusPill.textContent = `📥 שומר לאופליין (${count}/166)...`;
+      el.offlineStatusPill.textContent = `📥 שומר לאופליין (${count}/214)...`;
       setTimeout(updateOfflineStatusPill, 3000);
     }
   } catch {
@@ -3050,7 +3107,16 @@ const draft20Ctrl = createDraft20Controller({
   onExit: exitPartyModeToSetup,
 });
 
-const reverseCtrl = createReverseController({
+const telepathyCtrl = createTelepathyController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  launchConfetti,
+  onExit: exitPartyModeToSetup,
+});
+
+const fiveSecCtrl = createFiveSecController({
   state,
   persist,
   switchScreen,

@@ -1,19 +1,24 @@
 /**
- * בקרים ל-3 המשחקים הוויראליים החדשים (100% אופליין, בהשראת התאומים סבן ואור טולדנו):
- * 1. 🎙️ רוורס! (Reverse Voice Challenge — הקלטה והיפוך קול אמיתי בדפדפן)
- * 2. 🏆 דירוג עיוור (Blind Ranking 1–5 / 1–10)
- * 3. 💰 כמה זה עולה בישראל? (ניחוש מחירים ב-₪)
+ * בקרים ל-4 המשחקים הוויראליים (100% אופליין, בהשראת התאומים סבן ואור טולדנו):
+ * 1. 🧠 טלפתיה! (3-2-1 תגידו אותו דבר + מצב "המילה האחת / חיבור מילים")
+ * 2. ⚡ 5 שניות! (תן 3 תשובות לפני שהשעון נגמר)
+ * 3. 🏆 דירוג עיוור (Blind Ranking 1–5 / 1–10)
+ * 4. 💰 כמה זה עולה בישראל? (ניחוש מחירים ב-₪ עם תמונות HD + סנכרון מחירון חי)
  */
 import {
-  REVERSE_CATEGORIES,
-  REVERSE_PACK,
+  TELEPATHY_PROMPTS,
+  FIVE_SEC_PROMPTS,
   BLIND_RANK_CATEGORIES,
   PRICE_GUESS_ITEMS,
+  PRICE_GUESS_UPDATED_LABEL,
 } from './data/social-games.js';
 import { shuffle } from './engine.js';
 import { feedback } from './feedback.js';
 
 const $ = (id) => (typeof document !== 'undefined' ? document.getElementById(id) : null);
+
+const PRICE_SYNC_KEY = 'hamithaze_price_sync_v1';
+const PRICE_USER_OVERRIDES_KEY = 'hamithaze_price_user_overrides_v1';
 
 function addScore(state, playerName, delta) {
   if (!playerName || !delta) return;
@@ -26,9 +31,7 @@ function addScore(state, playerName, delta) {
 }
 
 /**
- * פונקציה טהורה לחישוב ניקוד בסיבוב "כמה זה עולה?" (קלה לבדיקה אוטומטית).
- * @param {number} realPrice
- * @param {Array<{playerId: string, playerName: string, guess: number}>} guesses
+ * פונקציה טהורה לחישוב ניקוד בסיבוב "כמה זה עולה?" (נבדקת אוטומטית).
  */
 export function scorePriceGuesses(realPrice, guesses) {
   const valid = (guesses || [])
@@ -72,507 +75,413 @@ export function scorePriceGuesses(realPrice, guesses) {
 }
 
 // ============================================================
-// AUDIO HELPERS FOR REVERSE VOICE (100% OFFLINE WEB AUDIO API)
+// 1. 🧠 טלפתיה! (TELEPATHY — SAY THE SAME WORD)
 // ============================================================
-function getAudioContext(existingCtx) {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) throw new Error('הדפדפן לא תומך בעיבוד אודיו');
-  const ctx = existingCtx || new AudioCtx();
-  if (ctx.state === 'suspended') {
-    ctx.resume().catch(() => {});
-  }
-  return ctx;
-}
-
-function decodeAudioBlob(ctx, arrayBuffer) {
-  return new Promise((resolve, reject) => {
-    const copy = arrayBuffer.slice(0);
-    const maybePromise = ctx.decodeAudioData(
-      copy,
-      (decoded) => resolve(decoded),
-      (err) => reject(err || new Error('שגיאה בפענוח ההקלטה'))
-    );
-    if (maybePromise && typeof maybePromise.then === 'function') {
-      maybePromise.then(resolve).catch(reject);
-    }
-  });
-}
-
-function trimAndReverseAudioBuffer(ctx, sourceBuf) {
-  const numChannels = sourceBuf.numberOfChannels;
-  const sampleRate = sourceBuf.sampleRate;
-  const length = sourceBuf.length;
-
-  // חיתוך שקט בקצוות כדי שההיפוך יתחיל מיד בלי השהיה מתה
-  const threshold = 0.014;
-  let start = 0;
-  let end = length - 1;
-
-  for (let i = 0; i < length; i += 1) {
-    let peak = 0;
-    for (let ch = 0; ch < numChannels; ch += 1) {
-      const v = Math.abs(sourceBuf.getChannelData(ch)[i]);
-      if (v > peak) peak = v;
-    }
-    if (peak > threshold) {
-      start = Math.max(0, i - Math.floor(sampleRate * 0.08));
-      break;
-    }
-  }
-
-  for (let i = length - 1; i >= start; i -= 1) {
-    let peak = 0;
-    for (let ch = 0; ch < numChannels; ch += 1) {
-      const v = Math.abs(sourceBuf.getChannelData(ch)[i]);
-      if (v > peak) peak = v;
-    }
-    if (peak > threshold) {
-      end = Math.min(length - 1, i + Math.floor(sampleRate * 0.1));
-      break;
-    }
-  }
-
-  const trimmedLen = Math.max(1, end - start + 1);
-  const forwardBuf = ctx.createBuffer(numChannels, trimmedLen, sampleRate);
-  const reversedBuf = ctx.createBuffer(numChannels, trimmedLen, sampleRate);
-
-  for (let ch = 0; ch < numChannels; ch += 1) {
-    const src = sourceBuf.getChannelData(ch);
-    const fwd = forwardBuf.getChannelData(ch);
-    const rev = reversedBuf.getChannelData(ch);
-    for (let i = 0; i < trimmedLen; i += 1) {
-      const sample = src[start + i];
-      fwd[i] = sample;
-      rev[trimmedLen - 1 - i] = sample;
-    }
-  }
-
-  return { forwardBuf, reversedBuf };
-}
-
-function pickSupportedMimeType() {
-  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
-  const candidates = [
-    'audio/webm;codecs=opus',
-    'audio/webm',
-    'audio/mp4',
-    'audio/ogg;codecs=opus',
-  ];
-  return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
-}
-
-// ============================================================
-// 1. 🎙️ רוורס! (REVERSE VOICE CHALLENGE)
-// ============================================================
-export function createReverseController({ state, persist, switchScreen, showToast, launchConfetti, onExit }) {
+export function createTelepathyController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  launchConfetti,
+  onExit,
+}) {
   const dom = {
-    roundBadge: $('revRoundBadge'),
-    scoreBadge: $('revScoreBadge'),
-    recorderName: $('revRecorderName'),
-    guesserName: $('revGuesserName'),
-    promptBox: $('revPromptBox'),
-    promptText: $('revPromptText'),
-    btnHoldPrompt: $('revBtnHoldPrompt'),
-    btnSwapPrompt: $('revBtnSwapPrompt'),
-    customPromptInput: $('revCustomPromptInput'),
-    btnUseCustom: $('revBtnUseCustom'),
-    btnRecordOrig: $('revBtnRecordOrig'),
-    recOrigTimer: $('revRecOrigTimer'),
-    stage2Box: $('revStage2Box'),
-    btnPlayReversed: $('revBtnPlayReversed'),
-    btnPlaySlowRev: $('revBtnPlaySlowRev'),
-    btnRecordMimic: $('revBtnRecordMimic'),
-    recMimicTimer: $('revRecMimicTimer'),
-    mimicPlaybackRow: $('revMimicPlaybackRow'),
-    btnPlayMimicForward: $('revBtnPlayMimicForward'),
-    btnPlayMimicRaw: $('revBtnPlayMimicRaw'),
-    stage3Box: $('revStage3Box'),
-    btnRevealPrompt: $('revBtnRevealPrompt'),
-    revealAnswerBox: $('revRevealAnswerBox'),
-    revealedPhraseText: $('revRevealedPhraseText'),
-    btnPlayOrigForward: $('revBtnPlayOrigForward'),
-    btnScoredWin: $('revBtnScoredWin'),
-    btnScoredMiss: $('revBtnScoredMiss'),
-    btnExit: $('revBtnExit'),
+    modeTabs: $('telModeTabs'),
+    streakBadge: $('telStreakBadge'),
+    playerA: $('telPlayerA'),
+    playerB: $('telPlayerB'),
+    btnNextPair: $('telBtnNextPair'),
+    promptKicker: $('telPromptKicker'),
+    promptText: $('telPromptText'),
+    btnSwapPrompt: $('telBtnSwapPrompt'),
+    convergeStepsBox: $('telConvergeStepsBox'),
+    convergeStepCount: $('telConvergeStepCount'),
+    countdownCircle: $('telCountdownCircle'),
+    countdownNum: $('telCountdownNum'),
+    btnGo321: $('telBtnGo321'),
+    resultRow: $('telResultRow'),
+    btnMatch: $('telBtnMatch'),
+    btnMiss: $('telBtnMiss'),
+    btnExit: $('telBtnExit'),
   };
 
-  let audioCtx = null;
-  let activeSource = null;
-  let mediaStream = null;
-  let mediaRecorder = null;
-  let recChunks = [];
-  let recTimerId = null;
-  let recStartMs = 0;
-  let recordingTarget = null; // 'orig' | 'mimic' | null
-
+  let subMode = 'prompt'; // 'prompt' | 'converge'
   let deck = [];
-  let roundNum = 0;
-  let turnIndex = 0;
   let currentPrompt = null;
-  let promptRevealed = false;
-  let origForwardBuf = null;
-  let origReversedBuf = null;
-  let mimicForwardBuf = null; // החיקוי אחרי שהפכנו אותו בחזרה קדימה!
-  let mimicRawBuf = null;
+  let pairIdx = 0;
+  let streak = 0;
+  let convergeAttempts = 1;
+  let countdownTimerId = null;
+  let counting = false;
 
-  function stopPlayback() {
-    if (activeSource) {
-      try {
-        activeSource.stop();
-        activeSource.disconnect();
-      } catch {
-        // ignore
-      }
-      activeSource = null;
+  function clearCountdown() {
+    if (countdownTimerId) {
+      clearInterval(countdownTimerId);
+      countdownTimerId = null;
     }
-  }
-
-  function stopMicStream() {
-    if (recTimerId) {
-      clearInterval(recTimerId);
-      recTimerId = null;
-    }
-    if (mediaRecorder && mediaRecorder.state === 'recording') {
-      try {
-        mediaRecorder.stop();
-      } catch {
-        // ignore
-      }
-    }
-    mediaRecorder = null;
-    if (mediaStream) {
-      mediaStream.getTracks().forEach((t) => t.stop());
-      mediaStream = null;
-    }
-    recordingTarget = null;
-    dom.btnRecordOrig?.classList.remove('is-recording');
-    dom.btnRecordMimic?.classList.remove('is-recording');
-    if (dom.recOrigTimer) dom.recOrigTimer.textContent = '';
-    if (dom.recMimicTimer) dom.recMimicTimer.textContent = '';
-  }
-
-  function playBuffer(buffer, playbackRate = 1.0, label = '') {
-    if (!buffer) {
-      feedback.error();
-      showToast('עדיין אין הקלטה להשמעה');
-      return;
-    }
-    try {
-      stopPlayback();
-      audioCtx = getAudioContext(audioCtx);
-      const source = audioCtx.createBufferSource();
-      source.buffer = buffer;
-      source.playbackRate.value = playbackRate;
-      source.connect(audioCtx.destination);
-      source.onended = () => {
-        if (activeSource === source) activeSource = null;
-      };
-      activeSource = source;
-      source.start(0);
-      if (label) showToast(label, 1400);
-    } catch {
-      feedback.error();
-      showToast('שגיאה בהשמעת האודיו');
-    }
+    counting = false;
+    dom.countdownCircle?.classList.remove('is-counting', 'is-go');
   }
 
   function getActivePair() {
-    const players = state.players;
-    if (players.length === 0) {
-      return { recorder: { name: 'מקליט' }, guesser: { name: 'מנחש' } };
+    const players = state.players || [];
+    if (players.length < 2) {
+      return { a: { name: 'שחקן 1' }, b: { name: 'שחקן 2' } };
     }
-    if (players.length === 1) {
-      return { recorder: players[0], guesser: players[0] };
-    }
-    const recorder = players[turnIndex % players.length];
-    const guesser = players[(turnIndex + 1) % players.length];
-    return { recorder, guesser };
+    const a = players[pairIdx % players.length];
+    const b = players[(pairIdx + 1) % players.length];
+    return { a, b };
   }
 
-  function drawNextPrompt() {
-    const cat = state.settings.reverseCategory || 'all';
+  function drawPrompt() {
+    const cat = state.settings.telepathyCategory || 'all';
     if (deck.length === 0) {
-      const pool = cat === 'all' ? REVERSE_PACK : REVERSE_PACK.filter((x) => x.cat === cat);
-      deck = shuffle(pool.length > 0 ? pool : REVERSE_PACK);
+      const pool = cat === 'all' ? TELEPATHY_PROMPTS : TELEPATHY_PROMPTS.filter((p) => p.cat === cat);
+      deck = shuffle(pool.length > 0 ? pool : TELEPATHY_PROMPTS);
     }
     currentPrompt = deck.pop();
   }
 
-  function updatePromptMask(peeking = false) {
-    if (!currentPrompt) return;
-    const show = peeking || promptRevealed;
-    dom.promptText.textContent = show ? `״${currentPrompt.text}״` : '🔒 החזק למטה להצצה במשפט הסודי';
-    dom.promptBox.classList.toggle('is-revealed', show);
-  }
+  function render() {
+    const { a, b } = getActivePair();
+    dom.playerA.textContent = a.name;
+    dom.playerB.textContent = b.name;
+    dom.streakBadge.textContent = streak > 0 ? `🔥 רצף טלפתיה: ${streak}` : '🧠 מוכנים לטלפתיה';
 
-  function renderTurn() {
-    const { recorder, guesser } = getActivePair();
-    const catMeta = REVERSE_CATEGORIES.find((c) => c.id === (state.settings.reverseCategory || 'all'));
-    dom.roundBadge.textContent = `סיבוב #${roundNum} • ${catMeta ? `${catMeta.emoji} ${catMeta.name}` : '🎙️ רוורס'}`;
-    dom.scoreBadge.textContent = `🏆 ${state.scores[guesser.name]?.points || 0} נק׳ ל${guesser.name}`;
-    dom.recorderName.textContent = recorder.name;
-    dom.guesserName.textContent = guesser.name;
-    dom.customPromptInput.value = '';
+    Array.from(dom.modeTabs?.querySelectorAll('.tab-btn') || []).forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.telMode === subMode);
+    });
 
-    updatePromptMask(false);
-
-    dom.btnRecordOrig.textContent = origReversedBuf ? '🔄 הקלט מחדש את המשפט' : '🎙️ לחץ להקלטת המשפט';
-    dom.stage2Box.classList.toggle('hidden', !origReversedBuf);
-    dom.stage3Box.classList.toggle('hidden', !origReversedBuf);
-    dom.mimicPlaybackRow.classList.toggle('hidden', !mimicForwardBuf);
-    dom.btnRecordMimic.textContent = mimicForwardBuf
-      ? '🔄 הקלט חיקוי מחדש'
-      : '🎙️ הקלט חיקוי בהפוך! (אתגר סבן 😂)';
-
-    dom.revealAnswerBox.classList.toggle('hidden', !promptRevealed);
-    dom.btnRevealPrompt.classList.toggle('hidden', promptRevealed);
-    dom.revealedPhraseText.textContent = currentPrompt ? `״${currentPrompt.text}״` : '';
-  }
-
-  function startNewTurn() {
-    stopPlayback();
-    stopMicStream();
-    roundNum += 1;
-    promptRevealed = false;
-    origForwardBuf = null;
-    origReversedBuf = null;
-    mimicForwardBuf = null;
-    mimicRawBuf = null;
-    drawNextPrompt();
-    renderTurn();
-  }
-
-  async function toggleRecording(target) {
-    // אם כבר מקליטים לאותו יעד — עוצרים ומעבדים
-    if (recordingTarget === target && mediaRecorder && mediaRecorder.state === 'recording') {
-      mediaRecorder.stop();
-      return;
+    if (subMode === 'prompt') {
+      dom.promptKicker.textContent = 'ב-3-2-1 תגידו ביחד את אותה התשובה:';
+      dom.promptText.textContent = currentPrompt ? currentPrompt.text : '';
+      dom.btnSwapPrompt.classList.remove('hidden');
+      dom.convergeStepsBox.classList.add('hidden');
+      dom.btnMatch.textContent = '🤯 בול אותו דבר! (+2 נק׳)';
+      dom.btnMiss.textContent = '😂 לא תואם — פרומפט הבא';
+    } else {
+      dom.promptKicker.textContent =
+        convergeAttempts === 1
+          ? 'שלב 1: תגידו כל מילה אקראית שעולה לכם לראש!'
+          : `ניסיון #${convergeAttempts}: מצאו מילה אחת שמחברת בין 2 המילים שאמרתם הרגע!`;
+      dom.promptText.textContent =
+        convergeAttempts === 1 ? '🔗 3-2-1 — מילה אקראית!' : '🔗 3-2-1 — המילה המחברת!';
+      dom.btnSwapPrompt.classList.add('hidden');
+      dom.convergeStepsBox.classList.remove('hidden');
+      dom.convergeStepCount.textContent = `ניסיון #${convergeAttempts}`;
+      dom.btnMatch.textContent = `🤯 אמרנו אותה מילה! (${convergeAttempts} ניסיונות)`;
+      dom.btnMiss.textContent = '➡️ עוד ניסיון לחיבור!';
     }
 
-    // אם מקליטים ליעד אחר — נעצור קודם
-    if (recordingTarget) {
-      stopMicStream();
-    }
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      feedback.error();
-      showToast('הדפדפן לא מאפשר גישה למיקרופון (נדרש HTTPS או localhost)', 3600);
-      return;
-    }
-
-    stopPlayback();
-
-    try {
-      audioCtx = getAudioContext(audioCtx);
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
-
-      const mimeType = pickSupportedMimeType();
-      recChunks = [];
-      mediaRecorder = mimeType
-        ? new MediaRecorder(mediaStream, { mimeType })
-        : new MediaRecorder(mediaStream);
-
-      recordingTarget = target;
-      recStartMs = Date.now();
-      const btn = target === 'orig' ? dom.btnRecordOrig : dom.btnRecordMimic;
-      const timerEl = target === 'orig' ? dom.recOrigTimer : dom.recMimicTimer;
-
-      btn.classList.add('is-recording');
-      btn.textContent = '⏹️ עצור הקלטה';
-      timerEl.textContent = '🔴 מקליט... 0.0 שנ׳';
-      feedback.tap();
-
-      recTimerId = setInterval(() => {
-        const secs = (Date.now() - recStartMs) / 1000;
-        timerEl.textContent = `🔴 מקליט... ${secs.toFixed(1)} שנ׳`;
-        if (secs >= 12) {
-          if (mediaRecorder && mediaRecorder.state === 'recording') {
-            mediaRecorder.stop();
-          }
-        }
-      }, 100);
-
-      mediaRecorder.ondataavailable = (ev) => {
-        if (ev.data && ev.data.size > 0) recChunks.push(ev.data);
-      };
-
-      mediaRecorder.onstop = async () => {
-        const chunks = recChunks.slice();
-        const usedMime = mediaRecorder?.mimeType || mimeType || 'audio/webm';
-        const finishedTarget = target;
-        stopMicStream();
-
-        if (chunks.length === 0) {
-          feedback.error();
-          showToast('ההקלטה הייתה קצרה מדי — נסו שוב');
-          renderTurn();
-          return;
-        }
-
-        try {
-          const blob = new Blob(chunks, { type: usedMime });
-          const ab = await blob.arrayBuffer();
-          audioCtx = getAudioContext(audioCtx);
-          const decoded = await decodeAudioBlob(audioCtx, ab);
-          const { forwardBuf, reversedBuf } = trimAndReverseAudioBuffer(audioCtx, decoded);
-
-          if (finishedTarget === 'orig') {
-            origForwardBuf = forwardBuf;
-            origReversedBuf = reversedBuf;
-            mimicForwardBuf = null;
-            mimicRawBuf = null;
-            feedback.nextPlayer();
-            renderTurn();
-            showToast('⏪ הוקלט והתהפך! העבירו למנחש להאזנה', 2200);
-          } else {
-            mimicRawBuf = forwardBuf;
-            mimicForwardBuf = reversedBuf;
-            feedback.gavelSold();
-            renderTurn();
-            showToast('⏩ החיקוי התהפך בחזרה! לחצו להשמעה 😂', 2400);
-          }
-        } catch {
-          feedback.error();
-          showToast('לא הצלחנו לעבד את ההקלטה — נסו להקליט שוב למשך 1–2 שניות לפחות', 3200);
-          renderTurn();
-        }
-      };
-
-      mediaRecorder.start(100);
-    } catch (err) {
-      stopMicStream();
-      feedback.error();
-      const msg =
-        err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError'
-          ? 'אין הרשאת מיקרופון — אשרו גישה למיקרופון בהגדרות הדפדפן 🎙️'
-          : 'לא נמצא מיקרופון זמין במכשיר';
-      showToast(msg, 3600);
-      renderTurn();
+    if (!counting) {
+      dom.countdownNum.textContent = '3-2-1';
+      dom.btnGo321.disabled = false;
+      dom.btnGo321.textContent = '⚡ התחל ספירה 3-2-1!';
     }
   }
 
-  // Bind events once
-  if (dom.btnHoldPrompt) {
-    const startPeek = (e) => {
-      if (e && e.cancelable) e.preventDefault();
-      updatePromptMask(true);
-      feedback.reveal();
-    };
-    const endPeek = () => {
-      if (!promptRevealed) updatePromptMask(false);
-    };
-    dom.btnHoldPrompt.addEventListener('pointerdown', startPeek);
-    dom.btnHoldPrompt.addEventListener('pointerup', endPeek);
-    dom.btnHoldPrompt.addEventListener('pointercancel', endPeek);
-    dom.btnHoldPrompt.addEventListener('pointerleave', endPeek);
-    dom.btnHoldPrompt.addEventListener('contextmenu', (e) => e.preventDefault());
+  function runCountdown() {
+    if (counting) return;
+    clearCountdown();
+    counting = true;
+    let step = 3;
+    dom.btnGo321.disabled = true;
+    dom.btnGo321.textContent = 'התכוננו... 🤫';
+    dom.countdownCircle.classList.add('is-counting');
+    dom.countdownCircle.classList.remove('is-go');
+    dom.countdownNum.textContent = String(step);
+    feedback.tick();
+
+    countdownTimerId = setInterval(() => {
+      step -= 1;
+      if (step > 0) {
+        dom.countdownNum.textContent = String(step);
+        feedback.tick();
+      } else {
+        clearInterval(countdownTimerId);
+        countdownTimerId = null;
+        counting = false;
+        dom.countdownCircle.classList.remove('is-counting');
+        dom.countdownCircle.classList.add('is-go');
+        dom.countdownNum.textContent = '🗣️ תגידו!';
+        dom.btnGo321.disabled = false;
+        dom.btnGo321.textContent = '🔄 ספירה נוספת';
+        feedback.gavelSold();
+      }
+    }, 780);
   }
+
+  dom.modeTabs?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tel-mode]');
+    if (!btn) return;
+    const next = btn.dataset.telMode;
+    if (next === subMode) return;
+    clearCountdown();
+    subMode = next;
+    convergeAttempts = 1;
+    state.settings.telepathyMode = next;
+    persist();
+    feedback.tap();
+    render();
+  });
+
+  dom.btnNextPair?.addEventListener('click', () => {
+    clearCountdown();
+    pairIdx += 1;
+    convergeAttempts = 1;
+    feedback.tap();
+    render();
+  });
 
   dom.btnSwapPrompt?.addEventListener('click', () => {
-    if (recordingTarget) return;
-    drawNextPrompt();
-    promptRevealed = false;
-    origForwardBuf = null;
-    origReversedBuf = null;
-    mimicForwardBuf = null;
-    mimicRawBuf = null;
+    clearCountdown();
+    drawPrompt();
     feedback.tap();
-    renderTurn();
-    showToast('הוגרל משפט סודי חדש 🔀', 1500);
+    render();
   });
 
-  dom.btnUseCustom?.addEventListener('click', () => {
-    const val = dom.customPromptInput.value.trim();
-    if (!val) {
-      feedback.error();
-      showToast('כתבו קודם משפט או מילה משלכם');
-      return;
-    }
-    currentPrompt = { id: 'custom', cat: 'custom', text: val };
-    dom.customPromptInput.value = '';
-    promptRevealed = false;
-    origForwardBuf = null;
-    origReversedBuf = null;
-    mimicForwardBuf = null;
-    mimicRawBuf = null;
-    feedback.tap();
-    renderTurn();
-    showToast('המשפט שלכם נטען ומוסתר! 🔒', 1800);
-  });
+  dom.btnGo321?.addEventListener('click', runCountdown);
 
-  dom.btnRecordOrig?.addEventListener('click', () => toggleRecording('orig'));
-  dom.btnRecordMimic?.addEventListener('click', () => toggleRecording('mimic'));
-
-  dom.btnPlayReversed?.addEventListener('click', () => {
-    playBuffer(origReversedBuf, 1.0, '⏪ משמיע בהילוך אחורי...');
-  });
-  dom.btnPlaySlowRev?.addEventListener('click', () => {
-    playBuffer(origReversedBuf, 0.78, '🐌 משמיע בהילוך אחורי איטי...');
-  });
-  dom.btnPlayMimicForward?.addEventListener('click', () => {
-    playBuffer(mimicForwardBuf, 1.0, '⏩ משמיע את החיקוי הפוך בחזרה!');
-  });
-  dom.btnPlayMimicRaw?.addEventListener('click', () => {
-    playBuffer(mimicRawBuf, 1.0, '🗣️ משמיע איך נשמע החיקוי עצמו');
-  });
-  dom.btnPlayOrigForward?.addEventListener('click', () => {
-    playBuffer(origForwardBuf, 1.0, '▶️ משמיע את ההקלטה המקורית');
-  });
-
-  dom.btnRevealPrompt?.addEventListener('click', () => {
-    promptRevealed = true;
-    feedback.reveal();
-    renderTurn();
-  });
-
-  dom.btnScoredWin?.addEventListener('click', () => {
-    const { guesser } = getActivePair();
-    addScore(state, guesser.name, 2);
+  dom.btnMatch?.addEventListener('click', () => {
+    clearCountdown();
+    const { a, b } = getActivePair();
+    const pts = subMode === 'converge' ? (convergeAttempts <= 3 ? 3 : 2) : 2;
+    addScore(state, a.name, pts);
+    addScore(state, b.name, pts);
     persist();
+    streak += 1;
     feedback.winCivilians();
     if (launchConfetti) launchConfetti();
-    showToast(`🎉 כל הכבוד ${guesser.name}! +2 נק׳`, 2000);
-    turnIndex += 1;
-    startNewTurn();
+    showToast(`🤯 טלפתיה מטורפת! +${pts} נק׳ ל${a.name} ו${b.name}!`, 2400);
+    if (subMode === 'prompt') {
+      drawPrompt();
+    } else {
+      convergeAttempts = 1;
+    }
+    pairIdx += 1;
+    render();
   });
 
-  dom.btnScoredMiss?.addEventListener('click', () => {
-    feedback.dramatic(false);
-    showToast('לא נורא — עוברים לזוג הבא! 🎙️', 1700);
-    turnIndex += 1;
-    startNewTurn();
+  dom.btnMiss?.addEventListener('click', () => {
+    clearCountdown();
+    if (subMode === 'converge') {
+      convergeAttempts += 1;
+      feedback.tap();
+      render();
+      runCountdown();
+    } else {
+      streak = 0;
+      feedback.dramatic(false);
+      drawPrompt();
+      pairIdx += 1;
+      render();
+    }
   });
 
   dom.btnExit?.addEventListener('click', () => {
-    stop();
+    clearCountdown();
     feedback.tap();
     onExit();
   });
 
   function start() {
+    clearCountdown();
+    subMode = state.settings.telepathyMode === 'converge' ? 'converge' : 'prompt';
     deck = [];
-    roundNum = 0;
-    turnIndex = 0;
-    startNewTurn();
-    switchScreen('reverse');
+    pairIdx = 0;
+    streak = 0;
+    convergeAttempts = 1;
+    drawPrompt();
+    render();
+    switchScreen('telepathy');
   }
 
   function stop() {
-    stopPlayback();
-    stopMicStream();
+    clearCountdown();
   }
 
   return { start, stop };
 }
 
 // ============================================================
-// 2. 🏆 דירוג עיוור (BLIND RANKING 1–5 / 1–10)
+// 2. ⚡ 5 שניות! (FIVE SECOND RULE — 3 ANSWERS BEFORE BUZZER)
+// ============================================================
+export function createFiveSecController({
+  state,
+  persist,
+  switchScreen,
+  showToast,
+  launchConfetti,
+  onExit,
+}) {
+  const RING_CIRC = 2 * Math.PI * 66; // ~414.69
+  const dom = {
+    durationBadge: $('f5DurationBadge'),
+    streakBadge: $('f5StreakBadge'),
+    playerName: $('f5PlayerName'),
+    promptText: $('f5PromptText'),
+    btnSwap: $('f5BtnSwap'),
+    ringProgress: $('f5RingProgress'),
+    timerText: $('f5TimerText'),
+    timerSub: $('f5TimerSub'),
+    btnStartTimer: $('f5BtnStartTimer'),
+    judgeRow: $('f5JudgeRow'),
+    btnPass: $('f5BtnPass'),
+    btnFail: $('f5BtnFail'),
+    btnExit: $('f5BtnExit'),
+  };
+
+  let deck = [];
+  let currentPrompt = null;
+  let playerIdx = 0;
+  let streak = 0;
+  let durationSec = 5;
+  let timerIntervalId = null;
+  let endTimestamp = 0;
+  let lastWholeSec = 0;
+  let phase = 'ready'; // 'ready' | 'running' | 'judge'
+
+  function stopTimer() {
+    if (timerIntervalId) {
+      clearInterval(timerIntervalId);
+      timerIntervalId = null;
+    }
+  }
+
+  function drawPrompt() {
+    const cat = state.settings.fiveSecCategory || 'all';
+    if (deck.length === 0) {
+      const pool = cat === 'all' ? FIVE_SEC_PROMPTS : FIVE_SEC_PROMPTS.filter((p) => p.cat === cat);
+      deck = shuffle(pool.length > 0 ? pool : FIVE_SEC_PROMPTS);
+    }
+    currentPrompt = deck.pop();
+  }
+
+  function getActivePlayer() {
+    const list = state.players || [];
+    if (list.length === 0) return { name: 'השחקן' };
+    return list[playerIdx % list.length];
+  }
+
+  function setRing(fraction, danger = false) {
+    if (!dom.ringProgress) return;
+    dom.ringProgress.style.strokeDasharray = String(RING_CIRC);
+    dom.ringProgress.style.strokeDashoffset = String(RING_CIRC * (1 - Math.max(0, Math.min(1, fraction))));
+    dom.ringProgress.classList.toggle('is-danger', danger);
+  }
+
+  function render() {
+    const player = getActivePlayer();
+    dom.durationBadge.textContent = `⏱️ ${durationSec} שניות`;
+    dom.streakBadge.textContent = streak > 0 ? `🔥 רצף: ${streak}` : '⚡ 3 תשובות מהירות';
+    dom.playerName.textContent = player.name;
+    dom.promptText.textContent = currentPrompt ? currentPrompt.text : '';
+
+    dom.btnSwap.classList.toggle('hidden', phase !== 'ready');
+    dom.btnStartTimer.classList.toggle('hidden', phase !== 'ready');
+    dom.judgeRow.classList.toggle('hidden', phase === 'ready');
+
+    if (phase === 'ready') {
+      dom.timerText.textContent = `${durationSec}.0`;
+      dom.timerSub.textContent = 'קראו את האתגר בקול והפעילו את השעון!';
+      setRing(1, false);
+    }
+  }
+
+  function startCountdown() {
+    if (phase === 'running') return;
+    stopTimer();
+    phase = 'running';
+    render();
+    dom.timerSub.textContent = 'זרקו 3 תשובות מהר! 🔥';
+
+    const totalMs = durationSec * 1000;
+    endTimestamp = Date.now() + totalMs;
+    lastWholeSec = durationSec;
+    feedback.bombPass();
+
+    timerIntervalId = setInterval(() => {
+      const leftMs = Math.max(0, endTimestamp - Date.now());
+      const leftSec = leftMs / 1000;
+      const frac = leftMs / totalMs;
+      dom.timerText.textContent = leftSec.toFixed(1);
+      setRing(frac, frac <= 0.35);
+
+      const whole = Math.ceil(leftSec);
+      if (whole < lastWholeSec && whole > 0) {
+        lastWholeSec = whole;
+        feedback.bombTick(1 - frac);
+      }
+
+      if (leftMs <= 0) {
+        stopTimer();
+        phase = 'judge';
+        dom.timerText.textContent = '⏰ נגמר!';
+        dom.timerSub.textContent = 'הספיק/ה לתת 3 תשובות לפני הבאזר?';
+        setRing(0, true);
+        feedback.bombExplode();
+        render();
+      }
+    }, 50);
+  }
+
+  function advanceTurn(passed) {
+    stopTimer();
+    const player = getActivePlayer();
+    if (passed) {
+      streak += 1;
+      addScore(state, player.name, 1);
+      persist();
+      feedback.winCivilians();
+      if (streak >= 3 && launchConfetti) launchConfetti();
+      showToast(`⚡ כל הכבוד ${player.name}! +1 נק׳`, 1800);
+    } else {
+      streak = 0;
+      feedback.dramatic(false);
+      showToast(`💥 נשרף הזמן של ${player.name}!`, 1700);
+    }
+    playerIdx += 1;
+    phase = 'ready';
+    drawPrompt();
+    render();
+  }
+
+  dom.btnStartTimer?.addEventListener('click', startCountdown);
+  dom.btnSwap?.addEventListener('click', () => {
+    drawPrompt();
+    feedback.tap();
+    render();
+  });
+  dom.btnPass?.addEventListener('click', () => advanceTurn(true));
+  dom.btnFail?.addEventListener('click', () => advanceTurn(false));
+  dom.btnExit?.addEventListener('click', () => {
+    stopTimer();
+    feedback.tap();
+    onExit();
+  });
+
+  function start() {
+    stopTimer();
+    const cfg = Number(state.settings.fiveSecDuration);
+    durationSec = cfg === 7 || cfg === 10 ? cfg : 5;
+    deck = [];
+    playerIdx = 0;
+    streak = 0;
+    phase = 'ready';
+    drawPrompt();
+    render();
+    switchScreen('fivesec');
+  }
+
+  function stop() {
+    stopTimer();
+  }
+
+  return { start, stop };
+}
+
+// ============================================================
+// 3. 🏆 דירוג עיוור (BLIND RANKING 1–5 / 1–10)
 // ============================================================
 export function createBlindRankController({
   state,
@@ -602,7 +511,7 @@ export function createBlindRankController({
   let totalSlots = 5;
   let queue = [];
   let currentIndex = 0;
-  let placed = []; // Array(totalSlots).fill(null)
+  let placed = [];
   let turnPlayerIdx = 0;
   let finished = false;
 
@@ -722,7 +631,7 @@ export function createBlindRankController({
         await navigator.share({ title: `דירוג עיוור — ${activeCat.name}`, text });
         return;
       } catch {
-        // fallback to clipboard
+        // fallback
       }
     }
     try {
@@ -762,8 +671,25 @@ export function createBlindRankController({
 }
 
 // ============================================================
-// 3. 💰 כמה זה עולה בישראל? (PRICE GUESS ₪)
+// 4. 💰 כמה זה עולה בישראל? (REAL HD PHOTOS + LIVE PRICE SYNC)
 // ============================================================
+function readJsonLS(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeJsonLS(key, val) {
+  try {
+    localStorage.setItem(key, JSON.stringify(val));
+  } catch {
+    // ignore
+  }
+}
+
 export function createPriceGuessController({
   state,
   persist,
@@ -777,13 +703,16 @@ export function createPriceGuessController({
     progressBadge: $('pgProgressBadge'),
     catBadge: $('pgCatBadge'),
     playStage: $('pgPlayStage'),
+    itemPhoto: $('pgItemPhoto'),
     itemEmoji: $('pgItemEmoji'),
     itemName: $('pgItemName'),
+    updatedBadge: $('pgUpdatedBadge'),
     inputsList: $('pgInputsList'),
     btnReveal: $('pgBtnReveal'),
     resultCard: $('pgResultCard'),
     realPriceVal: $('pgRealPriceVal'),
     realPriceNote: $('pgRealPriceNote'),
+    btnEditLocalPrice: $('pgBtnEditLocalPrice'),
     roundRankList: $('pgRoundRankList'),
     btnNextItem: $('pgBtnNextItem'),
     finalStage: $('pgFinalStage'),
@@ -797,14 +726,53 @@ export function createPriceGuessController({
   let roundIdx = 0;
   let totalRounds = 5;
   let revealed = false;
-  let sessionPoints = {}; // { playerName: number }
+  let sessionPoints = {};
+  let syncedFeed = readJsonLS(PRICE_SYNC_KEY, null);
+  let userOverrides = readJsonLS(PRICE_USER_OVERRIDES_KEY, {});
+
+  // סנכרון שקט של קובץ המחירון העדכני מהשרת כשיש אינטרנט (נשמר ל-localStorage לאופליין)
+  async function syncLivePricesInBackground() {
+    try {
+      const res = await fetch('./data/prices-live.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.prices && typeof data.prices === 'object') {
+        syncedFeed = data;
+        writeJsonLS(PRICE_SYNC_KEY, data);
+      }
+    } catch {
+      // עובד 100% אופליין מהמחירון המובנה / השמור
+    }
+  }
+  if (typeof window !== 'undefined') {
+    syncLivePricesInBackground();
+  }
+
+  function getResolvedItem(baseItem) {
+    const feedEntry = syncedFeed?.prices?.[baseItem.id];
+    const userEntry = userOverrides?.[baseItem.id];
+    return {
+      ...baseItem,
+      price:
+        userEntry && Number.isFinite(userEntry.price)
+          ? userEntry.price
+          : feedEntry && Number.isFinite(feedEntry.price)
+          ? feedEntry.price
+          : baseItem.price,
+      note:
+        userEntry?.note ||
+        feedEntry?.note ||
+        baseItem.note,
+      isUserEdited: Boolean(userEntry),
+    };
+  }
 
   function formatNis(n) {
     return `${Number(n).toLocaleString('he-IL')} ₪`;
   }
 
   function renderPlayItem() {
-    const item = itemsQueue[roundIdx];
+    const item = getResolvedItem(itemsQueue[roundIdx]);
     const catNames = { food: '🥙 אוכל וסופר', tech: '📱 טכנולוגיה וקניות', life: '🇮🇱 חיים בישראל' };
 
     dom.playStage.classList.remove('hidden');
@@ -813,6 +781,20 @@ export function createPriceGuessController({
     dom.catBadge.textContent = catNames[item.cat] || '💰 בישראל';
     dom.itemEmoji.textContent = item.emoji;
     dom.itemName.textContent = item.name;
+    dom.updatedBadge.textContent = item.isUserEdited
+      ? '✏️ מחיר מותאם אישית'
+      : syncedFeed?.label || PRICE_GUESS_UPDATED_LABEL;
+
+    if (dom.itemPhoto) {
+      if (item.img) {
+        dom.itemPhoto.classList.remove('hidden');
+        dom.itemPhoto.alt = item.name;
+        dom.itemPhoto.onerror = () => dom.itemPhoto.classList.add('hidden');
+        dom.itemPhoto.src = item.img;
+      } else {
+        dom.itemPhoto.classList.add('hidden');
+      }
+    }
 
     dom.resultCard.classList.add('hidden');
     dom.btnReveal.classList.remove('hidden');
@@ -844,7 +826,7 @@ export function createPriceGuessController({
 
   function revealCurrentPrice() {
     if (revealed) return;
-    const item = itemsQueue[roundIdx];
+    const item = getResolvedItem(itemsQueue[roundIdx]);
     const inputs = Array.from(dom.inputsList.querySelectorAll('.pg-price-input'));
     const guesses = inputs
       .map((inp) => {
@@ -942,6 +924,27 @@ export function createPriceGuessController({
     if (launchConfetti) launchConfetti();
   }
 
+  dom.btnEditLocalPrice?.addEventListener('click', () => {
+    const baseItem = itemsQueue[roundIdx];
+    if (!baseItem) return;
+    const current = getResolvedItem(baseItem);
+    const input = prompt(`עדכון מחיר עדכני ל-"${baseItem.name}" (בשקלים ₪):`, String(current.price));
+    if (input === null) return;
+    const nextPrice = Number(input.trim());
+    if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+      feedback.error();
+      showToast('נא להזין מספר חיובי בשקלים');
+      return;
+    }
+    userOverrides[baseItem.id] = { price: nextPrice, note: `עודכן ידנית בטלפון (${formatNis(nextPrice)})` };
+    writeJsonLS(PRICE_USER_OVERRIDES_KEY, userOverrides);
+    dom.realPriceVal.textContent = formatNis(nextPrice);
+    dom.realPriceNote.textContent = userOverrides[baseItem.id].note;
+    dom.updatedBadge.textContent = '✏️ מחיר מותאם אישית';
+    feedback.tap();
+    showToast(`המחיר עודכן ל-${formatNis(nextPrice)} ונשמר למשחקים הבאים ✅`, 2400);
+  });
+
   dom.btnReveal?.addEventListener('click', revealCurrentPrice);
 
   dom.btnNextItem?.addEventListener('click', () => {
@@ -995,6 +998,7 @@ export function createPriceGuessController({
   });
 
   function start() {
+    syncLivePricesInBackground();
     const cat = state.settings.priceGuessCategory || 'all';
     const pool = cat === 'all' ? PRICE_GUESS_ITEMS : PRICE_GUESS_ITEMS.filter((x) => x.cat === cat);
     const shuffled = shuffle(pool.length > 0 ? pool : PRICE_GUESS_ITEMS);

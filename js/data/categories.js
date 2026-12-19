@@ -4,6 +4,7 @@
 export const CATEGORIES = [
   { id: 'all', name: 'מעורבב (הכול)', emoji: '🎲', special: true },
   { id: 'food', name: 'אוכל ישראלי', emoji: '🥙' },
+  { id: 'desserts_street', name: 'קינוחים ואוכל רחוב', emoji: '🍪' },
   { id: 'places', name: 'מקומות בארץ', emoji: '🗺️' },
   { id: 'army', name: 'צבא ומילואים', emoji: '🪖' },
   { id: 'study', name: 'לימודים ואוניברסיטה', emoji: '🎓' },
