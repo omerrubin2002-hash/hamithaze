@@ -1,3 +1,7 @@
+import { DRAFT20_PACK_A } from './draft20-pack-a.js';
+import { DRAFT20_PACK_B } from './draft20-pack-b.js';
+import { DRAFT20_PACK_C } from './draft20-pack-c.js';
+
 /**
  * תוכן ישראלי עשיר ומחולק לקטגוריות ל-3 משחקי המסיבה המהירים:
  * 1. 🎯 על הסקאלה (Wavelength) — 90 סקאלות ב-4 קטגוריות + הכול
@@ -483,7 +487,7 @@ export const BOMB_PROMPTS = [
 // 3. $20 DRAFT / משחק ה-20 דולר (מכירה פומבית עם תמונות ובידים!) — 12 נושאים!
 // כל פריט כולל wiki slug לטעינת תמונה אמיתית באיכות גבוהה + גיבוי ויזואלי לאופליין
 // ============================================================
-export const DRAFT20_THEMES = [
+const CORE_DRAFT20_THEMES = [
   {
     "id": "backyard",
     "name": "החצר של החלומות (הקלאסי!)",
@@ -4705,4 +4709,11 @@ export const DRAFT20_THEMES = [
       }
     ]
   }
+];
+
+export const DRAFT20_THEMES = [
+  ...CORE_DRAFT20_THEMES,
+  ...DRAFT20_PACK_A,
+  ...DRAFT20_PACK_B,
+  ...DRAFT20_PACK_C,
 ];

@@ -97,10 +97,10 @@
           <button type="button" class="lobby-card lc-emerald lobby-card-wide" data-pick-game="draft20">
             <div class="lc-top">
               <span class="lc-emoji">💵</span>
-              <span class="badge badge-new">14 נושאים × 40 פריטים · 560 תמונות HD 📸</span>
+              <span class="badge badge-new">40 נושאים × 40 פריטים · 1,600 תמונות HD 📸</span>
             </div>
             <div class="lc-title">משחק ה-20 דולר ($20 Draft)</div>
-            <div class="lc-desc">40 פריטים בכל נושא (מתאים גם ל-5–8 שחקנים!) · קינוחים, החצר, כדורגל, מכוניות ועוד!</div>
+            <div class="lc-desc">40 נושאים מטורפים × 40 פריטים בכל נושא (קינוחים, NBA, גיבורי-על, טיול בארץ, חתונה, מאדים ועוד!)</div>
           </button>
 
           <button type="button" class="lobby-card lc-amber" data-pick-game="wavelength">
@@ -349,11 +349,14 @@
 
           <div class="setting-row hidden" id="draft20ThemeRow">
             <div class="setting-info">
-              <div class="setting-label">נושא המכירה הפומבית 💵</div>
-              <div class="setting-sub">14 נושאים × 40 פריטים עם תמונות HD — מתאים גם ל-5–8 שחקנים!</div>
+              <div class="setting-label">נושא המכירה הפומבית 💵 <span class="badge badge-accent">40 נושאים!</span></div>
+              <div class="setting-sub">40 פריטים בכל נושא עם תמונות HD — מתאים גם ל-5–8 שחקנים!</div>
             </div>
           </div>
-          <div id="draft20ThemeGrid" class="categories-grid hidden" style="margin-bottom:10px;"></div>
+          <div id="draft20ThemeSearchWrap" class="d20-theme-search-wrap hidden">
+            <input type="search" id="draft20ThemeSearch" class="d20-theme-search" placeholder="🔍 חפש נושא (קינוחים, NBA, חתונה, צבא, מאדים...)" autocomplete="off" />
+          </div>
+          <div id="draft20ThemeGrid" class="categories-grid d20-theme-grid-scroll hidden" style="margin-bottom:10px;"></div>
 
           <div class="setting-row hidden" id="draft20CapRow">
             <div class="setting-info">

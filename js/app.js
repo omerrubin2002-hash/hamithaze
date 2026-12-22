@@ -159,6 +159,8 @@ const el = {
   wlCategoryRow: $('wlCategoryRow'),
   wlCategoryOptions: $('wlCategoryOptions'),
   draft20ThemeRow: $('draft20ThemeRow'),
+  draft20ThemeSearchWrap: $('draft20ThemeSearchWrap'),
+  draft20ThemeSearch: $('draft20ThemeSearch'),
   draft20ThemeGrid: $('draft20ThemeGrid'),
   draft20CapRow: $('draft20CapRow'),
   draft20CapGroup: $('draft20CapGroup'),
@@ -539,6 +541,7 @@ function renderModeSelector() {
   el.bombFilterRow.classList.toggle('hidden', !isBomb);
   el.wlCategoryRow.classList.toggle('hidden', !isWl);
   el.draft20ThemeRow.classList.toggle('hidden', !isDraft20);
+  el.draft20ThemeSearchWrap.classList.toggle('hidden', !isDraft20);
   el.draft20ThemeGrid.classList.toggle('hidden', !isDraft20);
   el.draft20CapRow.classList.toggle('hidden', !isDraft20);
   el.telCategoryRow.classList.toggle('hidden', !isTelepathy);
@@ -618,9 +621,20 @@ function renderWavelengthCategoryOptions() {
 function renderDraft20Options() {
   const chosen = state.settings.draft20Theme || 'random';
   const cap = Number(state.settings.draft20MaxItems) || 5;
+  const query = (el.draft20ThemeSearch?.value || '').trim().toLowerCase();
 
-  const allThemes = [{ id: 'random', name: 'נושא אקראי', emoji: '🎲' }, ...DRAFT20_THEMES];
-  el.draft20ThemeGrid.innerHTML = allThemes
+  const allThemes = [{ id: 'random', name: 'נושא אקראי (מתוך 40!)', emoji: '🎲' }, ...DRAFT20_THEMES];
+  const filtered = query
+    ? allThemes.filter(
+        (t) =>
+          t.id === 'random' ||
+          t.id === chosen ||
+          t.name.toLowerCase().includes(query) ||
+          (t.desc || '').toLowerCase().includes(query)
+      )
+    : allThemes;
+
+  el.draft20ThemeGrid.innerHTML = filtered
     .map(
       (t) =>
         `<button type="button" class="cat-chip ${chosen === t.id ? 'selected' : ''}" data-dtheme="${t.id}"><span>${t.emoji}</span><span>${escapeHtml(t.name)}</span></button>`
@@ -2300,7 +2314,11 @@ function bindEvents() {
     renderWavelengthCategoryOptions();
   });
 
-  // Draft $20 theme & cap options
+  // Draft $20 theme search, theme & cap options
+  el.draft20ThemeSearch?.addEventListener('input', () => {
+    renderDraft20Options();
+  });
+
   el.draft20ThemeGrid.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-dtheme]');
     if (!btn) return;
@@ -3067,11 +3085,11 @@ async function updateOfflineStatusPill() {
     const cache = await caches.open(mediaName);
     const cachedImgs = await cache.keys();
     const count = cachedImgs.length;
-    if (count >= 447) {
+    if (count >= 620) {
       el.offlineStatusPill.classList.add('is-ready');
       el.offlineStatusPill.textContent = '✈️ מוכן 100% אופליין';
     } else {
-      el.offlineStatusPill.textContent = `📥 שומר לאופליין (${count}/486)...`;
+      el.offlineStatusPill.textContent = `📥 שומר לאופליין (${count}/674)...`;
       setTimeout(updateOfflineStatusPill, 3000);
     }
   } catch {

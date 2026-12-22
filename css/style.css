@@ -3805,6 +3805,36 @@ textarea::placeholder {
   margin-top: 4px;
 }
 
+/* 40-theme search & compact scroll container for $20 Draft */
+.d20-theme-search-wrap {
+  margin: 4px 0 8px;
+}
+
+.d20-theme-search {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: rgba(9, 11, 20, 0.72);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.d20-theme-search:focus {
+  outline: none;
+  border-color: #34d399;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.d20-theme-grid-scroll {
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+
 /* 2. Blind Ranking */
 .br-player-card {
   display: flex;
