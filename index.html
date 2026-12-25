@@ -4,16 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#090b14" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="המתחזה" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="description" content="המתחזה — משחק מסיבות חברתי בעברית עם שני מצבים: מילים דומות ומיקום סודי." />
+  <meta name="description" content="המתחזה — 10 משחקי מסיבה בעברית בטלפון אחד: מילים דומות, מיקום סודי, שאלה סודית, הפצצה, משחק ה-20 דולר ועוד. חינם ועובד גם אופליין." />
   <title>המתחזה | משחק מסיבות בעברית</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
-  <link rel="apple-touch-icon" href="./icons/icon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="preload" href="./assets/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
@@ -55,8 +56,18 @@
       <section id="screen-lobby" class="screen active" aria-label="לובי משחקים">
         <div class="lobby-hero">
           <div class="lobby-status-row">
-            <span id="offlineStatusPill" class="offline-pill">⏳ בודק מוכנות אופליין...</span>
-            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenJoinRoom">📡 הצטרף לחדר</button>
+            <button type="button" id="offlineStatusPill" class="offline-pill" disabled>⏳ בודקים מה שמור...</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnOpenJoinRoom">📡 כניסה לחדר</button>
+          </div>
+          <div id="offlineBar" class="offline-bar hidden" role="progressbar" aria-label="התקדמות ההורדה"><div id="offlineFill" class="offline-fill"></div></div>
+          <p id="offlineHint" class="offline-hint hidden" aria-live="polite"></p>
+          <div id="resumeCard" class="resume-card hidden">
+            <div class="resume-info">
+              <div class="resume-title" id="resumeTitle"></div>
+              <div class="resume-sub" id="resumeSub"></div>
+            </div>
+            <button type="button" class="btn btn-success btn-sm" id="btnResume">▶ המשך סיבוב</button>
+            <button type="button" class="player-chip-remove" id="btnResumeDiscard" aria-label="מחיקת הסיבוב הפתוח">✕</button>
           </div>
           <h1 class="lobby-headline">בואו נשחק! 🎉</h1>
           <p class="lobby-sub">בחרו משחק — כל השחקנים והניקוד שלכם כבר שמורים בפנים.</p>
@@ -70,7 +81,7 @@
               <span class="lc-meta">3–12 שחקנים</span>
             </div>
             <div class="lc-title">המתחזה</div>
-            <div class="lc-desc">23 קטגוריות · 920+ זוגות מילים + מתחזה עיוור</div>
+            <div class="lc-desc">23 קטגוריות · 960+ זוגות מילים + מתחזה עיוור</div>
           </button>
 
           <button type="button" class="lobby-card lc-cyan" data-pick-game="spyfall">
@@ -79,13 +90,13 @@
               <span class="lc-meta">3–12 שחקנים</span>
             </div>
             <div class="lc-title">מיקום סודי</div>
-            <div class="lc-desc">Spyfall ישראלי · 230+ מיקומים ותפקידים</div>
+            <div class="lc-desc">Spyfall ישראלי · 270+ מקומות עם תפקידים</div>
           </button>
 
           <button type="button" class="lobby-card lc-pink lobby-card-wide" data-pick-game="questions">
             <div class="lc-top">
               <span class="lc-emoji">❓</span>
-              <span class="lc-meta">3–12 שחקנים · 200 שאלות</span>
+              <span class="lc-meta">3–12 שחקנים · 210 שאלות</span>
             </div>
             <div class="lc-title">שאלה סודית</div>
             <div class="lc-desc">כולם עונים על שאלה אחת והמתחזה מקבל שאלה מבלבלת — גלו מי ענה הזוי!</div>
@@ -97,28 +108,28 @@
           <button type="button" class="lobby-card lc-emerald lobby-card-wide" data-pick-game="draft20">
             <div class="lc-top">
               <span class="lc-emoji">💵</span>
-              <span class="badge badge-new">40 נושאים × 40 פריטים · 1,600 תמונות HD 📸</span>
+              <span class="badge badge-new">40 נושאים × 40 פריטים 📸</span>
             </div>
             <div class="lc-title">משחק ה-20 דולר ($20 Draft)</div>
-            <div class="lc-desc">40 נושאים מטורפים × 40 פריטים בכל נושא (קינוחים, NBA, גיבורי-על, טיול בארץ, חתונה, מאדים ועוד!)</div>
+            <div class="lc-desc">מכירה פומבית עם $20 לכל אחד: קינוחים, NBA, גיבורי-על, טיול בארץ, חתונה, מאדים ועוד!</div>
           </button>
 
           <button type="button" class="lobby-card lc-amber" data-pick-game="wavelength">
             <div class="lc-top">
               <span class="lc-emoji">🎯</span>
-              <span class="lc-meta">175+ צירים</span>
+              <span class="lc-meta">174 צירים</span>
             </div>
             <div class="lc-title">על הסקאלה</div>
-            <div class="lc-desc">Wavelength · 40+ צירים בכל קטגוריה וחוגה חיה</div>
+            <div class="lc-desc">רמז אחד — והקבוצה מכוונת את המחוג</div>
           </button>
 
           <button type="button" class="lobby-card lc-crimson" data-pick-game="bomb">
             <div class="lc-top">
               <span class="lc-emoji">💣</span>
-              <span class="lc-meta">240+ אתגרים</span>
+              <span class="lc-meta">240 אתגרים</span>
             </div>
             <div class="lc-title">הפצצה!</div>
-            <div class="lc-desc">40+ אתגרים בכל קטגוריה · פתיל סודי מתקתק</div>
+            <div class="lc-desc">עונים ומעבירים לפני שהפתיל נגמר</div>
           </button>
         </div>
 
@@ -127,7 +138,7 @@
           <button type="button" class="lobby-card lc-indigo" data-pick-game="telepathy">
             <div class="lc-top">
               <span class="lc-emoji">🧠</span>
-              <span class="lc-meta">160 פרומפטים</span>
+              <span class="lc-meta">168 אתגרים</span>
             </div>
             <div class="lc-title">טלפתיה!</div>
             <div class="lc-desc">3-2-1 אומרים אותה מילה! כולל מצב חיבור מילים</div>
@@ -136,28 +147,28 @@
           <button type="button" class="lobby-card lc-amber" data-pick-game="fivesec">
             <div class="lc-top">
               <span class="lc-emoji">⚡</span>
-              <span class="lc-meta">160 אתגרים</span>
+              <span class="lc-meta">168 אתגרים</span>
             </div>
             <div class="lc-title">5 שניות!</div>
-            <div class="lc-desc">40 אתגרים בכל קטגוריה · תנו 3 תשובות מהר</div>
+            <div class="lc-desc">3 תשובות מהירות לפני הבאזר</div>
           </button>
 
           <button type="button" class="lobby-card lc-gold" data-pick-game="blindrank">
             <div class="lc-top">
               <span class="lc-emoji">🏆</span>
-              <span class="lc-meta">16 × 40 פריטים</span>
+              <span class="lc-meta">16 קטגוריות</span>
             </div>
             <div class="lc-title">דירוג עיוור</div>
-            <div class="lc-desc">640 פריטים · 1–5 או 1–10 בלי חזרות!</div>
+            <div class="lc-desc">מדרגים בלי לדעת מה יבוא אחר כך</div>
           </button>
 
           <button type="button" class="lobby-card lc-teal" data-pick-game="priceguess">
             <div class="lc-top">
               <span class="lc-emoji">💰</span>
-              <span class="badge badge-new">120 תמונות HD 📸</span>
+              <span class="badge badge-new">120 פריטים 📸</span>
             </div>
             <div class="lc-title">כמה זה עולה?</div>
-            <div class="lc-desc">40 פריטים בכל קטגוריה · מחירים ב-₪ ומחירון 2026</div>
+            <div class="lc-desc">מנחשים מחירים בשקלים, כל אחד בסתר</div>
           </button>
         </div>
       </section>
@@ -178,30 +189,30 @@
           </div>
           <div class="vote-mode-tabs" id="playStyleTabs">
             <button type="button" class="tab-btn active" data-play-style="local">📱 טלפון אחד</button>
-            <button type="button" class="tab-btn" data-play-style="room">📡 כמה טלפונים (אופציונלי)</button>
+            <button type="button" class="tab-btn" data-play-style="room">📡 כמה טלפונים</button>
           </div>
 
           <!-- Optional Multi-Phone Host Panel -->
           <div id="multiPhoneHostPanel" class="room-host-panel hidden">
             <div id="roomBeforeOpen" class="room-before-open">
               <p class="modal-hint" style="margin-bottom:10px;">
-                כל חבר יצטרף מהטלפון שלו (בקוד או ב-QR קטן) ויראה את הקלף הסודי שלו ישירות אצלו!
+                כל אחד נכנס מהטלפון שלו (בקוד או ב-QR), רואה שם את הקלף ומצביע משם. צריך אינטרנט.
               </p>
               <div class="add-player-row" style="margin-bottom:0;">
                 <input type="text" id="hostNameInput" maxlength="22" placeholder="השם שלך (המארח)..." />
-                <button type="button" class="btn btn-primary btn-sm" id="btnCreateRoom">📡 פתח חדר</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnCreateRoom">📡 פתיחת חדר</button>
               </div>
             </div>
 
             <div id="roomActiveBox" class="room-active-box hidden">
               <div class="room-bar-main">
                 <!-- Tiny clickable QR thumbnail (48x48) — tap to enlarge! -->
-                <button type="button" class="qr-thumb-btn" id="btnZoomQr" title="לחץ להגדלת קוד ה-QR לסריקה" aria-label="הגדל קוד QR לסריקה">
+                <button type="button" class="qr-thumb-btn" id="btnZoomQr" title="הגדלת קוד ה-QR לסריקה" aria-label="הגדל קוד QR לסריקה">
                   <div id="roomQrThumb" class="qr-thumb-svg"></div>
                   <span class="qr-zoom-badge">🔍</span>
                 </button>
                 <div class="room-code-info">
-                  <div class="room-code-label">קוד חדר (לחץ על ה-QR להגדלה)</div>
+                  <div class="room-code-label">קוד חדר (לחיצה על ה-QR מגדילה)</div>
                   <div class="room-code-digits" id="roomCodeDisplay">----</div>
                 </div>
                 <div class="room-bar-btns">
@@ -210,6 +221,7 @@
                 </div>
               </div>
               <div class="room-roster-wrap">
+                <div id="roomConnStatus" class="room-conn-status hidden">🟠 מתחברים מחדש... מי שבפנים נשאר, מצטרפים חדשים יחכו רגע</div>
                 <div class="hint-text" id="roomConnectedCount">מחוברים: 1</div>
                 <ul id="roomRosterList" class="players-chips"></ul>
               </div>
@@ -232,7 +244,7 @@
               id="playerNameInput"
               type="text"
               maxlength="22"
-              placeholder="הוסף שם שחקן..."
+              placeholder="שם שחקן..."
               aria-label="שם שחקן חדש"
             />
             <button type="submit" class="btn btn-secondary btn-add" id="btnAddPlayer">+ הוסף</button>
@@ -275,7 +287,7 @@
           <div class="setting-row" id="blindImpostorRow">
             <div class="setting-info">
               <div class="setting-label">מתחזה עיוור 🙈</div>
-              <div class="setting-sub">המתחזה לא מקבל מילה בכלל — רק "אתה המתחזה!" וצריך לאלתר</div>
+              <div class="setting-sub">המתחזה לא מקבל מילה בכלל — רק את התפקיד — וצריך לאלתר</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="toggleBlindImpostor" />
@@ -334,7 +346,7 @@
           <div class="setting-row hidden" id="bombFilterRow">
             <div class="setting-info">
               <div class="setting-label">קטגוריית אתגרים</div>
-              <div class="setting-sub">בחר סגנון אתגרים לסיבוב</div>
+              <div class="setting-sub">סגנון האתגרים לסיבוב</div>
             </div>
             <div class="timer-pills" id="bombFilterOptions" role="group" aria-label="סוג אתגרי פצצה"></div>
           </div>
@@ -342,7 +354,7 @@
           <div class="setting-row hidden" id="wlCategoryRow">
             <div class="setting-info">
               <div class="setting-label">קטגוריית סקאלות 🎯</div>
-              <div class="setting-sub">175+ צירים ישראליים ב-4 קטגוריות (40+ בכל קטגוריה)</div>
+              <div class="setting-sub">174 צירים ב-4 קטגוריות</div>
             </div>
             <div class="timer-pills" id="wlCategoryOptions" role="group" aria-label="קטגוריית על הסקאלה"></div>
           </div>
@@ -350,7 +362,7 @@
           <div class="setting-row hidden" id="draft20ThemeRow">
             <div class="setting-info">
               <div class="setting-label">נושא המכירה הפומבית 💵 <span class="badge badge-accent">40 נושאים!</span></div>
-              <div class="setting-sub">40 פריטים בכל נושא עם תמונות HD — מתאים גם ל-5–8 שחקנים!</div>
+              <div class="setting-sub">40 פריטים בכל נושא — מתאים גם ל-5–8 שחקנים</div>
             </div>
           </div>
           <div id="draft20ThemeSearchWrap" class="d20-theme-search-wrap hidden">
@@ -373,7 +385,7 @@
           <div class="setting-row hidden" id="telCategoryRow">
             <div class="setting-info">
               <div class="setting-label">קטגוריית טלפתיה 🧠</div>
-              <div class="setting-sub">160 פרומפטים ישראליים (40 בכל קטגוריה) — או מצב חיבור למילה אחת</div>
+              <div class="setting-sub">168 אתגרים ב-4 קטגוריות, או מצב חיבור למילה אחת</div>
             </div>
             <div class="timer-pills" id="telCategoryOptions" role="group" aria-label="קטגוריית טלפתיה"></div>
           </div>
@@ -381,7 +393,7 @@
           <div class="setting-row hidden" id="f5CategoryRow">
             <div class="setting-info">
               <div class="setting-label">קטגוריית אתגרי 5 שניות ⚡</div>
-              <div class="setting-sub">160 אתגרי "תן 3..." (40 בכל קטגוריה)</div>
+              <div class="setting-sub">168 אתגרים ב-4 קטגוריות</div>
             </div>
             <div class="timer-pills" id="f5CategoryOptions" role="group" aria-label="קטגוריית 5 שניות"></div>
           </div>
@@ -389,12 +401,12 @@
           <div class="setting-row hidden" id="f5DurationRow">
             <div class="setting-info">
               <div class="setting-label">זמן לכל שאלה ⏱️</div>
-              <div class="setting-sub">5 שנ׳ לטירוף · 7 או 10 שנ׳ קליל יותר</div>
+              <div class="setting-sub">5 שניות לטירוף · 7 או 10 לקליל יותר</div>
             </div>
             <div class="segmented" id="f5DurationGroup" role="group" aria-label="זמן אתגר">
-              <button type="button" class="seg-btn active" data-f5dur="5">5 שנ׳</button>
-              <button type="button" class="seg-btn" data-f5dur="7">7 שנ׳</button>
-              <button type="button" class="seg-btn" data-f5dur="10">10 שנ׳</button>
+              <button type="button" class="seg-btn active" data-f5dur="5">5</button>
+              <button type="button" class="seg-btn" data-f5dur="7">7</button>
+              <button type="button" class="seg-btn" data-f5dur="10">10</button>
             </div>
           </div>
 
@@ -420,7 +432,7 @@
           <div class="setting-row hidden" id="pgCategoryRow">
             <div class="setting-info">
               <div class="setting-label">קטגוריית מחירים בישראל 💰</div>
-              <div class="setting-sub">120 מוצרים, מנות, גאדג׳טים וקנסות (40 בכל קטגוריה) עם תמונות HD</div>
+              <div class="setting-sub">120 מוצרים, מנות, גאדג׳טים וקנסות</div>
             </div>
             <div class="timer-pills" id="pgCategoryOptions" role="group" aria-label="קטגוריית מחירים"></div>
           </div>
@@ -441,7 +453,7 @@
         <div class="setup-footer-spacer"></div>
         <div class="sticky-cta">
           <button id="btnStartGame" type="button" class="btn btn-primary btn-xl">
-            <span>התחל משחק</span>
+            <span>מתחילים!</span>
             <span class="btn-arrow" aria-hidden="true">🚀</span>
           </button>
         </div>
@@ -460,9 +472,9 @@
         </div>
 
         <div class="pass-banner">
-          <span class="pass-label">העבר את הטלפון אל</span>
+          <span class="pass-label">מעבירים את הטלפון אל</span>
           <h1 class="pass-player-name" id="revealPlayerName">דני</h1>
-          <p class="pass-warning">ודא שאף אחד אחר לא מציץ למסך 👀</p>
+          <p class="pass-warning">ודאו שאף אחד אחר לא מציץ למסך 👀</p>
         </div>
 
         <div class="hold-card-wrapper">
@@ -477,8 +489,8 @@
               <div class="fingerprint-ring">
                 <span class="fingerprint-icon" aria-hidden="true">👆</span>
               </div>
-              <div class="hold-title">החזק לחוץ לחשיפה</div>
-              <div class="hold-subtitle">ברגע שתשחרר את האצבע הקלף יוסתר מיד</div>
+              <div class="hold-title">מחזיקים לחוץ לחשיפה</div>
+              <div class="hold-subtitle">הקלף מוסתר ברגע שמשחררים</div>
             </div>
 
             <div class="secret-card-back" id="secretCardBack">
@@ -558,7 +570,7 @@
         <div class="card alive-card">
           <div class="section-head">
             <h3>סדר הדוברים בסיבוב</h3>
-            <span class="badge badge-subtle" id="impostorsLeftBadge">1 מתחזה במשחק</span>
+            <span class="badge badge-subtle" id="impostorsLeftBadge">מתחזה אחד במשחק</span>
           </div>
           <div id="discussPlayersList" class="discuss-players"></div>
           <div class="discuss-quick-row">
@@ -577,7 +589,7 @@
 
         <div class="sticky-cta">
           <button type="button" class="btn btn-danger btn-xl" id="btnGoToVote">
-            <span>עבור להצבעה והדחה</span>
+            <span>להצבעה ולהדחה</span>
             <span aria-hidden="true">🗳️</span>
           </button>
         </div>
@@ -587,7 +599,7 @@
       <section id="screen-vote" class="screen" aria-label="מסך הצבעה">
         <div class="vote-header">
           <h1 id="voteTitle">את מי מדיחים? 🗳️</h1>
-          <p class="vote-sub" id="voteSub">בחרו את השחקן שקיבל את רוב הקולות — והחליטו בביטחון!</p>
+          <p class="vote-sub" id="voteSub">דברו ביניכם, ובחרו את מי שקיבל את רוב הקולות.</p>
         </div>
 
         <div class="vote-mode-tabs" id="voteModeTabs">
@@ -598,21 +610,22 @@
         <div id="secretVoterBanner" class="card secret-voter-banner hidden">
           <div class="secret-voter-kicker" id="secretVoterStep">מצביע 1 מתוך 5</div>
           <div class="secret-voter-name" id="secretVoterName">עומר</div>
-          <div class="secret-voter-hint">העבר את הטלפון ובחר בחשאי במי אתה חושד!</div>
+          <div class="secret-voter-hint">מעבירים את הטלפון ובוחרים בחשאי במי החשד!</div>
         </div>
 
         <div id="voteTallyCard" class="card vote-tally-card hidden">
           <div class="section-head">
-            <h3>📊 תוצאות ההצבעה החשאית</h3>
+            <h3 id="tallyTitle">📊 תוצאות ההצבעה החשאית</h3>
           </div>
           <ul id="voteTallyList" class="vote-tally-list"></ul>
         </div>
 
+        <div id="roomVoteStatus" class="card room-vote-status hidden"></div>
         <div id="voteGrid" class="vote-grid"></div>
 
         <div class="vote-actions">
           <button type="button" class="btn btn-danger btn-xl" id="btnConfirmEliminate" disabled>
-            בחר שחקן להדחה
+            בחרו שחקן להדחה
           </button>
           <button type="button" class="btn btn-ghost btn-full" id="btnBackToDiscuss">
             חזרה לדיון
@@ -626,7 +639,7 @@
           <div class="elim-badge-emoji" id="elimEmoji">🕵️</div>
           <div class="elim-kicker" id="elimKicker">השחקן שהודח</div>
           <h1 class="elim-player-name" id="elimPlayerName">יוסי</h1>
-          <div class="elim-verdict" id="elimVerdict">הוא היה המתחזה!</div>
+          <div class="elim-verdict" id="elimVerdict">נחשף קלף מתחזה!</div>
           <p class="elim-detail" id="elimDetail"></p>
         </div>
 
@@ -637,18 +650,18 @@
             <span class="badge badge-warning">הזדמנות אחרונה</span>
           </div>
           <p class="last-guess-desc" id="lastGuessDesc">
-            תפסתם את המתחזה, אבל יש לו ניחוש אחד אחרון! אם הוא מנחש נכון את המילה הסודית — הוא גונב את הניצחון!
+            ניחוש נכון של המילה הסודית גונב את הניצחון!
           </p>
           <div class="last-guess-input-wrap">
-            <input type="text" id="lastGuessInput" placeholder="הקלד את הניחוש (אופציונלי)..." autocomplete="off" />
+            <input type="text" id="lastGuessInput" placeholder="מה היה הניחוש? (לא חובה)" autocomplete="off" />
             <div id="lastGuessSuggestions" class="guess-suggestions hidden"></div>
           </div>
           <div class="last-guess-buttons">
             <button type="button" class="btn btn-warning btn-lg" id="btnGuessCorrect">
-              🔥 ניחש נכון! המתחזה ניצח
+              🔥 ניחוש נכון! המתחזה מנצח
             </button>
             <button type="button" class="btn btn-success btn-lg" id="btnGuessWrong">
-              ❌ טעה! האזרחים ניצחו
+              ❌ טעות! האזרחים מנצחים
             </button>
           </div>
         </div>
@@ -663,7 +676,7 @@
           <h1 class="winner-title" id="winnerTitle">האזרחים ניצחו!</h1>
           <p class="winner-reason" id="winnerReason">תפסתם את כל המתחזים בזמן.</p>
           <button type="button" class="btn btn-secondary btn-sm share-btn" id="btnShareSummary">
-            📤 שתף תוצאה לוואטסאפ
+            📤 שיתוף בוואטסאפ
           </button>
         </div>
 
@@ -722,7 +735,7 @@
             </div>
           </div>
           <div class="wl-phase-hint" id="wlPhaseHint">
-            העבר למנחה! החזק לחוץ כדי לראות איפה המטרה הסודית — ותן לקבוצה רמז אחד!
+            הטלפון עובר למנחה: מחזיקים לחוץ כדי לראות את המטרה, ונותנים לקבוצה רמז אחד!
           </div>
           <div id="wlClueInputWrap" class="wl-clue-input-wrap hidden">
             <input type="text" id="wlClueInput" maxlength="40" placeholder="רמז המנחה (אופציונלי — יוצג מעל החוגה)..." autocomplete="off" />
@@ -778,15 +791,15 @@
         <div class="wl-actions">
           <!-- Phase 1: Psychic Peek -->
           <button type="button" id="wlBtnHoldPeek" class="btn btn-warning btn-xl wl-hold-btn">
-            👆 החזק לחוץ כדי לראות את המטרה הסודית
+            👆 החזיקו לחוץ כדי לראות את המטרה
           </button>
           <button type="button" id="wlBtnReadyForGuess" class="btn btn-primary btn-xl" disabled>
-            ראיתי! העבר לקבוצה לניחוש ←
+            ראיתי! הקבוצה מנחשת ←
           </button>
 
           <!-- Phase 2: Group Lock -->
           <button type="button" id="wlBtnLockGuess" class="btn btn-danger btn-xl hidden">
-            🎯 נעל ניחוש וגלה את המטרה!
+            🎯 נעילת הניחוש וחשיפת המטרה!
           </button>
 
           <!-- Phase 3: Next Turn -->
@@ -821,7 +834,7 @@
           <h1 class="bomb-prompt-text" id="bombPromptText">מאכלים ישראליים 🥙</h1>
 
           <div class="bomb-ready-tools" id="bombReadyTools">
-            <button type="button" class="btn btn-ghost btn-sm" id="bombBtnSkipPrompt">🔀 החלף אתגר</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="bombBtnSkipPrompt">🔀 אתגר אחר</button>
           </div>
 
           <!-- Live explosions scoreboard -->
@@ -837,11 +850,11 @@
 
         <div class="bomb-actions">
           <button type="button" id="bombBtnIgnite" class="btn btn-danger btn-xl">
-            🔥 הדלק פתיל והתחל!
+            🔥 הדליקו את הפתיל!
           </button>
           <button type="button" id="bombBtnPass" class="btn btn-warning bomb-pass-btn hidden">
-            <span>עניתי — העבר פצצה! 💣</span>
-            <span class="bomb-pass-sub">לחץ והעבר מהר לשחקן הבא</span>
+            <span>עניתי — הפצצה עוברת! 💣</span>
+            <span class="bomb-pass-sub">לוחצים ומעבירים מהר הלאה</span>
           </button>
           <button type="button" id="bombBtnNextRound" class="btn btn-primary btn-xl hidden">
             סיבוב פצצה חדש ⚡
@@ -858,7 +871,7 @@
           <div class="d20-theme-chip" id="d20ThemeName">🍽️ ארוחת הערב המושלמת</div>
           <div class="d20-mini-right">
             <span class="badge badge-accent" id="d20LotCounter">1 / 14</span>
-            <button type="button" class="link-btn muted" id="d20BtnFinishEarly">סיים 🏆</button>
+            <button type="button" class="link-btn muted" id="d20BtnFinishEarly">סיום 🏆</button>
           </div>
         </div>
 
@@ -895,7 +908,7 @@
           <div class="card d20-panel-card">
             <div class="section-head">
               <h3>1. מי זוכה בפריט? 🙋</h3>
-              <span class="hint-text">בחר שחקן אחד</span>
+              <span class="hint-text">בוחרים שחקן אחד</span>
             </div>
             <div id="d20BiddersGrid" class="d20-duel-grid"></div>
           </div>
@@ -904,7 +917,7 @@
           <div class="card d20-panel-card">
             <div class="section-head">
               <h3>2. בכמה דולר נסגר הביד? 💵</h3>
-              <span class="hint-text" id="d20MaxHint">בחר שחקן כדי לראות תקציב</span>
+              <span class="hint-text" id="d20MaxHint">בחרו שחקן כדי לראות תקציב</span>
             </div>
 
             <div class="d20-stepper-row">
@@ -929,11 +942,12 @@
           <!-- Confirm Sale or Skip -->
           <div class="d20-auction-actions">
             <button type="button" class="btn btn-success btn-xl" id="d20BtnSold" disabled>
-              🔨 בחר שחקן כדי לסגור מכירה
+              🔨 בחרו שחקן כדי לסגור מכירה
             </button>
             <button type="button" class="btn btn-secondary btn-full" id="d20BtnSkip">
-              ⏭️ אף אחד לא קנה — דלג לפריט הבא
+              ⏭️ אף אחד לא קנה — לפריט הבא
             </button>
+            <button type="button" class="link-btn muted center-link hidden" id="d20BtnUndo">↩️ ביטול הפעולה האחרונה</button>
           </div>
         </div>
 
@@ -945,7 +959,7 @@
             <p class="d20-showdown-sub" id="d20ShowdownSub">ייצרו תמונות AI אמיתיות עם Nano Banana 3 של כל הרכב — והשוו מי ניצח!</p>
             <div class="d20-nb-toolbar">
               <button type="button" class="btn btn-primary btn-sm" id="d20BtnGenAllNb">
-                🍌 צור תמונות Nano Banana 3 לכולם
+                🍌 ציור AI לכולם
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="d20BtnNbSettings" title="הגדרות מפתח Gemini">
                 🔑 מפתח AI
@@ -956,7 +970,7 @@
           <div id="d20FinalCards" class="d20-final-cards"></div>
 
           <div class="d20-showdown-actions">
-            <button type="button" class="btn btn-secondary btn-full" id="d20BtnShare">📤 שתף תוצאות לוואטסאפ</button>
+            <button type="button" class="btn btn-secondary btn-full" id="d20BtnShare">📤 שיתוף התוצאות בוואטסאפ</button>
             <button type="button" class="btn btn-primary btn-xl" id="d20BtnPlayAgain">💵 סיבוב $20 חדש (נושא חדש) ⚡</button>
             <button type="button" class="btn btn-ghost btn-full" id="d20BtnExit">חזרה לתפריט המשחקים</button>
           </div>
@@ -970,11 +984,11 @@
           <div class="section-head">
             <h2>📡 הצטרפות לחדר משחק</h2>
           </div>
-          <p class="modal-hint">הזן את קוד החדר מהטלפון של המארח ואת השם שלך — הקלף הסודי יישלח ישירות אליך!</p>
+          <p class="modal-hint">קוד החדר מופיע בטלפון של המארח. הקלף הסודי יגיע ישירות לכאן. מי שמתנתק יכול לחזור לאותו מקום.</p>
           <form id="guestJoinForm" class="custom-form">
             <input type="text" id="guestCodeInput" inputmode="numeric" maxlength="4" placeholder="קוד חדר (4 ספרות, למשל 4829)" required />
             <input type="text" id="guestNameInput" maxlength="22" placeholder="השם שלך..." required />
-            <button type="submit" class="btn btn-primary btn-xl" id="btnJoinRoomSubmit">הצטרף לחדר 🚀</button>
+            <button type="submit" class="btn btn-primary btn-xl" id="btnJoinRoomSubmit">כניסה לחדר 🚀</button>
           </form>
           <button type="button" class="btn btn-ghost btn-full" id="btnGuestBackLobby">חזרה לכל המשחקים</button>
         </div>
@@ -983,16 +997,16 @@
         <div id="guestLiveBox" class="d20-stage hidden">
           <div class="card guest-status-bar">
             <div>
-              <div class="d20-kicker">🟢 מחובר לחדר <b id="guestRoomCodeBadge">----</b></div>
+              <div class="d20-kicker"><span id="guestConnLabel">🟢 מחובר לחדר</span> <b id="guestRoomCodeBadge">----</b></div>
               <div class="guest-my-name" id="guestMyNameLabel"></div>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="btnGuestLeave">צא מהחדר</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnGuestLeave">יציאה מהחדר</button>
           </div>
 
           <!-- Guest Waiting -->
           <div id="guestWaitCard" class="card guest-wait-card">
             <div style="font-size:2.6rem;">⏳</div>
-            <h3>מחכים שהמארח יתחיל את הסיבוב...</h3>
+            <h3 id="guestWaitTitle">מחכים שהמארח יתחיל את הסיבוב...</h3>
             <ul id="guestRosterList" class="players-chips" style="justify-content:center;margin-top:10px;"></ul>
           </div>
 
@@ -1001,8 +1015,8 @@
             <div id="guestSecretCard" class="secret-card" role="button" tabindex="0">
               <div class="secret-card-front">
                 <div class="fingerprint-ring"><span class="fingerprint-icon">👆</span></div>
-                <div class="hold-title">החזק לחוץ לחשיפת הקלף שלך</div>
-                <div class="hold-subtitle">רק אתה רואה את המסך שלך — שחרור מסתיר מיד</div>
+                <div class="hold-title">מחזיקים לחוץ כדי לראות את הקלף</div>
+                <div class="hold-subtitle">הקלף מוסתר ברגע שמשחררים</div>
               </div>
               <div class="secret-card-back">
                 <div class="role-pill" id="guestRolePill"></div>
@@ -1016,10 +1030,10 @@
             </div>
 
             <div id="guestAnswerBox" class="question-answer-box hidden">
-              <label class="field-label" for="guestAnswerInput">שלח תשובה קצרה ללוח הדיון:</label>
+              <label class="field-label" for="guestAnswerInput">תשובה קצרה ללוח הדיון:</label>
               <div class="add-player-row" style="margin-bottom:0;">
                 <input type="text" id="guestAnswerInput" maxlength="60" placeholder="התשובה שלך..." autocomplete="off" />
-                <button type="button" class="btn btn-primary btn-sm" id="btnGuestSendAnswer">שלח ✓</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnGuestSendAnswer">שליחה ✓</button>
               </div>
             </div>
           </div>
@@ -1036,10 +1050,18 @@
           <!-- Guest Voting -->
           <div id="guestVotePhase" class="card hidden">
             <div class="section-head">
-              <h3>🗳️ הצבע מהטלפון שלך!</h3>
+              <h3 id="guestVoteTitle">🗳️ במי החשד שלך?</h3>
+              <span class="badge badge-accent" id="guestVoteProgress"></span>
             </div>
             <div id="guestVoteGrid" class="peek-players-grid"></div>
-            <div id="guestVoteDoneMsg" class="hint-text hidden" style="margin-top:10px;text-align:center;">✅ הצבעתך נשלחה למארח!</div>
+            <div id="guestVoteDoneMsg" class="hint-text hidden" style="margin-top:10px;text-align:center;">✅ ההצבעה שלך נקלטה. אפשר לשנות עד לסגירת ההצבעה.</div>
+            <div id="guestTallyBox" class="hidden"><ul id="guestTallyList" class="vote-tally-list"></ul></div>
+          </div>
+
+          <!-- Guest: elimination / last guess -->
+          <div id="guestElimPhase" class="card hidden">
+            <h2 id="guestElimTitle" style="margin:0 0 8px;"></h2>
+            <p id="guestElimBody" class="modal-hint" style="margin:0;"></p>
           </div>
 
           <!-- Guest Summary -->
@@ -1069,14 +1091,14 @@
               <span class="tel-vs">⚡</span>
               <span class="tel-player-pill" id="telPlayerB">נועה</span>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="telBtnNextPair">🔀 החלף זוג</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="telBtnNextPair">🔀 זוג אחר</button>
           </div>
 
           <div class="tel-prompt-card">
             <div class="tel-prompt-kicker" id="telPromptKicker">ב-3-2-1 תגידו ביחד את אותה התשובה:</div>
             <h1 class="tel-prompt-text" id="telPromptText">המאכל הישראלי הכי אייקוני 🥙</h1>
             <div class="tel-prompt-tools">
-              <button type="button" class="btn btn-ghost btn-sm" id="telBtnSwapPrompt">🔀 פרומפט אחר</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="telBtnSwapPrompt">🔀 אתגר אחר</button>
               <span class="badge badge-warning hidden" id="telConvergeStepsBox"><span id="telConvergeStepCount">ניסיון #1</span></span>
             </div>
           </div>
@@ -1087,7 +1109,7 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-primary btn-xl" id="telBtnGo321">⚡ התחל ספירה 3-2-1!</button>
+          <button type="button" class="btn btn-primary btn-xl" id="telBtnGo321">⚡ מתחילים ספירה 3-2-1!</button>
 
           <div class="tel-result-row" id="telResultRow">
             <button type="button" class="btn btn-success btn-lg" id="telBtnMatch">🤯 בול אותו דבר! (+2 נק׳)</button>
@@ -1112,8 +1134,8 @@
           </div>
 
           <div class="f5-prompt-box">
-            <h1 class="f5-prompt-text" id="f5PromptText">תן 3 תוספות חובה בפלאפל 🥙</h1>
-            <button type="button" class="btn btn-ghost btn-sm" id="f5BtnSwap">🔀 החלף שאלה</button>
+            <h1 class="f5-prompt-text" id="f5PromptText">3 תוספות חובה בפלאפל 🥙</h1>
+            <button type="button" class="btn btn-ghost btn-sm" id="f5BtnSwap">🔀 אתגר אחר</button>
           </div>
 
           <div class="f5-ring-wrap">
@@ -1127,11 +1149,11 @@
           </div>
           <div class="f5-timer-sub" id="f5TimerSub">קראו את האתגר בקול והפעילו את השעון!</div>
 
-          <button type="button" class="btn btn-warning btn-xl" id="f5BtnStartTimer">⚡ הפעל שעון!</button>
+          <button type="button" class="btn btn-warning btn-xl" id="f5BtnStartTimer">⚡ הפעלת השעון!</button>
 
           <div class="tel-result-row hidden" id="f5JudgeRow">
-            <button type="button" class="btn btn-success btn-xl" id="f5BtnPass">✅ הצליח! (+1 נק׳)</button>
-            <button type="button" class="btn btn-danger btn-xl" id="f5BtnFail">❌ נשרף!</button>
+            <button type="button" class="btn btn-success btn-xl" id="f5BtnPass">✅ היו 3! (+1 נק׳)</button>
+            <button type="button" class="btn btn-danger btn-xl" id="f5BtnFail">❌ לא הספיק</button>
           </div>
         </div>
 
@@ -1151,7 +1173,7 @@
         </div>
 
         <div class="card br-spotlight-card" id="brCurrentCard">
-          <div class="br-spotlight-kicker">איפה תמקם/י את זה? (אי אפשר להזיז אחר כך!)</div>
+          <div class="br-spotlight-kicker">באיזה מקום זה? (אי אפשר להזיז אחר כך!)</div>
           <h1 class="br-spotlight-item" id="brCurrentItemText">שווארמה בלאפה</h1>
         </div>
 
@@ -1160,7 +1182,7 @@
           <h2 id="brDoneTitle" style="margin:4px 0 6px;">הדירוג מוכן!</h2>
           <p class="modal-hint" style="margin:0 0 12px;">איך יצא? אפשר לשתף ישר לקבוצת הוואטסאפ או לעבור לשחקן הבא!</p>
           <div class="br-done-actions">
-            <button type="button" class="btn btn-secondary btn-full" id="brBtnShare">📤 שתף דירוג לוואטסאפ</button>
+            <button type="button" class="btn btn-secondary btn-full" id="brBtnShare">📤 שיתוף הדירוג בוואטסאפ</button>
             <button type="button" class="btn btn-primary btn-lg" id="brBtnSameCat">🔄 שחקן הבא (אותה קטגוריה)</button>
             <button type="button" class="btn btn-warning btn-lg" id="brBtnRandomCat">🎲 קטגוריה אקראית חדשה</button>
           </div>
@@ -1196,13 +1218,13 @@
 
           <div class="card pg-inputs-card" id="pgInputsList"></div>
 
-          <button type="button" class="btn btn-primary btn-xl" id="pgBtnReveal">💰 חשוף את המחיר האמיתי!</button>
+          <button type="button" class="btn btn-primary btn-xl" id="pgBtnReveal">💰 חשיפת המחיר והניחושים!</button>
 
           <div class="card pg-result-card hidden" id="pgResultCard">
             <div class="pg-real-kicker">המחיר האמיתי בישראל:</div>
             <div class="pg-real-price" id="pgRealPriceVal">27 ₪</div>
             <div class="pg-real-note" id="pgRealPriceNote"></div>
-            <button type="button" class="btn btn-ghost btn-sm" id="pgBtnEditLocalPrice" style="margin-bottom:12px;">✏️ המחיר השתנה בחנות? עדכן מחיר</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="pgBtnEditLocalPrice" style="margin-bottom:12px;">✏️ המחיר השתנה? עדכון מחיר</button>
             <div class="pg-rank-list" id="pgRoundRankList"></div>
             <button type="button" class="btn btn-primary btn-xl" id="pgBtnNextItem" style="margin-top:14px;">לפריט הבא ←</button>
           </div>
@@ -1215,7 +1237,7 @@
             <p class="modal-hint" style="margin:0;">כל הנקודות נשמרו אוטומטית בטבלת הניקוד הכוללת.</p>
           </div>
           <div class="card pg-rank-list" id="pgFinalPodium"></div>
-          <button type="button" class="btn btn-secondary btn-full" id="pgBtnShareFinal">📤 שתף תוצאות לוואטסאפ</button>
+          <button type="button" class="btn btn-secondary btn-full" id="pgBtnShareFinal">📤 שיתוף התוצאות בוואטסאפ</button>
           <button type="button" class="btn btn-primary btn-xl" id="pgBtnPlayAgain">💰 משחק חדש (פריטים חדשים) ⚡</button>
         </div>
 
@@ -1275,15 +1297,15 @@
       <div id="tab-ai" class="tab-panel">
         <p class="modal-hint">
           רוצים חבילה לפי נושא חופשי (למשל: ״הטיול לדרום אמריקה״ או ״החבר׳ה מהתיכון״)?
-          הקלידו נושא, העתיקו את הפרומפט לכל AI והדביקו כאן את ה-JSON — החבילה תיטען מיד!
+          הקלידו נושא, העתיקו את הבקשה המוכנה לכל צ׳אט AI, והדביקו כאן את התשובה — החבילה תיטען מיד!
         </p>
         <div class="ai-box">
           <label class="field-label" for="aiTopicInput">נושא החבילה</label>
           <div class="add-player-row">
             <input type="text" id="aiTopicInput" placeholder="למשל: סדרות אנימה / החבר׳ה מהצבא / בישול" maxlength="60" />
-            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyAiPrompt">📋 העתק פרומפט</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnCopyAiPrompt">📋 העתקת הבקשה</button>
           </div>
-          <label class="field-label" for="aiJsonImport">ייבוא חבילה (הדבק JSON מה-AI)</label>
+          <label class="field-label" for="aiJsonImport">הדבקת התשובה מה-AI (JSON)</label>
           <textarea id="aiJsonImport" rows="4" placeholder='{"pairs":[["מילה 1","מילה 2"]],"locations":[{"name":"מקום","roles":["תפקיד 1","תפקיד 2"]}]}'></textarea>
           <div class="form-actions-row">
             <button type="button" class="btn btn-primary btn-sm" id="btnImportAiJson">⬇️ ייבא לחבילה האישית</button>
@@ -1365,12 +1387,12 @@
         </div>
         <div class="howto-block">
           <h3>🧠 מצב 7: טלפתיה! (אמרו את אותה המילה)</h3>
-          <p>במצב <b>אסוציאציה</b>: מופיע פרומפט, סופרים <b>3-2-1</b> ושני שחקנים צועקים ביחד את המילה הראשונה — אם קלעתם בול לאותה מילה, <b>+2 נק׳!</b></p>
+          <p>במצב <b>אסוציאציה</b>: מופיע אתגר, סופרים <b>3-2-1</b> ושני שחקנים צועקים ביחד את המילה הראשונה — אם קלעתם בול לאותה מילה, <b>+2 נק׳!</b></p>
           <p>במצב <b>המילה האחת</b>: מתחילים ממילה אקראית ובכל ספירה מנסים למצוא את מילת הגשר שתחבר בין שתי המילים הקודמות עד שמתאחדים למילה אחת!</p>
         </div>
         <div class="howto-block">
           <h3>⚡ מצב 8: 5 שניות!</h3>
-          <p>השחקן מקבל אתגר מהיר (למשל <b>״תן 3 תירוצים לאחר״</b>) ויש לו רק <b>5 שניות</b> (או 7 / 10) לזרוק 3 תשובות לפני הבאזר!</p>
+          <p>השחקן מקבל אתגר מהיר (למשל <b>״3 תירוצים לאחר״</b>) ויש לו רק <b>5 שניות</b> (או 7 / 10) לזרוק 3 תשובות לפני הבאזר!</p>
         </div>
         <div class="howto-block">
           <h3>🏆 מצב 9: דירוג עיוור (1–5 / 1–10)</h3>
@@ -1378,12 +1400,25 @@
         </div>
         <div class="howto-block">
           <h3>💰 מצב 10: כמה זה עולה בישראל? (₪)</h3>
-          <p>מופיע מוצר, מנה או קנס ישראלי עם תמונה אמיתית — כולם מנחשים את המחיר בשקלים. הכי קרוב מקבל <b>+2 נק׳</b> ובול (עד 5% סטייה) מקבל <b>+3 נק׳</b>!</p>
+          <p>מופיע מוצר, מנה או קנס ישראלי עם תמונה אמיתית — כל אחד מנחש בתורו את המחיר בשקלים, בלי לראות את הניחושים של האחרים. הכי קרוב מקבל <b>+2 נק׳</b> ובול (עד 5% סטייה) מקבל <b>+3 נק׳</b>!</p>
+        </div>
+        <div class="howto-block">
+          <h3>📡 משחק בכמה טלפונים</h3>
+          <p>בשלושת משחקי הקלפים (מצבים 1–3) אפשר לבחור <b>כמה טלפונים</b>: המארח פותח חדר, וכל אחד נכנס עם קוד או QR. הקלפים, התשובות וההצבעות עוברים דרך הטלפונים. מי שהתנתק נכנס שוב וחוזר לאותו קלף.</p>
+        </div>
+        <div class="howto-block">
+          <h3>💾 שום דבר לא נמחק</h3>
+          <p>רענון, כפתור חזור או סגירה לא מוחקים סיבוב. בלובי יופיע <b>״המשך סיבוב״</b>.</p>
         </div>
         <div class="howto-block">
           <h3>👆 חשיפה בטוחה</h3>
           <p>מעבירים את הטלפון מאחד לשני. <b>לוחצים ומחזיקים</b> על הקלף כדי לצפות, וברגע שעוזבים את האצבע — הקלף מוסתר מיד.</p>
         </div>
+        <details id="creditsBox" class="howto-block hidden">
+          <summary>📷 קרדיטים לתמונות</summary>
+          <p>תמונות מוויקישיתוף (Wikimedia Commons), נחתכו והוקטנו:</p>
+          <ul id="creditsList" class="credits-list" dir="ltr"></ul>
+        </details>
       </div>
     </div>
   </div>
@@ -1396,7 +1431,7 @@
         <button type="button" class="icon-btn" data-close-modal="modalPeekCard" aria-label="סגור">✕</button>
       </div>
       <div id="peekSelectStep">
-        <p class="modal-hint">בחר את השם שלך בלבד — הטלפון יפתח קלף מוסתר שייחשף רק בהחזקה ממושכת.</p>
+        <p class="modal-hint">בוחרים רק את השם של עצמכם. הקלף מוסתר ונחשף רק בהחזקה.</p>
         <div id="peekPlayersGrid" class="peek-players-grid"></div>
       </div>
       <div id="peekHoldStep" class="hidden">
@@ -1409,8 +1444,8 @@
             <div class="fingerprint-ring fingerprint-ring-sm">
               <span class="fingerprint-icon" aria-hidden="true">👆</span>
             </div>
-            <div class="hold-title">החזק לחוץ להצצה</div>
-            <div class="hold-subtitle">שחרור האצבע מסתיר מיד</div>
+            <div class="hold-title">מחזיקים לחוץ להצצה</div>
+            <div class="hold-subtitle">הקלף מוסתר ברגע שמשחררים</div>
           </div>
           <div class="secret-card-back">
             <div class="role-pill" id="peekRolePill"></div>

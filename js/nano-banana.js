@@ -124,7 +124,7 @@ async function callGeminiImageEndpoint(apiKey, modelId, prompt) {
     }
   }
 
-  throw new Error('המודל לא החזיר תמונה (נסה שוב או בחר מודל אחר).');
+  throw new Error('המודל לא החזיר תמונה (נסו שוב או בחרו מודל אחר).');
 }
 
 /**
@@ -156,4 +156,39 @@ export async function generateNanoBananaImage({ apiKey, preferredModel, prompt }
   }
 
   throw lastError || new Error('יצירת התמונה נכשלה.');
+}
+
+// ============================================================
+// שמירת תמונות AI של המשחק הנוכחי, כדי שרענון לא ימחק אותן
+// ============================================================
+const AI_IMAGE_CACHE = 'hamithaze-ai-images';
+const aiImageUrl = (gameId, playerId) =>
+  new URL(`./__ai/${encodeURIComponent(gameId)}/${encodeURIComponent(playerId)}`, window.location.href).href;
+
+export async function saveAiImage(gameId, playerId, dataUrl) {
+  try {
+    const blob = await (await fetch(dataUrl)).blob();
+    const cache = await caches.open(AI_IMAGE_CACHE);
+    await cache.put(aiImageUrl(gameId, playerId), new Response(blob));
+  } catch {
+    // אין מקום או אין תמיכה — התמונה נשארת עד רענון
+  }
+}
+
+export async function loadAiImages(gameId, playerIds) {
+  const found = {};
+  try {
+    const cache = await caches.open(AI_IMAGE_CACHE);
+    for (const id of playerIds) {
+      const hit = await cache.match(aiImageUrl(gameId, id));
+      if (hit) found[id] = URL.createObjectURL(await hit.blob());
+    }
+  } catch {
+    // ignore
+  }
+  return found;
+}
+
+export function clearAiImages() {
+  if ('caches' in window) caches.delete(AI_IMAGE_CACHE).catch(() => {});
 }

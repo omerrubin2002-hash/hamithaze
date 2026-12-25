@@ -1,10 +1,15 @@
 /**
- * בקרים עצמאיים ומודולריים לשני משחקי המסיבה המהירים:
+ * בקרים למשחקי המסיבה המהירים:
  * 1. 🎯 על הסקאלה (Wavelength)
  * 2. 💣 הפצצה (Pass the Bomb)
+ * 3. 💵 משחק ה-20 דולר ($20 Draft)
+ *
+ * לכל בקר: start() משחק חדש, stop() עצירת טיימרים, snapshot() מצב לשמירה, restore(data) המשך מאותה נקודה.
  */
 import { WAVELENGTH_SPECTRUMS, BOMB_PROMPTS, DRAFT20_THEMES } from './data/party-games.js';
 import { shuffle } from './engine.js';
+import { drawStarterIndex } from './fairness.js';
+import { drawUnseen, recordScore } from './storage.js';
 import { feedback } from './feedback.js';
 import {
   NANO_BANANA_MODELS,
@@ -14,6 +19,9 @@ import {
   saveNbModel,
   buildDraft20CompositePrompt,
   generateNanoBananaImage,
+  saveAiImage,
+  loadAiImages,
+  clearAiImages,
 } from './nano-banana.js';
 
 const CX = 160;
@@ -101,7 +109,6 @@ export function createWavelengthController({
     btnExit: $('wlBtnExit'),
   };
 
-  let deck = [];
   let psychicIdx = 0;
   let teamScore = 0;
   let streak = 0;
@@ -120,10 +127,8 @@ export function createWavelengthController({
   }
 
   function drawAxis() {
-    if (deck.length === 0) {
-      deck = shuffle(getWlPool());
-    }
-    const item = deck.pop();
+    const [item] = drawUnseen(state, 'wavelength', getWlPool(), (x) => x.id);
+    persist();
     return Math.random() < 0.5 ? [item.right, item.left] : [item.left, item.right];
   }
 
@@ -149,22 +154,27 @@ export function createWavelengthController({
     dom.arcBull.setAttribute('d', buildArcPath(targetValue - 4, targetValue + 4));
   }
 
-  function setupTurn(keepAxis = false) {
-    const players = state.players.length ? state.players : [{ name: 'מנחה' }];
-    const psychic = players[psychicIdx % players.length];
+  function getPsychicName() {
+    return state.players.length ? state.players[psychicIdx % state.players.length].name : 'מנחה';
+  }
 
+  function setupTurn(keepAxis = false) {
     if (!keepAxis) {
       currentAxis = drawAxis();
     }
     targetValue = 14 + Math.floor(Math.random() * 73); // 14..86
     phase = 'peek';
     hasPeeked = false;
+    dom.clueInput.value = '';
+    renderPeek();
+  }
 
+  function renderPeek() {
+    const psychic = { name: getPsychicName() };
     dom.psychicName.textContent = psychic.name;
     dom.teamScore.textContent = String(teamScore);
     dom.streak.textContent = String(streak);
-    dom.clueInput.value = '';
-    dom.clueInputWrap.classList.add('hidden');
+    dom.clueInputWrap.classList.toggle('hidden', !hasPeeked);
     dom.clueBanner.classList.add('hidden');
     dom.poleRight.textContent = currentAxis[0];
     dom.poleLeft.textContent = currentAxis[1];
@@ -182,17 +192,22 @@ export function createWavelengthController({
     dom.btnSwapAxis.classList.remove('hidden');
 
     dom.phaseHint.textContent =
-      `העבר ל-${psychic.name}! החזק לחוץ כדי לראות איפה המטרה הסודית — ותחשוב על רמז אחד חד!`;
+      `העבירו את הטלפון ל${psychic.name}: לוחצים ומחזיקים כדי לראות איפה המטרה, וחושבים על רמז אחד חד!`;
 
     dom.btnHoldPeek.classList.remove('hidden');
     dom.btnReadyForGuess.classList.remove('hidden');
-    dom.btnReadyForGuess.disabled = true;
+    dom.btnReadyForGuess.disabled = !hasPeeked;
     dom.btnLockGuess.classList.add('hidden');
     dom.btnNextTurn.classList.add('hidden');
   }
 
   function enterGuessPhase() {
     phase = 'guess';
+    renderGuess();
+    feedback.nextPlayer();
+  }
+
+  function renderGuess() {
     const clue = dom.clueInput.value.trim();
     dom.clueInputWrap.classList.add('hidden');
     if (clue) {
@@ -209,8 +224,7 @@ export function createWavelengthController({
     dom.btnReadyForGuess.classList.add('hidden');
     dom.btnLockGuess.classList.remove('hidden');
     dom.phaseHint.textContent =
-      'המנחה אומר רמז אחד בקול! עכשיו שאר הקבוצה מזיזה את המחוג ונועלת ניחוש 🎯';
-    feedback.nextPlayer();
+      'המנחה נותן רמז אחד בקול. עכשיו שאר הקבוצה מזיזה את המחוג ונועלת ניחוש 🎯';
   }
 
   function lockAndReveal() {
@@ -218,22 +232,26 @@ export function createWavelengthController({
     const res = evaluateWavelengthScore(targetValue, guessValue);
     teamScore += res.points;
     streak = res.points > 0 ? streak + 1 : 0;
-    dom.teamScore.textContent = String(teamScore);
-    dom.streak.textContent = String(streak);
-
-    // עדכון טבלת הניקוד המצטברת למנחה הסיבוב
-    if (res.points > 0 && state.players.length > 0) {
-      const psychic = state.players[psychicIdx % state.players.length];
-      const prev = state.scores[psychic.name] || { points: 0, wins: 0, rounds: 0, impostorWins: 0, civilianWins: 0 };
-      state.scores[psychic.name] = {
-        ...prev,
-        points: prev.points + res.points,
-        wins: prev.wins + (res.points >= 3 ? 1 : 0),
-        rounds: prev.rounds + 1,
-      };
+    if (state.players.length > 0) {
+      recordScore(state, getPsychicName(), res.points, res.points >= 3);
       persist();
     }
+    renderReveal(res);
 
+    if (res.points >= 3) {
+      feedback.winCivilians();
+      launchConfetti(true);
+    } else if (res.points > 0) {
+      feedback.reveal();
+    } else {
+      feedback.dramatic(false);
+    }
+  }
+
+  function renderReveal(res) {
+    dom.teamScore.textContent = String(teamScore);
+    dom.streak.textContent = String(streak);
+    dom.coverBadge.classList.add('hidden');
     dom.targetGroup.classList.remove('hidden');
     dom.sliderWrap.classList.add('hidden');
     dom.btnLockGuess.classList.add('hidden');
@@ -245,15 +263,6 @@ export function createWavelengthController({
     dom.resultSub.textContent = res.sub;
     dom.phaseHint.textContent =
       res.points >= 3 ? 'איזה תיאום מוחות מטורף!! 🔥' : 'יאללה, לתור המנחה הבא!';
-
-    if (res.points >= 3) {
-      feedback.winCivilians();
-      launchConfetti(true);
-    } else if (res.points > 0) {
-      feedback.reveal();
-    } else {
-      feedback.dramatic(false);
-    }
   }
 
   // Event bindings
@@ -339,15 +348,33 @@ export function createWavelengthController({
 
   return {
     start() {
-      deck = [];
       teamScore = 0;
       streak = 0;
-      psychicIdx = 0;
+      psychicIdx = drawStarterIndex(state.players, state.fairness);
       setupTurn(false);
       switchScreen('wavelength');
     },
     stop() {
       draggingDial = false;
+      endPeek();
+    },
+    snapshot() {
+      return {
+        psychicIdx, teamScore, streak, phase, currentAxis, targetValue, guessValue, hasPeeked,
+        clue: dom.clueInput.value,
+      };
+    },
+    restore(d) {
+      ({ psychicIdx, teamScore, streak, phase, currentAxis, targetValue, hasPeeked } = d);
+      const guess = d.guessValue;
+      dom.clueInput.value = d.clue || '';
+      renderPeek();
+      if (phase !== 'peek') {
+        renderGuess();
+        updateNeedle(guess);
+      }
+      if (phase === 'reveal') renderReveal(evaluateWavelengthScore(targetValue, guess));
+      switchScreen('wavelength');
     },
   };
 }
@@ -384,8 +411,10 @@ export function createBombController({
     btnExit: $('bombBtnExit'),
   };
 
-  let deck = [];
   let currentPrompt = null;
+  let phase = 'ready'; // 'ready' | 'running' | 'paused' | 'boom'
+  let pausedLeftMs = 0;
+  let lastPassAt = 0;
   let running = false;
   let passes = 0;
   let holderIdx = 0;
@@ -445,10 +474,9 @@ export function createBombController({
   }
 
   function drawPrompt() {
-    if (deck.length === 0) {
-      deck = shuffle(getFilteredPool());
-    }
-    return deck.pop();
+    const [prompt] = drawUnseen(state, 'bomb', getFilteredPool(), (x) => x.text);
+    persist();
+    return prompt;
   }
 
   function prepareRound() {
@@ -456,7 +484,11 @@ export function createBombController({
     passes = 0;
     loserRecorded = false;
     currentPrompt = drawPrompt();
+    phase = 'ready';
+    renderReady();
+  }
 
+  function renderReady() {
     const speedKey = state.settings.bombSpeed || 'normal';
     const cfg = SPEED_RANGES[speedKey] || SPEED_RANGES.normal;
 
@@ -471,6 +503,7 @@ export function createBombController({
     dom.holderBanner.classList.add('hidden');
     dom.loserBox.classList.add('hidden');
     dom.btnIgnite.classList.remove('hidden');
+    dom.btnIgnite.textContent = '🔥 הדליקו את הפתיל!';
     dom.btnPass.classList.add('hidden');
     dom.btnNextRound.classList.add('hidden');
     renderBoomBoard();
@@ -492,13 +525,22 @@ export function createBombController({
 
   function igniteBomb() {
     clearTimers();
+    if (phase === 'paused') {
+      burnFuse(pausedLeftMs);
+      return;
+    }
     const speedKey = state.settings.bombSpeed || 'normal';
     const cfg = SPEED_RANGES[speedKey] || SPEED_RANGES.normal;
-
     fuseTotalMs = cfg.min + Math.floor(Math.random() * (cfg.max - cfg.min));
-    fuseEndAt = Date.now() + fuseTotalMs;
-    running = true;
     passes = 0;
+    burnFuse(fuseTotalMs);
+  }
+
+  function burnFuse(leftMs) {
+    fuseEndAt = Date.now() + leftMs;
+    phase = 'running';
+    running = true;
+    lastPassAt = 0;
 
     dom.stageCard.className = 'card bomb-stage-card is-ticking';
     dom.emoji.textContent = '🧨';
@@ -509,12 +551,32 @@ export function createBombController({
     updateHolderUI();
 
     scheduleNextTick();
-    explosionTimerId = setTimeout(explodeBomb, fuseTotalMs);
+    explosionTimerId = setTimeout(explodeBomb, leftMs);
+  }
+
+  /** אחרי רענון או חזרה מהלובי: הפתיל מחכה באותה נקודה עד שלוחצים "המשך". */
+  function renderPaused() {
+    renderReady();
+    dom.readyTools.classList.add('hidden');
+    dom.comboBadge.textContent = `🔥 העברות: ${passes}`;
+    dom.promptLabel.textContent = 'הפצצה מושהית — ממשיכים מאותה נקודה:';
+    dom.btnIgnite.textContent = '▶ המשיכו מאיפה שעצרתם';
+    updateHolderUI();
   }
 
   function explodeBomb() {
     clearTimers();
+    phase = 'boom';
     feedback.bombExplode();
+    renderBoom();
+  }
+
+  function renderBoom() {
+    dom.readyTools.classList.add('hidden');
+    dom.btnIgnite.classList.add('hidden');
+    dom.promptText.textContent = currentPrompt.text;
+    updateHolderUI();
+    renderBoomBoard();
 
     dom.stageCard.className = 'card bomb-stage-card is-exploded';
     dom.emoji.textContent = '💥';
@@ -522,7 +584,8 @@ export function createBombController({
     dom.btnPass.classList.add('hidden');
     dom.btnNextRound.classList.remove('hidden');
 
-    if (state.players.length >= 2) {
+    dom.loserBox.classList.add('hidden');
+    if (state.players.length >= 2 && !loserRecorded) {
       const currentHolder = state.players[holderIdx % state.players.length]?.name;
       dom.loserBox.classList.remove('hidden');
       dom.loserGrid.innerHTML = state.players
@@ -545,7 +608,9 @@ export function createBombController({
   dom.btnIgnite.addEventListener('click', igniteBomb);
 
   dom.btnPass.addEventListener('click', () => {
-    if (!running) return;
+    // לחיצה כפולה בטעות לא תדלג על שחקן
+    if (!running || Date.now() - lastPassAt < 350) return;
+    lastPassAt = Date.now();
     passes += 1;
     holderIdx += 1;
     dom.comboBadge.textContent = `🔥 העברות: ${passes}`;
@@ -562,14 +627,7 @@ export function createBombController({
     renderBoomBoard();
 
     for (const p of state.players) {
-      const prev = state.scores[p.name] || { points: 0, wins: 0, rounds: 0, impostorWins: 0, civilianWins: 0 };
-      const survived = p.name !== loserName;
-      state.scores[p.name] = {
-        ...prev,
-        points: prev.points + (survived ? 1 : 0),
-        wins: prev.wins + (survived ? 1 : 0),
-        rounds: prev.rounds + 1,
-      };
+      recordScore(state, p.name, p.name === loserName ? 0 : 1);
     }
     persist();
     feedback.winCivilians();
@@ -590,14 +648,33 @@ export function createBombController({
 
   return {
     start() {
-      deck = [];
       boomCounts = {};
-      holderIdx = Math.floor(Math.random() * Math.max(1, state.players.length));
+      holderIdx = drawStarterIndex(state.players, state.fairness);
       prepareRound();
       switchScreen('bomb');
     },
     stop() {
+      if (phase === 'running') {
+        pausedLeftMs = Math.max(1500, fuseEndAt - Date.now());
+        phase = 'paused';
+      }
       clearTimers();
+    },
+    snapshot() {
+      return {
+        phase: phase === 'running' ? 'paused' : phase,
+        leftMs: phase === 'running' ? Math.max(1500, fuseEndAt - Date.now()) : pausedLeftMs,
+        fuseTotalMs, passes, holderIdx, currentPrompt, boomCounts, loserRecorded,
+      };
+    },
+    restore(d) {
+      clearTimers();
+      ({ phase, fuseTotalMs, passes, holderIdx, currentPrompt, boomCounts, loserRecorded } = d);
+      pausedLeftMs = d.leftMs;
+      if (phase === 'boom') renderBoom();
+      else if (phase === 'paused') renderPaused();
+      else renderReady();
+      switchScreen('bomb');
     },
   };
 }
@@ -605,58 +682,6 @@ export function createBombController({
 // ============================================================
 // CONTROLLER 3: $20 DRAFT / משחק ה-20 דולר (בחירת שחקן חופשית + תמונות סטודיו!)
 // ============================================================
-const photoCache = new Map();
-
-async function fetchItemPhotoUrl(item) {
-  if (!item) return null;
-  if (item.img) return item.img;
-  const slug = item.wiki;
-  if (!slug) return null;
-  if (photoCache.has(slug)) return photoCache.get(slug);
-
-  // 1. ניסיון ראשון: Wikipedia REST summary
-  try {
-    const res = await fetch(
-      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(slug)}`
-    );
-    if (res.ok) {
-      const data = await res.json();
-      const url = data?.thumbnail?.source || data?.originalimage?.source || null;
-      if (url && !url.endsWith('.svg') && !url.endsWith('.svg.png')) {
-        photoCache.set(slug, url);
-        return url;
-      }
-    }
-  } catch {
-    // המשך לניסיון שני
-  }
-
-  // 2. גיבוי חכם: חיפוש תמונה ישירה ב-Wikimedia Commons
-  try {
-    const query = slug.replace(/_/g, ' ');
-    const res = await fetch(
-      `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=${encodeURIComponent(query)}&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*`
-    );
-    if (res.ok) {
-      const data = await res.json();
-      const pages = Object.values(data?.query?.pages || {});
-      for (const page of pages) {
-        const info = page?.imageinfo?.[0];
-        const candidate = info?.thumburl || info?.url || null;
-        if (candidate && /\.(jpe?g|png|webp)/i.test(candidate)) {
-          photoCache.set(slug, candidate);
-          return candidate;
-        }
-      }
-    }
-  } catch {
-    // אופליין או שגיאת רשת
-  }
-
-  photoCache.set(slug, null);
-  return null;
-}
-
 export function createDraft20Controller({
   state,
   persist,
@@ -690,6 +715,7 @@ export function createDraft20Controller({
     quickPrices: $('d20QuickPrices'),
     btnSold: $('d20BtnSold'),
     btnSkip: $('d20BtnSkip'),
+    btnUndo: $('d20BtnUndo'),
     btnFinishEarly: $('d20BtnFinishEarly'),
     showdownEmoji: $('d20ShowdownEmoji'),
     showdownTitle: $('d20ShowdownTitle'),
@@ -716,11 +742,13 @@ export function createDraft20Controller({
   let selectedPlayerId = null;
   let selectedPrice = 1;
   let winnerId = null;
+  let stage = 'auction'; // 'auction' | 'showdown'
   let pendingNbAction = null; // null | 'all' | playerId
   let countdownInterval = null;
   let countdownEnd = 0;
   let lastBeepSec = 6;
-  let currentPhotoToken = 0;
+  let moves = []; // [{ lotIndex, playerId|null, price }] — לביטול המהלך האחרון
+  let gameId = '';
 
   function stopCountdown() {
     if (countdownInterval) {
@@ -769,42 +797,26 @@ export function createDraft20Controller({
       const exact = DRAFT20_THEMES.find((t) => t.id === chosenId);
       if (exact) return exact;
     }
-    const pool = forceDifferentFromId
-      ? DRAFT20_THEMES.filter((t) => t.id !== forceDifferentFromId)
-      : DRAFT20_THEMES;
-    return pool[Math.floor(Math.random() * pool.length)] || DRAFT20_THEMES[0];
+    const pool = DRAFT20_THEMES.filter((t) => t.id !== forceDifferentFromId);
+    return drawUnseen(state, 'draft20', pool, (t) => t.id)[0];
   }
 
   function someoneHasEmptySlot() {
     return participants.some((p) => p.items.length < maxItems);
   }
 
-  function prefetchThemePhotos(items) {
-    items.forEach((it) => {
-      fetchItemPhotoUrl(it).then((url) => {
-        if (url) {
-          const img = new Image();
-          img.src = url;
-        }
-      });
-    });
-  }
-
   function loadItemPhoto(item) {
-    const token = ++currentPhotoToken;
+    dom.photoBackdrop.style.background = `radial-gradient(circle at 50% 35%, ${item.bg || '#4c1d95'}, #090b14 82%)`;
     dom.itemPhoto.classList.add('hidden');
     dom.itemPhoto.removeAttribute('src');
-    dom.photoBackdrop.style.background = `radial-gradient(circle at 50% 35%, ${item.bg || '#4c1d95'}, #090b14 82%)`;
-
-    fetchItemPhotoUrl(item).then((url) => {
-      if (token !== currentPhotoToken || !url) return;
-      dom.itemPhoto.onload = () => {
-        if (token === currentPhotoToken) dom.itemPhoto.classList.remove('hidden');
-      };
-      dom.itemPhoto.onerror = () => {
-        dom.itemPhoto.classList.add('hidden');
-      };
-      dom.itemPhoto.src = url;
+    if (item.img) {
+      dom.itemPhoto.onload = () => dom.itemPhoto.classList.remove('hidden');
+      dom.itemPhoto.onerror = () => dom.itemPhoto.classList.add('hidden');
+      dom.itemPhoto.src = item.img;
+    }
+    // טוענים מראש רק את הפריטים הקרובים, לא את כל הנושא
+    itemsQueue.slice(lotIndex + 1, lotIndex + 4).forEach((next) => {
+      if (next.img) new Image().src = next.img;
     });
   }
 
@@ -822,18 +834,29 @@ export function createDraft20Controller({
     selectedPrice = Math.max(0, Math.min(maxP, selectedPrice));
   }
 
+  function themeHeader() {
+    dom.themeName.textContent = `${theme.emoji} ${theme.name}`;
+  }
+
   function renderCurrentLot() {
     stopCountdown();
     if (lotIndex >= itemsQueue.length || !someoneHasEmptySlot()) {
       openShowdown();
       return;
     }
-
-    const item = itemsQueue[lotIndex];
     selectedPlayerId = null;
     selectedPrice = 1;
+    renderLot();
+  }
 
-    dom.themeName.textContent = `${theme.emoji} ${theme.name}`;
+  function renderLot() {
+    const item = itemsQueue[lotIndex];
+    dom.auctionStage.classList.remove('hidden');
+    dom.showdownStage.classList.add('hidden');
+    dom.btnFinishEarly.classList.remove('hidden');
+    dom.btnUndo.classList.toggle('hidden', moves.length === 0);
+
+    themeHeader();
     dom.lotCounter.textContent = `${lotIndex + 1} / ${itemsQueue.length}`;
     dom.itemTag.textContent = item.tag || 'פריט';
     dom.itemEmoji.textContent = item.emoji || '🎁';
@@ -861,14 +884,14 @@ export function createDraft20Controller({
       dom.btnSold.disabled = false;
       dom.btnSold.textContent =
         selectedPrice === 0
-          ? `🎁 תן ל-${chosen.name} בחינם ($0)!`
+          ? `🎁 ל${chosen.name} בחינם ($0)!`
           : `🔨 נמכר ל-${chosen.name} ב-$${selectedPrice}!`;
     } else {
       dom.bidBox.classList.remove('has-bid');
-      dom.bidStatus.textContent = 'בחרו מי זכה וכמה הציע — ואז לחצו נמכר!';
-      dom.maxHint.textContent = 'בחר שחקן כדי לראות תקציב';
+      dom.bidStatus.textContent = 'בחרו מי זכה ובכמה — ואז לחצו נמכר!';
+      dom.maxHint.textContent = 'בחרו שחקן כדי לראות תקציב';
       dom.btnSold.disabled = true;
-      dom.btnSold.textContent = '🔨 בחר שחקן כדי לסגור מכירה';
+      dom.btnSold.textContent = '🔨 בחרו שחקן כדי לסגור מכירה';
     }
 
     // Update price stepper & quick chips
@@ -927,14 +950,13 @@ export function createDraft20Controller({
     if (!chosen || !item || chosen.items.length >= maxItems) return;
 
     const price = Math.max(0, Math.min(chosen.budget, selectedPrice));
-    const photoUrl = item.img || (item.wiki ? photoCache.get(item.wiki) || null : null);
 
     chosen.budget -= price;
     chosen.items.push({
       emoji: item.emoji,
       name: item.name,
       price,
-      photoUrl,
+      photoUrl: item.img || null,
       bg: item.bg || '#1e293b',
     });
 
@@ -942,20 +964,46 @@ export function createDraft20Controller({
     feedback.gavelSold();
     showToast(`🔨 נמכר ל-${chosen.name} ב-$${price}!`, 1700);
 
+    moves.push({ lotIndex, playerId: chosen.id, price });
     lotIndex += 1;
+    renderCurrentLot();
+  }
+
+  function undoLastMove() {
+    const move = moves.pop();
+    if (!move) return;
+    const buyer = participants.find((p) => p.id === move.playerId);
+    if (buyer) {
+      buyer.items.pop();
+      buyer.budget += move.price;
+    }
+    lotIndex = move.lotIndex;
+    feedback.tap();
+    showToast(buyer ? `↩️ המכירה ל${buyer.name} בוטלה` : '↩️ חזרנו לפריט הקודם', 1700);
     renderCurrentLot();
   }
 
   function openShowdown() {
     stopCountdown();
+    stage = 'showdown';
+    winnerId = null;
+    renderShowdown();
+  }
+
+  function renderShowdown() {
+    themeHeader();
+    dom.btnFinishEarly.classList.add('hidden');
     dom.auctionStage.classList.add('hidden');
     dom.showdownStage.classList.remove('hidden');
     dom.lotCounter.textContent = 'שיפוט 🏆';
-    winnerId = null;
-
-    dom.showdownEmoji.textContent = '🏆';
-    dom.showdownTitle.textContent = 'מי בנה את ההרכב הכי מטורף ב-$20?!';
-    dom.showdownSub.textContent = 'ייצרו תמונות AI אמיתיות עם Nano Banana 3 של כל הרכב — והשוו מי ניצח!';
+    const winPlayer = participants.find((p) => p.id === winnerId);
+    dom.showdownEmoji.textContent = winPlayer ? '👑🎉' : '🏆';
+    dom.showdownTitle.textContent = winPlayer
+      ? `ניצחון ל${winPlayer.name} ב-$20 Draft!`
+      : 'מי בנה את ההרכב הכי מטורף ב-$20?!';
+    dom.showdownSub.textContent = winPlayer
+      ? '+3 נקודות נוספו לטבלת הניקוד המצטברת!'
+      : 'השוו בין ההרכבים והכריזו על המנצח. אפשר גם לייצר תמונת AI של כל הרכב (צריך אינטרנט ומפתח).';
 
     renderFinalCards();
   }
@@ -990,14 +1038,15 @@ export function createDraft20Controller({
       });
       player.nbImage = result.dataUrl;
       player.nbModel = result.modelUsed;
+      saveAiImage(gameId, player.id, result.dataUrl);
       feedback.reveal();
       showToast(`🍌 התמונה של ${player.name} מוכנה!`, 2000);
     } catch (err) {
       feedback.error();
       const msg =
         err.status === 401 || err.status === 403
-          ? 'מפתח ה-Gemini אינו תקין — בדוק ב-🔑 מפתח AI'
-          : `שגיאה ביצירת תמונה: ${err.message || 'נסה שוב'}`;
+          ? 'מפתח ה-Gemini אינו תקין — בדקו ב-🔑 מפתח AI'
+          : `שגיאה ביצירת תמונה: ${err.message || 'נסו שוב'}`;
       showToast(msg, 3600);
     } finally {
       player.nbLoading = false;
@@ -1021,7 +1070,7 @@ export function createDraft20Controller({
         const isWin = winnerId === p.id;
         const tilesHtml =
           p.items.length === 0
-            ? `<div class="empty-players" style="grid-column:1/-1;">לא קנה אף פריט 😅</div>`
+            ? `<div class="empty-players" style="grid-column:1/-1;">בלי אף פריט 😅</div>`
             : p.items
                 .map(
                   (it) => `
@@ -1064,14 +1113,14 @@ export function createDraft20Controller({
               <button type="button" class="btn btn-secondary btn-sm" data-d20-gen="${escapeHtml(p.id)}" ${p.nbLoading ? 'disabled' : ''}>
                 ${p.nbImage ? '🔄 צייר מחדש (Nano Banana 3)' : '🍌 צור תמונת Nano Banana 3'}
               </button>
-              <button type="button" class="btn btn-ghost btn-sm" data-d20-prompt="${escapeHtml(p.id)}" title="העתק פרומפט ל-Gemini">
-                📋 פרומפט
+              <button type="button" class="btn btn-ghost btn-sm" data-d20-prompt="${escapeHtml(p.id)}" title="העתקת הוראה לציור עבור Gemini">
+                📋 העתקת הוראה לציור
               </button>
             </div>
             ${
               winnerId
                 ? ''
-                : `<button type="button" class="btn btn-warning btn-sm btn-full" data-d20-win="${escapeHtml(p.id)}">👑 הכרז על ${escapeHtml(p.name)} כמנצח (+3 נק׳)</button>`
+                : `<button type="button" class="btn btn-warning btn-sm btn-full" data-d20-win="${escapeHtml(p.id)}">👑 הניצחון ל${escapeHtml(p.name)} (+3 נק׳)</button>`
             }
           </div>`;
       })
@@ -1126,11 +1175,15 @@ export function createDraft20Controller({
   dom.btnSkip.addEventListener('click', () => {
     stopCountdown();
     feedback.tap();
+    moves.push({ lotIndex, playerId: null, price: 0 });
     lotIndex += 1;
     renderCurrentLot();
   });
 
+  dom.btnUndo.addEventListener('click', undoLastMove);
+
   dom.btnFinishEarly.addEventListener('click', () => {
+    if (!confirm('לסיים את המכירה עכשיו ולעבור להשוואת ההרכבים?')) return;
     feedback.tap();
     openShowdown();
   });
@@ -1161,7 +1214,7 @@ export function createDraft20Controller({
     feedback.tap();
 
     if (!key) {
-      showToast('לא הוזן מפתח — אפשר עדיין להעתיק פרומפט בלחיצה על 📋');
+      showToast('לא הוזן מפתח — אפשר עדיין להעתיק הוראה לציור בלחיצה על 📋');
       return;
     }
     showToast('המפתח נשמר מקומית בטלפון 🍌', 1800);
@@ -1194,7 +1247,7 @@ export function createDraft20Controller({
         feedback.tap();
         try {
           await navigator.clipboard.writeText(promptText);
-          showToast(`הפרומפט של ${p.name} הועתק! הדבק ב-Gemini / Nano Banana 📋`, 2800);
+          showToast(`ההוראה לציור של ${p.name} הועתקה! הדביקו ב-Gemini 📋`, 2800);
         } catch {
           showToast('לא ניתן להעתיק בדפדפן הזה');
         }
@@ -1210,30 +1263,20 @@ export function createDraft20Controller({
 
     winnerId = pid;
     for (const p of participants) {
-      const prev = state.scores[p.name] || { points: 0, wins: 0, rounds: 0, impostorWins: 0, civilianWins: 0 };
-      const won = p.id === pid;
-      state.scores[p.name] = {
-        ...prev,
-        points: prev.points + (won ? 3 : 0),
-        wins: prev.wins + (won ? 1 : 0),
-        rounds: prev.rounds + 1,
-      };
+      recordScore(state, p.name, p.id === pid ? 3 : 0);
     }
     persist();
     feedback.winCivilians();
     launchConfetti(true);
 
-    dom.showdownEmoji.textContent = '👑🎉';
-    dom.showdownTitle.textContent = `${winPlayer.name} ניצח ב-$20 Draft!`;
-    dom.showdownSub.textContent = '+3 נקודות נוספו לטבלת הניקוד המצטברת!';
-    renderFinalCards();
+    renderShowdown();
   });
 
   dom.btnShare.addEventListener('click', async () => {
     const winPlayer = participants.find((p) => p.id === winnerId);
     const lines = [
       `💵 משחק ה-20 דולר — ${theme.emoji} ${theme.name}`,
-      winPlayer ? `👑 המנצח: ${winPlayer.name}!` : '',
+      winPlayer ? `👑 ניצחון ל${winPlayer.name}!` : '',
       '',
       ...participants.map(
         (p) =>
@@ -1279,6 +1322,10 @@ export function createDraft20Controller({
     itemsQueue = shuffle(theme.items);
     lotIndex = 0;
     winnerId = null;
+    stage = 'auction';
+    moves = [];
+    gameId = `d20_${Date.now()}`;
+    clearAiImages();
     participants = state.players.map((p) => ({
       id: p.id,
       name: p.name,
@@ -1289,10 +1336,7 @@ export function createDraft20Controller({
       nbLoading: false,
     }));
 
-    prefetchThemePhotos(itemsQueue);
-
-    dom.auctionStage.classList.remove('hidden');
-    dom.showdownStage.classList.add('hidden');
+    persist();
     renderCurrentLot();
     switchScreen('draft20');
   }
@@ -1304,6 +1348,46 @@ export function createDraft20Controller({
     stop() {
       stopCountdown();
     },
+    isFinished() {
+      return stage === 'showdown' && Boolean(winnerId);
+    },
+    snapshot() {
+      return {
+        themeId: theme.id,
+        order: itemsQueue.map((it) => theme.items.indexOf(it)),
+        lotIndex, maxItems, winnerId, stage, moves, gameId, selectedPlayerId, selectedPrice,
+        participants: participants.map((p) => ({ ...p, nbImage: null, nbLoading: false })),
+      };
+    },
+    restore(d) {
+      stopCountdown();
+      const found = DRAFT20_THEMES.find((t) => t.id === d.themeId);
+      if (!found) throw new Error('הנושא כבר לא קיים');
+      theme = found;
+      itemsQueue = d.order.map((i) => theme.items[i]).filter(Boolean);
+      ({ lotIndex, maxItems, winnerId, stage, moves, gameId, participants } = d);
+      // נתיב התמונה נלקח מהתוכן הנוכחי, למקרה שהתמונה הוחלפה בין גרסאות
+      participants.forEach((p) =>
+        p.items.forEach((it) => {
+          it.photoUrl = theme.items.find((x) => x.name === it.name)?.img || it.photoUrl;
+        })
+      );
+      if (stage === 'auction' && (lotIndex >= itemsQueue.length || !someoneHasEmptySlot())) stage = 'showdown';
+      if (stage === 'showdown') {
+        renderShowdown();
+        loadAiImages(gameId, participants.map((p) => p.id)).then((images) => {
+          if (gameId !== d.gameId) return;
+          participants.forEach((p) => {
+            if (images[p.id]) p.nbImage = images[p.id];
+          });
+          if (Object.keys(images).length) renderFinalCards();
+        });
+      } else {
+        selectedPlayerId = d.selectedPlayerId;
+        selectedPrice = d.selectedPrice;
+        renderLot();
+      }
+      switchScreen('draft20');
+    },
   };
 }
-

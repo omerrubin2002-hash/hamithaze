@@ -13,22 +13,14 @@ import {
   PRICE_GUESS_UPDATED_LABEL,
 } from './data/social-games.js';
 import { shuffle } from './engine.js';
+import { drawStarterIndex } from './fairness.js';
+import { drawUnseen, recordScore } from './storage.js';
 import { feedback } from './feedback.js';
 
 const $ = (id) => (typeof document !== 'undefined' ? document.getElementById(id) : null);
 
 const PRICE_SYNC_KEY = 'hamithaze_price_sync_v1';
 const PRICE_USER_OVERRIDES_KEY = 'hamithaze_price_user_overrides_v1';
-
-function addScore(state, playerName, delta) {
-  if (!playerName || !delta) return;
-  if (!state.scores[playerName]) {
-    state.scores[playerName] = { points: 0, wins: 0, games: 0 };
-  }
-  state.scores[playerName].points += delta;
-  if (delta > 0) state.scores[playerName].wins += 1;
-  state.scores[playerName].games += 1;
-}
 
 /**
  * פונקציה טהורה לחישוב ניקוד בסיבוב "כמה זה עולה?" (נבדקת אוטומטית).
@@ -106,7 +98,6 @@ export function createTelepathyController({
   };
 
   let subMode = 'prompt'; // 'prompt' | 'converge'
-  let deck = [];
   let currentPrompt = null;
   let pairIdx = 0;
   let streak = 0;
@@ -135,11 +126,9 @@ export function createTelepathyController({
 
   function drawPrompt() {
     const cat = state.settings.telepathyCategory || 'all';
-    if (deck.length === 0) {
-      const pool = cat === 'all' ? TELEPATHY_PROMPTS : TELEPATHY_PROMPTS.filter((p) => p.cat === cat);
-      deck = shuffle(pool.length > 0 ? pool : TELEPATHY_PROMPTS);
-    }
-    currentPrompt = deck.pop();
+    const pool = cat === 'all' ? TELEPATHY_PROMPTS : TELEPATHY_PROMPTS.filter((p) => p.cat === cat);
+    [currentPrompt] = drawUnseen(state, 'telepathy', pool.length > 0 ? pool : TELEPATHY_PROMPTS, (p) => p.id);
+    persist();
   }
 
   function render() {
@@ -158,7 +147,7 @@ export function createTelepathyController({
       dom.btnSwapPrompt.classList.remove('hidden');
       dom.convergeStepsBox.classList.add('hidden');
       dom.btnMatch.textContent = '🤯 בול אותו דבר! (+2 נק׳)';
-      dom.btnMiss.textContent = '😂 לא תואם — פרומפט הבא';
+      dom.btnMiss.textContent = '😂 לא תואם — לאתגר הבא';
     } else {
       dom.promptKicker.textContent =
         convergeAttempts === 1
@@ -246,8 +235,8 @@ export function createTelepathyController({
     clearCountdown();
     const { a, b } = getActivePair();
     const pts = subMode === 'converge' ? (convergeAttempts <= 3 ? 3 : 2) : 2;
-    addScore(state, a.name, pts);
-    addScore(state, b.name, pts);
+    recordScore(state, a.name, pts);
+    recordScore(state, b.name, pts);
     persist();
     streak += 1;
     feedback.winCivilians();
@@ -270,6 +259,10 @@ export function createTelepathyController({
       render();
       runCountdown();
     } else {
+      const { a, b } = getActivePair();
+      recordScore(state, a.name, 0);
+      recordScore(state, b.name, 0);
+      persist();
       streak = 0;
       feedback.dramatic(false);
       drawPrompt();
@@ -287,8 +280,7 @@ export function createTelepathyController({
   function start() {
     clearCountdown();
     subMode = state.settings.telepathyMode === 'converge' ? 'converge' : 'prompt';
-    deck = [];
-    pairIdx = 0;
+    pairIdx = drawStarterIndex(state.players, state.fairness);
     streak = 0;
     convergeAttempts = 1;
     drawPrompt();
@@ -300,7 +292,18 @@ export function createTelepathyController({
     clearCountdown();
   }
 
-  return { start, stop };
+  function snapshot() {
+    return { subMode, currentPrompt, pairIdx, streak, convergeAttempts };
+  }
+
+  function restore(d) {
+    clearCountdown();
+    ({ subMode, currentPrompt, pairIdx, streak, convergeAttempts } = d);
+    render();
+    switchScreen('telepathy');
+  }
+
+  return { start, stop, snapshot, restore };
 }
 
 // ============================================================
@@ -331,7 +334,6 @@ export function createFiveSecController({
     btnExit: $('f5BtnExit'),
   };
 
-  let deck = [];
   let currentPrompt = null;
   let playerIdx = 0;
   let streak = 0;
@@ -350,11 +352,9 @@ export function createFiveSecController({
 
   function drawPrompt() {
     const cat = state.settings.fiveSecCategory || 'all';
-    if (deck.length === 0) {
-      const pool = cat === 'all' ? FIVE_SEC_PROMPTS : FIVE_SEC_PROMPTS.filter((p) => p.cat === cat);
-      deck = shuffle(pool.length > 0 ? pool : FIVE_SEC_PROMPTS);
-    }
-    currentPrompt = deck.pop();
+    const pool = cat === 'all' ? FIVE_SEC_PROMPTS : FIVE_SEC_PROMPTS.filter((p) => p.cat === cat);
+    [currentPrompt] = drawUnseen(state, 'fivesec', pool.length > 0 ? pool : FIVE_SEC_PROMPTS, (p) => p.id);
+    persist();
   }
 
   function getActivePlayer() {
@@ -385,6 +385,10 @@ export function createFiveSecController({
       dom.timerText.textContent = `${durationSec}.0`;
       dom.timerSub.textContent = 'קראו את האתגר בקול והפעילו את השעון!';
       setRing(1, false);
+    } else if (phase === 'judge') {
+      dom.timerText.textContent = '⏰ נגמר!';
+      dom.timerSub.textContent = 'היו 3 תשובות לפני הבאזר?';
+      setRing(0, true);
     }
   }
 
@@ -416,9 +420,6 @@ export function createFiveSecController({
       if (leftMs <= 0) {
         stopTimer();
         phase = 'judge';
-        dom.timerText.textContent = '⏰ נגמר!';
-        dom.timerSub.textContent = 'הספיק/ה לתת 3 תשובות לפני הבאזר?';
-        setRing(0, true);
         feedback.bombExplode();
         render();
       }
@@ -430,7 +431,7 @@ export function createFiveSecController({
     const player = getActivePlayer();
     if (passed) {
       streak += 1;
-      addScore(state, player.name, 1);
+      recordScore(state, player.name, 1);
       persist();
       feedback.winCivilians();
       if (streak >= 3 && launchConfetti) launchConfetti();
@@ -438,7 +439,9 @@ export function createFiveSecController({
     } else {
       streak = 0;
       feedback.dramatic(false);
-      showToast(`💥 נשרף הזמן של ${player.name}!`, 1700);
+      showToast(`💥 נגמר הזמן של ${player.name}!`, 1700);
+      recordScore(state, player.name, 0);
+      persist();
     }
     playerIdx += 1;
     phase = 'ready';
@@ -464,8 +467,7 @@ export function createFiveSecController({
     stopTimer();
     const cfg = Number(state.settings.fiveSecDuration);
     durationSec = cfg === 7 || cfg === 10 ? cfg : 5;
-    deck = [];
-    playerIdx = 0;
+    playerIdx = drawStarterIndex(state.players, state.fairness);
     streak = 0;
     phase = 'ready';
     drawPrompt();
@@ -475,9 +477,22 @@ export function createFiveSecController({
 
   function stop() {
     stopTimer();
+    if (phase === 'running') phase = 'ready';
   }
 
-  return { start, stop };
+  function snapshot() {
+    // שעון של כמה שניות לא ממשיכים מהאמצע: אותו שחקן ואותו אתגר מתחילים את השעון מחדש
+    return { currentPrompt, playerIdx, streak, durationSec, phase: phase === 'running' ? 'ready' : phase };
+  }
+
+  function restore(d) {
+    stopTimer();
+    ({ currentPrompt, playerIdx, streak, durationSec, phase } = d);
+    render();
+    switchScreen('fivesec');
+  }
+
+  return { start, stop, snapshot, restore };
 }
 
 // ============================================================
@@ -485,6 +500,7 @@ export function createFiveSecController({
 // ============================================================
 export function createBlindRankController({
   state,
+  persist,
   switchScreen,
   showToast,
   escapeHtml,
@@ -514,7 +530,6 @@ export function createBlindRankController({
   let placed = [];
   let turnPlayerIdx = 0;
   let finished = false;
-  const usedByCat = {}; // מניעת חזרות בין סיבובים באותה קטגוריה!
 
   function pickCategory(forceRandom = false) {
     const chosen = forceRandom ? 'random' : state.settings.blindRankCategory || 'israeli_food';
@@ -527,19 +542,13 @@ export function createBlindRankController({
   }
 
   function drawFreshItemsForCat(cat, count) {
-    if (!usedByCat[cat.id]) usedByCat[cat.id] = new Set();
-    let unused = cat.items.filter((x) => !usedByCat[cat.id].has(x));
-    if (unused.length < count) {
-      usedByCat[cat.id].clear();
-      unused = [...cat.items];
-    }
-    const picked = shuffle(unused).slice(0, count);
-    picked.forEach((x) => usedByCat[cat.id].add(x));
+    const picked = shuffle(drawUnseen(state, `blindrank_${cat.id}`, cat.items, (x) => x, count));
+    persist();
     return picked;
   }
 
   function getActiveRankerName() {
-    if (!state.players || state.players.length === 0) return 'המדרג/ת';
+    if (!state.players || state.players.length === 0) return 'שחקן 1';
     return state.players[turnPlayerIdx % state.players.length].name;
   }
 
@@ -586,9 +595,9 @@ export function createBlindRankController({
               isFilled
                 ? escapeHtml(val)
                 : isFirst
-                ? 'מקום 1 — הכי טוב! (לחץ לנעילה)'
+                ? 'מקום 1 — הכי טוב! (לחצו לנעילה)'
                 : isLast
-                ? `מקום ${rankNum} — הכי גרוע (לחץ לנעילה)`
+                ? `מקום ${rankNum} — הכי גרוע (לחצו לנעילה)`
                 : `מקום ${rankNum} — פנוי`
             }</span>
             <span class="br-slot-state">${isFilled ? '🔒' : '👆'}</span>
@@ -671,14 +680,27 @@ export function createBlindRankController({
   });
 
   function start() {
-    turnPlayerIdx = 0;
+    turnPlayerIdx = drawStarterIndex(state.players, state.fairness);
     startRound(false);
     switchScreen('blindrank');
   }
 
   function stop() {}
 
-  return { start, stop };
+  function snapshot() {
+    return { catId: activeCat.id, totalSlots, queue, currentIndex, placed, turnPlayerIdx, finished };
+  }
+
+  function restore(d) {
+    const found = BLIND_RANK_CATEGORIES.find((c) => c.id === d.catId);
+    if (!found) throw new Error('הקטגוריה כבר לא קיימת');
+    activeCat = found;
+    ({ totalSlots, queue, currentIndex, placed, turnPlayerIdx, finished } = d);
+    render();
+    switchScreen('blindrank');
+  }
+
+  return { start, stop, snapshot, restore, isFinished: () => finished };
 }
 
 // ============================================================
@@ -738,6 +760,10 @@ export function createPriceGuessController({
   let totalRounds = 5;
   let revealed = false;
   let sessionPoints = {};
+  let order = []; // סדר המנחשים בפריט הנוכחי
+  let guesses = {}; // playerId -> מספר | null (דילוג). לא מוצג לאף אחד עד החשיפה.
+  let lastScored = null;
+  let finished = false;
   let syncedFeed = readJsonLS(PRICE_SYNC_KEY, null);
   let userOverrides = readJsonLS(PRICE_USER_OVERRIDES_KEY, {});
 
@@ -797,6 +823,7 @@ export function createPriceGuessController({
       : syncedFeed?.label || PRICE_GUESS_UPDATED_LABEL;
 
     if (dom.itemPhoto) {
+      dom.itemPhoto.removeAttribute('src');
       if (item.img) {
         dom.itemPhoto.classList.remove('hidden');
         dom.itemPhoto.alt = item.name;
@@ -808,70 +835,138 @@ export function createPriceGuessController({
     }
 
     dom.resultCard.classList.add('hidden');
-    dom.btnReveal.classList.remove('hidden');
     dom.inputsList.classList.remove('hidden');
+    renderGuessStep();
+  }
 
-    dom.inputsList.innerHTML = state.players
-      .map(
-        (p) => `
-        <div class="pg-guess-row">
-          <label class="pg-player-label" for="pgInput_${escapeHtml(p.id)}">${escapeHtml(p.name)}</label>
-          <div class="pg-input-wrap">
-            <input
-              type="number"
-              inputmode="decimal"
-              min="0"
-              step="any"
-              class="pg-price-input"
-              id="pgInput_${escapeHtml(p.id)}"
-              data-pg-player-id="${escapeHtml(p.id)}"
-              data-pg-player-name="${escapeHtml(p.name)}"
-              placeholder="ניחוש..."
-            />
-            <span class="pg-nis-unit">₪</span>
-          </div>
-        </div>`
-      )
+  function isLocked(id) {
+    return Object.prototype.hasOwnProperty.call(guesses, id);
+  }
+
+  function getGuessers() {
+    return order.map((id) => state.players.find((p) => p.id === id)).filter(Boolean);
+  }
+
+  /** שחקן אחד בכל פעם, שדה ריק בכל תור. ניחוש שננעל לא מוצג שוב עד שכולם סיימו. */
+  function renderGuessStep(draft = '') {
+    const guessers = getGuessers();
+    const current = guessers.find((p) => !isLocked(p.id));
+    dom.btnReveal.classList.toggle('hidden', Boolean(current));
+
+    const chips = guessers
+      .map((p) => {
+        const mark = !isLocked(p.id) ? (p === current ? '👉' : '⏳') : guesses[p.id] === null ? '⏭️' : '✅';
+        return `<button type="button" class="pg-chip ${p === current ? 'is-current' : ''}" data-pg-redo="${escapeHtml(p.id)}" ${
+          isLocked(p.id) ? '' : 'disabled'
+        }>${mark} ${escapeHtml(p.name)}</button>`;
+      })
       .join('');
+
+    dom.inputsList.innerHTML = current
+      ? `
+        <div class="pg-turn">
+          <div class="pg-turn-kicker">מעבירים את הטלפון אל</div>
+          <div class="pg-turn-name">${escapeHtml(current.name)}</div>
+          <form class="pg-turn-form" data-pg-form="${escapeHtml(current.id)}" autocomplete="off">
+            <div class="pg-input-wrap">
+              <input type="text" inputmode="decimal" class="pg-price-input" id="pgGuessInput"
+                maxlength="9" autocomplete="off" placeholder="הניחוש שלך" aria-label="הניחוש של ${escapeHtml(current.name)} בשקלים" />
+              <span class="pg-nis-unit">₪</span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">🔒 נעילה והעברה הלאה</button>
+          </form>
+          <button type="button" class="link-btn muted" data-pg-skip="${escapeHtml(current.id)}">דילוג על התור</button>
+        </div>
+        <div class="pg-chips">${chips}</div>`
+      : `
+        <div class="pg-turn">
+          <div class="pg-turn-name">כולם ניחשו! 🤐</div>
+          <div class="pg-turn-kicker">הניחושים ייחשפו יחד עם המחיר. טעיתם? לחיצה על השם מאפשרת לנחש מחדש.</div>
+        </div>
+        <div class="pg-chips">${chips}</div>`;
+    const input = $('pgGuessInput');
+    if (input) input.value = draft;
+  }
+
+  function parsePrice(raw) {
+    const text = String(raw || '').replace(/[₪\s]/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.');
+    if (text === '') return NaN;
+    const val = Number(text);
+    return Number.isFinite(val) && val >= 0 ? val : NaN;
+  }
+
+  dom.inputsList?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target.closest('[data-pg-form]');
+    if (!form || revealed) return;
+    const val = parsePrice($('pgGuessInput').value);
+    if (Number.isNaN(val)) {
+      feedback.error();
+      showToast('צריך להזין מחיר בשקלים (או לדלג על התור)');
+      return;
+    }
+    guesses[form.dataset.pgForm] = val;
+    document.activeElement?.blur();
+    feedback.nextPlayer();
+    renderGuessStep();
+  });
+
+  dom.inputsList?.addEventListener('click', (e) => {
+    const skip = e.target.closest('[data-pg-skip]');
+    const redo = e.target.closest('[data-pg-redo]');
+    if (revealed || (!skip && !redo)) return;
+    if (skip) guesses[skip.dataset.pgSkip] = null;
+    else delete guesses[redo.dataset.pgRedo];
+    feedback.tap();
+    renderGuessStep();
+  });
+
+  function beginItem() {
+    revealed = false;
+    lastScored = null;
+    guesses = {};
+    // בכל פריט מתחיל השחקן הבא, כדי שלא תמיד אותו אחד ינחש ראשון
+    if (order.length) order = [...order.slice(1), order[0]];
+    renderPlayItem();
   }
 
   function revealCurrentPrice() {
     if (revealed) return;
     const item = getResolvedItem(itemsQueue[roundIdx]);
-    const inputs = Array.from(dom.inputsList.querySelectorAll('.pg-price-input'));
-    const guesses = inputs
-      .map((inp) => {
-        const raw = inp.value.trim();
-        if (raw === '') return null;
-        const val = Number(raw);
-        if (!Number.isFinite(val) || val < 0) return null;
-        return {
-          playerId: inp.dataset.pgPlayerId,
-          playerName: inp.dataset.pgPlayerName,
-          guess: val,
-        };
-      })
-      .filter(Boolean);
+    const entered = getGuessers()
+      .filter((p) => Number.isFinite(guesses[p.id]))
+      .map((p) => ({ playerId: p.id, playerName: p.name, guess: guesses[p.id] }));
 
-    if (guesses.length === 0) {
+    if (entered.length === 0) {
       feedback.error();
-      showToast('הזינו לפחות ניחוש אחד בשקלים כדי לחשוף את המחיר! 💰');
+      showToast('צריך לפחות ניחוש אחד כדי לחשוף את המחיר! 💰');
       return;
     }
 
     revealed = true;
-    const scored = scorePriceGuesses(item.price, guesses);
+    const scored = scorePriceGuesses(item.price, entered);
     let anyBullseye = false;
 
     scored.forEach((entry) => {
+      recordScore(state, entry.playerName, entry.points, entry.isWinner);
       if (entry.points > 0) {
-        addScore(state, entry.playerName, entry.points);
         sessionPoints[entry.playerName] = (sessionPoints[entry.playerName] || 0) + entry.points;
       }
       if (entry.isBullseye) anyBullseye = true;
     });
     persist();
+    lastScored = scored;
+    renderResult(item, scored);
 
+    if (anyBullseye) {
+      feedback.winCivilians();
+      if (launchConfetti) launchConfetti();
+    } else {
+      feedback.gavelSold();
+    }
+  }
+
+  function renderResult(item, scored) {
     dom.inputsList.classList.add('hidden');
     dom.btnReveal.classList.add('hidden');
     dom.resultCard.classList.remove('hidden');
@@ -891,7 +986,7 @@ export function createPriceGuessController({
           <div class="pg-rank-row ${entry.isWinner ? 'is-winner' : ''}">
             <div class="pg-rank-main">
               <div class="pg-rank-name">${escapeHtml(entry.playerName)}</div>
-              <div class="pg-rank-sub">ניחש/ה ${formatNis(entry.guess)} · ${diffLabel}</div>
+              <div class="pg-rank-sub">ניחוש: ${formatNis(entry.guess)} · ${diffLabel}</div>
             </div>
             ${entry.badge ? `<span class="badge badge-warning">${entry.badge}</span>` : ''}
           </div>`;
@@ -900,16 +995,16 @@ export function createPriceGuessController({
 
     dom.btnNextItem.textContent =
       roundIdx + 1 >= totalRounds ? '🏆 לתוצאות המשחק!' : 'לפריט הבא ←';
-
-    if (anyBullseye) {
-      feedback.winCivilians();
-      if (launchConfetti) launchConfetti();
-    } else {
-      feedback.gavelSold();
-    }
   }
 
   function showFinalPodium() {
+    finished = true;
+    renderPodium();
+    feedback.winCivilians();
+    if (launchConfetti) launchConfetti();
+  }
+
+  function renderPodium() {
     dom.playStage.classList.add('hidden');
     dom.finalStage.classList.remove('hidden');
 
@@ -930,9 +1025,6 @@ export function createPriceGuessController({
         </div>`
       )
       .join('');
-
-    feedback.winCivilians();
-    if (launchConfetti) launchConfetti();
   }
 
   dom.btnEditLocalPrice?.addEventListener('click', () => {
@@ -964,8 +1056,7 @@ export function createPriceGuessController({
       showFinalPodium();
     } else {
       roundIdx += 1;
-      revealed = false;
-      renderPlayItem();
+      beginItem();
     }
   });
 
@@ -1012,17 +1103,43 @@ export function createPriceGuessController({
     syncLivePricesInBackground();
     const cat = state.settings.priceGuessCategory || 'all';
     const pool = cat === 'all' ? PRICE_GUESS_ITEMS : PRICE_GUESS_ITEMS.filter((x) => x.cat === cat);
-    const shuffled = shuffle(pool.length > 0 ? pool : PRICE_GUESS_ITEMS);
-    totalRounds = Math.min(Number(state.settings.priceGuessRounds) === 8 ? 8 : 5, shuffled.length);
-    itemsQueue = shuffled.slice(0, totalRounds);
+    const source = pool.length > 0 ? pool : PRICE_GUESS_ITEMS;
+    totalRounds = Math.min(Number(state.settings.priceGuessRounds) === 8 ? 8 : 5, source.length);
+    itemsQueue = shuffle(drawUnseen(state, 'priceguess', source, (x) => x.id, totalRounds));
+    const first = drawStarterIndex(state.players, state.fairness);
+    persist();
+    const ids = state.players.map((p) => p.id);
+    // beginItem מסובב את הסדר בצעד אחד, לכן מתחילים צעד אחד לפני הפותח שהוגרל
+    const from = (first - 1 + ids.length) % Math.max(1, ids.length);
+    order = [...ids.slice(from), ...ids.slice(0, from)];
     roundIdx = 0;
-    revealed = false;
+    finished = false;
     sessionPoints = {};
-    renderPlayItem();
+    beginItem();
     switchScreen('priceguess');
   }
 
   function stop() {}
 
-  return { start, stop };
+  function snapshot() {
+    return {
+      itemIds: itemsQueue.map((x) => x.id),
+      roundIdx, revealed, sessionPoints, order, guesses, lastScored, finished,
+      draft: $('pgGuessInput')?.value || '',
+    };
+  }
+
+  function restore(d) {
+    itemsQueue = d.itemIds.map((id) => PRICE_GUESS_ITEMS.find((x) => x.id === id)).filter(Boolean);
+    if (itemsQueue.length !== d.itemIds.length) throw new Error('הפריטים השתנו');
+    totalRounds = itemsQueue.length;
+    ({ roundIdx, revealed, sessionPoints, order, guesses, lastScored, finished } = d);
+    renderPlayItem();
+    if (finished) renderPodium();
+    else if (revealed) renderResult(getResolvedItem(itemsQueue[roundIdx]), lastScored || []);
+    else renderGuessStep(d.draft);
+    switchScreen('priceguess');
+  }
+
+  return { start, stop, snapshot, restore, isFinished: () => finished };
 }

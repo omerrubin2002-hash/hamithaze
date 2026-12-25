@@ -4,6 +4,7 @@
 import { BUILTIN_PAIRS } from './data/pairs.js';
 import { BUILTIN_LOCATIONS } from './data/locations.js';
 import { BUILTIN_QUESTIONS } from './data/questions.js';
+import { drawImpostors, drawStarter, normalizeFairness } from './fairness.js';
 
 export const SCORE_RULES = {
   CIVILIAN_WIN: 2,
@@ -96,19 +97,19 @@ export function drawNextItem(mode, selectedCategories, customPack, usedIdsMap) {
 /**
  * בונה סיבוב חדש מלא עם תפקידים, מילים/מיקומים ופותח דיון אקראי.
  */
-export function createRound({ players, settings, customPack, usedIds }) {
+export function createRound({ players, settings, customPack, usedIds, fairness = normalizeFairness() }) {
   const mode = settings.mode;
   const activeCats =
     mode === 'questions' ? [settings.questionCategory || 'all'] : settings.categories;
   const draw = drawNextItem(mode, activeCats, customPack, usedIds);
   if (!draw.item) {
-    throw new Error('אין תוכן זמין בקטגוריות שנבחרו. בחר קטגוריה נוספת או הוסף פריטים לחבילה האישית.');
+    throw new Error('אין תוכן זמין בקטגוריות שנבחרו. בחרו קטגוריה נוספת או הוסיפו פריטים לחבילה האישית.');
   }
 
   const maxImp = getMaxImpostors(players.length);
   const impostorCount = Math.max(1, Math.min(settings.impostorCount || 1, maxImp));
-  const shuffledPlayers = shuffle(players);
-  const impostorIds = new Set(shuffledPlayers.slice(0, impostorCount).map((p) => p.id));
+  // fairness מתעדכן במקום: מי שהיה מתחזה לאחרונה מקבל פחות סיכוי, אך לעולם לא אפס
+  const impostorIds = new Set(drawImpostors(players, impostorCount, fairness).map((p) => p.id));
 
   let secretSummary;
   let assignments;
@@ -195,8 +196,11 @@ export function createRound({ players, settings, customPack, usedIds }) {
     });
   }
 
-  const speakingOrder = shuffle(players).map((p) => p.id);
-  const starterPlayerId = speakingOrder[0];
+  const starterPlayerId = drawStarter(players, fairness).id;
+  const speakingOrder = [
+    starterPlayerId,
+    ...shuffle(players.filter((p) => p.id !== starterPlayerId)).map((p) => p.id),
+  ];
   const poolLocations =
     mode === 'spyfall'
       ? getAvailablePool('spyfall', settings.categories, customPack).map((l) => l.name)
@@ -244,6 +248,36 @@ export function getAliveCivilians(round) {
   return round.assignments.filter((a) => !a.eliminated && !a.isImpostor);
 }
 
+/** אם הפותח הודח — הפתיחה עוברת לשחקן הבא בסדר הדוברים שעדיין במשחק. */
+export function passStarterIfOut(round) {
+  const out = new Set(round.assignments.filter((a) => a.eliminated).map((a) => a.playerId));
+  if (!out.has(round.starterPlayerId)) return;
+  const order = round.speakingOrder;
+  const at = order.indexOf(round.starterPlayerId);
+  const next = [...order.slice(at + 1), ...order.slice(0, at)].find((id) => !out.has(id));
+  if (!next) return;
+  round.starterPlayerId = next;
+  const start = order.indexOf(next);
+  round.speakingOrder = [...order.slice(start), ...order.slice(0, start)];
+}
+
+/** סופר קולות: רק מצביעים חיים, על מי שחי, ולא על עצמם. */
+export function tallyVotes(round, votes) {
+  const alive = getAlivePlayers(round).map((a) => a.playerId);
+  const aliveSet = new Set(alive);
+  const counts = Object.fromEntries(alive.map((id) => [id, 0]));
+  let cast = 0;
+  for (const [voter, target] of Object.entries(votes || {})) {
+    if (!aliveSet.has(voter) || !aliveSet.has(target) || voter === target) continue;
+    counts[target] += 1;
+    cast += 1;
+  }
+  const sorted = [...alive].sort((a, b) => counts[b] - counts[a]);
+  const top = sorted.length ? counts[sorted[0]] : 0;
+  const leaders = top > 0 ? sorted.filter((id) => counts[id] === top) : [];
+  return { counts, cast, total: alive.length, sorted, leaders, isTie: leaders.length !== 1 };
+}
+
 /**
  * מעבד הדחת שחקן בהצבעה ומחזיר את מצב ההמשך.
  */
@@ -255,6 +289,7 @@ export function eliminatePlayer(round, playerId) {
 
   target.eliminated = true;
   round.lastEliminatedId = playerId;
+  passStarterIfOut(round);
 
   const remainingImpostors = getAliveImpostors(round);
   const remainingCivilians = getAliveCivilians(round);

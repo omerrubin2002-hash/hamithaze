@@ -1,3 +1,21 @@
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../assets/fonts/heebo-hebrew.woff2') format('woff2');
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: 'Heebo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../assets/fonts/heebo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ============================================================
    המתחזה — עיצוב כהה ומודרני למשחק מסיבות בעברית (RTL, Mobile-first)
    ============================================================ */
@@ -4115,4 +4133,219 @@ textarea::placeholder {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ============================================================
+   שורות הגדרה עם הרבה אפשרויות: הכיתוב מעל, הכפתורים מתחת
+   ============================================================ */
+.setting-row:has(> .timer-pills) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.setting-row > .timer-pills {
+  justify-content: flex-start;
+}
+
+#timerOptions .pill-btn {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+
+.setting-sub,
+.hint-text {
+  overflow-wrap: anywhere;
+}
+
+.cat-more {
+  border-style: dashed;
+  color: var(--cyan);
+}
+
+/* ---------- הורדה לאופליין והמשך סיבוב ---------- */
+button.offline-pill {
+  font-family: inherit;
+  cursor: pointer;
+  min-height: 38px;
+  text-align: start;
+}
+
+button.offline-pill:disabled {
+  cursor: default;
+}
+
+.offline-pill.is-busy {
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+
+.offline-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.offline-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--cyan), var(--emerald));
+  transition: width 0.2s linear;
+}
+
+.offline-hint {
+  margin: 0 0 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.resume-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.resume-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.resume-title {
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+
+.resume-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.resume-card .btn {
+  flex-shrink: 0;
+  width: auto;
+}
+
+/* ---------- ניחוש מחיר בתורות ---------- */
+.pg-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.pg-turn-kicker {
+  color: var(--text-muted);
+  font-size: 0.86rem;
+}
+
+.pg-turn-name {
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.pg-turn-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.pg-turn-form .pg-price-input {
+  width: 170px;
+  font-size: 1.3rem;
+}
+
+.pg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.pg-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+button.pg-chip:not(:disabled) {
+  cursor: pointer;
+}
+
+.pg-chip.is-current {
+  border-color: var(--cyan);
+  color: #fff;
+}
+
+/* ---------- חדר בכמה טלפונים ---------- */
+.room-vote-status {
+  text-align: center;
+}
+
+.room-vote-count {
+  font-weight: 900;
+  font-size: 1.1rem;
+}
+
+.room-vote-status .pg-chips {
+  margin-top: 10px;
+}
+
+.room-conn-status {
+  font-size: 0.8rem;
+  color: #fcd34d;
+  margin-bottom: 6px;
+}
+
+.guest-real-question {
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+#guestDiscussBody summary,
+#creditsBox summary {
+  cursor: pointer;
+  font-weight: 800;
+  padding: 6px 0;
+}
+
+#guestLiveBox.is-offline .guest-status-bar {
+  border-color: rgba(245, 158, 11, 0.6);
+}
+
+/* בזמן דיון והצבעה הקלף האישי נשאר נגיש, קטן יותר ומתחת לתוכן */
+.d20-stage:not(.hidden) > #guestCardPhase.is-secondary {
+  order: 5;
+}
+
+#guestCardPhase.is-secondary .secret-card {
+  min-height: 210px;
+}
+
+.credits-list {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding-inline-start: 18px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.credits-list a {
+  color: var(--cyan);
 }
