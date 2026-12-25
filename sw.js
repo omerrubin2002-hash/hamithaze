@@ -2,7 +2,7 @@
  * קוד האפליקציה: רשת קודם, ואם אין רשת (או שהיא איטית) — מהמטמון.
  * תמונות: מטמון קודם. הן לא יורדות מעצמן; ההורדה המלאה מופעלת מכפתור בלובי (js/offline.js).
  */
-const CACHE_NAME = 'hamithaze-v20';
+const CACHE_NAME = 'hamithaze-v21';
 // לא לשנות את השם: זה מה ששומר את התמונות בטלפונים שכבר הורידו אותן
 const MEDIA_CACHE = 'hamithaze-media-v5';
 const AI_IMAGE_CACHE = 'hamithaze-ai-images';
@@ -40,6 +40,7 @@ const CORE_ASSETS = [
   './js/data/categories.js',
   './js/data/pairs.js',
   './js/data/locations.js',
+  './js/data/location-groups.js',
   './js/data/questions.js',
   './js/data/party-games.js',
   './js/data/draft20-pack-a.js',

@@ -3,6 +3,7 @@
  */
 import { BUILTIN_PAIRS } from './data/pairs.js';
 import { BUILTIN_LOCATIONS } from './data/locations.js';
+import { LOCATION_GROUP_ORDER, locationGroupOf } from './data/location-groups.js';
 import { BUILTIN_QUESTIONS } from './data/questions.js';
 import { drawImpostors, drawStarter, normalizeFairness } from './fairness.js';
 
@@ -59,35 +60,81 @@ export function getAvailablePool(mode, selectedCategories, customPack) {
   return items;
 }
 
-export const GUESS_LIST_SIZE = 24;
+const GUESS_BLOCKS = 6; // כמה קבוצות דמיון ברשימת הניחוש
+const GUESS_PER_BLOCK = 4; // כמה מקומות מכל קבוצה
+const SHOW_ALL_UP_TO = 30; // עד הגודל הזה מציגים את כל המקומות
+const MIN_BLOCK = 6;
 
-/**
- * במיקום סודי רשימת הניחוש גלויה לכולם, ולכן תמיד צריכים להישאר מספיק מקומות שלא שוחקו:
- * אחרת מי שזוכר מה כבר היה יודע מה המקום. כשנשארים מעט, משחררים את הישנים ומשאירים את האחרונים.
- */
-function freeOldLocations(pool, usedSet) {
+const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
+
+/** משחרר את המקומות ששוחקו מזמן כשנשארו פחות מ-minUnused, ומשאיר את האחרונים חסומים. */
+function freeOldLocations(pool, usedSet, minUnused) {
   const poolIds = new Set(pool.map((item) => item.id));
-  const usedInPool = [...usedSet].filter((id) => poolIds.has(id)); // מהישן לחדש
-  const minUnused = Math.min(GUESS_LIST_SIZE, Math.ceil(pool.length / 2));
-  if (pool.length - usedInPool.length >= minUnused) return;
-  const keep = Math.floor(pool.length / 4);
-  usedInPool.slice(0, usedInPool.length - keep).forEach((id) => usedSet.delete(id));
+  const used = [...usedSet].filter((id) => poolIds.has(id)); // מהישן לחדש
+  if (pool.length - used.length >= minUnused) return;
+  const keep = Math.max(0, Math.min(Math.floor(pool.length / 2), pool.length - minUnused));
+  used.slice(0, used.length - keep).forEach((id) => usedSet.delete(id));
 }
 
-/** רשימת המקומות האפשריים לסיבוב: המקום האמיתי ועוד אקראיים שלא שוחקו, בסדר א-ב. */
-export function buildGuessList(pool, chosen, usedIds) {
-  const used = new Set(usedIds);
-  const others = pool.filter((item) => item.name !== chosen.name);
-  const ordered = [
-    ...shuffle(others.filter((item) => !used.has(item.id))),
-    ...shuffle(others.filter((item) => used.has(item.id))),
-  ];
-  const names = new Set([chosen.name]);
-  for (const item of ordered) {
-    if (names.size >= GUESS_LIST_SIZE) break;
-    names.add(item.name);
+/** מחלק את המקומות לקבוצות דמיון; קבוצה קטנה מדי מתאחדת עם השכנה. */
+function locationBlocks(pool) {
+  const blocks = [];
+  let current = [];
+  for (const group of LOCATION_GROUP_ORDER) {
+    current.push(...pool.filter((item) => locationGroupOf(item.id) === group));
+    if (current.length >= MIN_BLOCK) {
+      blocks.push(current);
+      current = [];
+    }
   }
-  return [...names].sort((a, b) => a.localeCompare(b, 'he'));
+  if (current.length && blocks.length) blocks[blocks.length - 1].push(...current);
+  else if (current.length) blocks.push(current);
+  return blocks;
+}
+
+/**
+ * מיקום סודי: קודם נבנית רשימת הניחוש, ואז המקום האמיתי מוגרל מתוכה בסיכוי שווה.
+ * כך הרשימה עצמה לא יכולה להסגיר אותו: כל קבוצת דמיון בה באותו גודל, וכל המקומות בה
+ * לא שוחקו לאחרונה. במאגר קטן מציגים את כולו.
+ */
+export function drawLocation(selectedCategories, customPack, usedIds = []) {
+  const names = new Set();
+  const pool = getAvailablePool('spyfall', selectedCategories, customPack).filter(
+    (item) => !names.has(item.name) && names.add(item.name)
+  );
+  if (pool.length === 0) return { item: null, nextUsedIds: usedIds, guessList: [] };
+
+  const usedSet = new Set(usedIds);
+  const isFresh = (item) => !usedSet.has(item.id);
+  let shown = pool;
+  let candidates;
+
+  if (pool.length <= SHOW_ALL_UP_TO) {
+    freeOldLocations(pool, usedSet, Math.ceil(pool.length / 2));
+    candidates = pool.filter(isFresh);
+  } else {
+    const left = locationBlocks(pool).map((block) => {
+      freeOldLocations(block, usedSet, GUESS_PER_BLOCK);
+      return block.filter(isFresh);
+    });
+    shown = [];
+    for (let i = 0; i < GUESS_BLOCKS && left.length > 0; i += 1) {
+      // קבוצה גדולה נבחרת יותר, כדי שלכל המקומות יהיה סיכוי דומה
+      const block = pickRandom(left.flatMap((items) => items.map(() => items)));
+      left.splice(left.indexOf(block), 1);
+      shown.push(...shuffle(block).slice(0, GUESS_PER_BLOCK));
+    }
+    candidates = shown;
+  }
+
+  const item = pickRandom(candidates);
+  usedSet.add(item.id);
+  return {
+    item,
+    nextUsedIds: [...usedSet],
+    poolWrapped: false,
+    guessList: shown.map((l) => l.name).sort((a, b) => a.localeCompare(b, 'he')),
+  };
 }
 
 /**
@@ -100,9 +147,8 @@ export function drawNextItem(mode, selectedCategories, customPack, usedIdsMap) {
   }
 
   const usedSet = new Set(usedIdsMap[mode] || []);
-  if (mode === 'spyfall') freeOldLocations(pool, usedSet);
-  let poolWrapped = false;
   let unused = pool.filter((item) => !usedSet.has(item.id));
+  let poolWrapped = false;
 
   if (unused.length === 0) {
     // מאפס רק את הפריטים השייכים לבריכה הנוכחית כדי לא לפגוע בקטגוריות אחרות
@@ -133,7 +179,10 @@ export function createRound({ players, settings, customPack, usedIds, fairness =
   const mode = settings.mode;
   const activeCats =
     mode === 'questions' ? [settings.questionCategory || 'all'] : settings.categories;
-  const draw = drawNextItem(mode, activeCats, customPack, usedIds);
+  const draw =
+    mode === 'spyfall'
+      ? drawLocation(activeCats, customPack, usedIds.spyfall)
+      : drawNextItem(mode, activeCats, customPack, usedIds);
   if (!draw.item) {
     throw new Error('אין תוכן זמין בקטגוריות שנבחרו. בחרו קטגוריה נוספת או הוסיפו פריטים לחבילה האישית.');
   }
@@ -233,14 +282,7 @@ export function createRound({ players, settings, customPack, usedIds, fairness =
     starterPlayerId,
     ...shuffle(players.filter((p) => p.id !== starterPlayerId)).map((p) => p.id),
   ];
-  const poolLocations =
-    mode === 'spyfall'
-      ? buildGuessList(
-          getAvailablePool('spyfall', settings.categories, customPack),
-          draw.item,
-          draw.nextUsedIds
-        )
-      : [];
+  const poolLocations = draw.guessList || [];
 
   return {
     round: {
