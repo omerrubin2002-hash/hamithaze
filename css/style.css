@@ -4028,7 +4028,7 @@ textarea::placeholder {
 
 .pg-price-input {
   width: 100%;
-  padding: 11px 14px 11px 32px;
+  padding: 11px 40px;
   border-radius: 12px;
   border: 1.5px solid var(--border-strong);
   background: rgba(9, 11, 20, 0.78);
@@ -4036,7 +4036,7 @@ textarea::placeholder {
   font-size: 1.05rem;
   font-weight: 800;
   font-family: inherit;
-  text-align: left;
+  text-align: center;
   direction: ltr;
 }
 
@@ -4260,7 +4260,7 @@ button.offline-pill:disabled {
 }
 
 .pg-turn-form .pg-price-input {
-  width: 170px;
+  width: 220px;
   font-size: 1.3rem;
 }
 
