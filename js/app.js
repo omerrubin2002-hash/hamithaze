@@ -12,7 +12,14 @@ import {
   BLIND_RANK_CATEGORIES,
   PRICE_GUESS_CATEGORIES,
 } from './data/social-games.js';
-import { loadAppState, saveAppState, generateId } from './storage.js';
+import {
+  loadAppState,
+  saveAppState,
+  generateId,
+  clampBombSeconds,
+  BOMB_MIN_SECONDS,
+  BOMB_MAX_SECONDS,
+} from './storage.js';
 import { redrawStarter, renameInFairness } from './fairness.js';
 import { loadSession, saveSession, clearSession } from './session.js';
 import { createNavigation } from './navigation.js';
@@ -177,6 +184,9 @@ const el = {
   timerOptions: $('timerOptions'),
   bombSpeedRow: $('bombSpeedRow'),
   bombSpeedOptions: $('bombSpeedOptions'),
+  btnBombCustom: $('btnBombCustom'),
+  bombCustomRow: $('bombCustomRow'),
+  bombCustomInput: $('bombCustomInput'),
   bombFilterRow: $('bombFilterRow'),
   bombFilterOptions: $('bombFilterOptions'),
   wlCategoryRow: $('wlCategoryRow'),
@@ -854,12 +864,21 @@ function limitedChips(key, items, isSelected, toHtml) {
   );
 }
 
+// "מספר אחר" פתוח גם כשהמספר שנשמר הוא אחד מהכפתורים
+let bombCustomOpen = false;
+
 function renderBombOptions() {
-  const speed = state.settings.bombSpeed || 'normal';
+  const seconds = state.settings.bombSeconds;
   const filter = state.settings.bombFilter || 'all';
   Array.from(el.bombSpeedOptions.querySelectorAll('.pill-btn')).forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.speed === speed);
+    btn.classList.toggle('active', !bombCustomOpen && Number(btn.dataset.seconds) === seconds);
   });
+  const isPreset = Boolean(el.bombSpeedOptions.querySelector(`[data-seconds="${seconds}"]`));
+  const showCustom = bombCustomOpen || !isPreset;
+  el.btnBombCustom.classList.toggle('active', showCustom);
+  el.btnBombCustom.setAttribute('aria-expanded', String(showCustom));
+  el.bombCustomRow.classList.toggle('hidden', !showCustom);
+  if (document.activeElement !== el.bombCustomInput) el.bombCustomInput.value = seconds;
   el.bombFilterOptions.innerHTML = BOMB_CATEGORIES.map(
     (c) =>
       `<button type="button" class="pill-btn ${filter === c.id ? 'active' : ''}" data-bfilter="${c.id}">${c.emoji} ${escapeHtml(c.name)}</button>`
@@ -1890,7 +1909,7 @@ function renderGuessSuggestions(filterText) {
   if (!activeRound || activeRound.mode !== 'spyfall') return;
   const q = filterText.trim().toLowerCase();
   const sorted = [...activeRound.poolLocations].sort((a, b) => a.localeCompare(b, 'he'));
-  const filtered = q ? sorted.filter((name) => name.toLowerCase().includes(q)) : sorted.slice(0, 18);
+  const filtered = q ? sorted.filter((name) => name.toLowerCase().includes(q)) : sorted;
 
   el.lastGuessSuggestions.innerHTML = filtered
     .map((loc) => `<button type="button" class="guess-sug-btn" data-guess-loc="${escapeHtml(loc)}">${escapeHtml(loc)}</button>`)
@@ -2731,10 +2750,38 @@ function bindEvents() {
   el.bombSpeedOptions.addEventListener('click', (e) => {
     const btn = e.target.closest('.pill-btn');
     if (!btn) return;
-    state.settings.bombSpeed = btn.dataset.speed;
-    persist();
     feedback.tap();
+    bombCustomOpen = btn === el.btnBombCustom;
+    if (!bombCustomOpen) {
+      state.settings.bombSeconds = Number(btn.dataset.seconds);
+      persist();
+    }
     renderBombOptions();
+    if (bombCustomOpen) {
+      el.bombCustomInput.focus();
+      el.bombCustomInput.select();
+    }
+  });
+
+  // נשמר תוך כדי הקלדה כשהמספר בטווח; ביציאה מהשדה מספר חריג מתוקן לקצה הקרוב
+  el.bombCustomInput.addEventListener('input', () => {
+    const digits = el.bombCustomInput.value.replace(/\D/g, '');
+    if (digits !== el.bombCustomInput.value) el.bombCustomInput.value = digits;
+    if (digits && clampBombSeconds(digits) === Number(digits)) {
+      state.settings.bombSeconds = Number(digits);
+      persist();
+    }
+  });
+  el.bombCustomInput.addEventListener('change', () => {
+    const typed = el.bombCustomInput.value;
+    const fixed = clampBombSeconds(typed) ?? state.settings.bombSeconds;
+    if (typed && Number(typed) !== fixed) showToast(`אפשר בין ${BOMB_MIN_SECONDS} ל-${BOMB_MAX_SECONDS} — נקבע ${fixed}`);
+    state.settings.bombSeconds = fixed;
+    el.bombCustomInput.value = fixed;
+    persist();
+  });
+  el.bombCustomInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') el.bombCustomInput.blur();
   });
 
   el.bombFilterOptions.addEventListener('click', (e) => {

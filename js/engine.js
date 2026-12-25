@@ -59,6 +59,37 @@ export function getAvailablePool(mode, selectedCategories, customPack) {
   return items;
 }
 
+export const GUESS_LIST_SIZE = 24;
+
+/**
+ * במיקום סודי רשימת הניחוש גלויה לכולם, ולכן תמיד צריכים להישאר מספיק מקומות שלא שוחקו:
+ * אחרת מי שזוכר מה כבר היה יודע מה המקום. כשנשארים מעט, משחררים את הישנים ומשאירים את האחרונים.
+ */
+function freeOldLocations(pool, usedSet) {
+  const poolIds = new Set(pool.map((item) => item.id));
+  const usedInPool = [...usedSet].filter((id) => poolIds.has(id)); // מהישן לחדש
+  const minUnused = Math.min(GUESS_LIST_SIZE, Math.ceil(pool.length / 2));
+  if (pool.length - usedInPool.length >= minUnused) return;
+  const keep = Math.floor(pool.length / 4);
+  usedInPool.slice(0, usedInPool.length - keep).forEach((id) => usedSet.delete(id));
+}
+
+/** רשימת המקומות האפשריים לסיבוב: המקום האמיתי ועוד אקראיים שלא שוחקו, בסדר א-ב. */
+export function buildGuessList(pool, chosen, usedIds) {
+  const used = new Set(usedIds);
+  const others = pool.filter((item) => item.name !== chosen.name);
+  const ordered = [
+    ...shuffle(others.filter((item) => !used.has(item.id))),
+    ...shuffle(others.filter((item) => used.has(item.id))),
+  ];
+  const names = new Set([chosen.name]);
+  for (const item of ordered) {
+    if (names.size >= GUESS_LIST_SIZE) break;
+    names.add(item.name);
+  }
+  return [...names].sort((a, b) => a.localeCompare(b, 'he'));
+}
+
 /**
  * מגריל פריט שעדיין לא שוחק; אם כל הפריטים בבריכה הנבחרת שוחקו — מאפס רק אותם וממשיך חלק.
  */
@@ -69,8 +100,9 @@ export function drawNextItem(mode, selectedCategories, customPack, usedIdsMap) {
   }
 
   const usedSet = new Set(usedIdsMap[mode] || []);
-  let unused = pool.filter((item) => !usedSet.has(item.id));
+  if (mode === 'spyfall') freeOldLocations(pool, usedSet);
   let poolWrapped = false;
+  let unused = pool.filter((item) => !usedSet.has(item.id));
 
   if (unused.length === 0) {
     // מאפס רק את הפריטים השייכים לבריכה הנוכחית כדי לא לפגוע בקטגוריות אחרות
@@ -203,7 +235,11 @@ export function createRound({ players, settings, customPack, usedIds, fairness =
   ];
   const poolLocations =
     mode === 'spyfall'
-      ? getAvailablePool('spyfall', settings.categories, customPack).map((l) => l.name)
+      ? buildGuessList(
+          getAvailablePool('spyfall', settings.categories, customPack),
+          draw.item,
+          draw.nextUsedIds
+        )
       : [];
 
   return {

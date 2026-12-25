@@ -9,7 +9,7 @@
 import { WAVELENGTH_SPECTRUMS, BOMB_PROMPTS, DRAFT20_THEMES } from './data/party-games.js';
 import { shuffle } from './engine.js';
 import { drawStarterIndex } from './fairness.js';
-import { drawUnseen, recordScore } from './storage.js';
+import { clampBombSeconds, drawUnseen, recordScore } from './storage.js';
 import { feedback } from './feedback.js';
 import {
   NANO_BANANA_MODELS,
@@ -425,11 +425,14 @@ export function createBombController({
   let explosionTimerId = null;
   let loserRecorded = false;
 
-  const SPEED_RANGES = {
-    fast: { min: 12000, max: 24000, label: '⚡ פתיל קצר' },
-    normal: { min: 20000, max: 42000, label: '💣 פתיל רגיל' },
-    long: { min: 30000, max: 55000, label: '⏳ פתיל ארוך' },
-  };
+  // מתי המסך נהיה "לחוץ": נקודה אקראית בכל סיבוב, כדי שלא יסגיר כמה נשאר
+  let urgentAt = 0.68;
+
+  const chosenSeconds = () => clampBombSeconds(state.settings.bombSeconds) ?? 30;
+
+  function renderBadge(seconds = chosenSeconds()) {
+    dom.speedBadge.textContent = `💣 ${seconds} שנ׳`;
+  }
 
   function clearTimers() {
     running = false;
@@ -489,11 +492,8 @@ export function createBombController({
   }
 
   function renderReady() {
-    const speedKey = state.settings.bombSpeed || 'normal';
-    const cfg = SPEED_RANGES[speedKey] || SPEED_RANGES.normal;
-
     dom.stageCard.className = 'card bomb-stage-card';
-    dom.speedBadge.textContent = cfg.label;
+    renderBadge();
     dom.comboBadge.textContent = '🔥 העברות: 0';
     dom.emoji.textContent = '💣';
     dom.promptLabel.textContent = 'האתגר לסיבוב הזה:';
@@ -515,7 +515,7 @@ export function createBombController({
     if (leftMs <= 0) return;
 
     const progress = Math.max(0, Math.min(1, 1 - leftMs / fuseTotalMs));
-    dom.stageCard.classList.toggle('is-urgent', progress > 0.68);
+    dom.stageCard.classList.toggle('is-urgent', progress > urgentAt);
     feedback.bombTick(progress);
 
     // קצב התקתוק מואץ בהדרגה מ-850ms ל-190ms
@@ -529,9 +529,9 @@ export function createBombController({
       burnFuse(pausedLeftMs);
       return;
     }
-    const speedKey = state.settings.bombSpeed || 'normal';
-    const cfg = SPEED_RANGES[speedKey] || SPEED_RANGES.normal;
-    fuseTotalMs = cfg.min + Math.floor(Math.random() * (cfg.max - cfg.min));
+    fuseTotalMs = chosenSeconds() * 1000;
+    urgentAt = 0.45 + Math.random() * 0.45;
+    renderBadge();
     passes = 0;
     burnFuse(fuseTotalMs);
   }
@@ -557,6 +557,7 @@ export function createBombController({
   /** אחרי רענון או חזרה מהלובי: הפתיל מחכה באותה נקודה עד שלוחצים "המשך". */
   function renderPaused() {
     renderReady();
+    renderBadge(Math.round(fuseTotalMs / 1000));
     dom.readyTools.classList.add('hidden');
     dom.comboBadge.textContent = `🔥 העברות: ${passes}`;
     dom.promptLabel.textContent = 'הפצצה מושהית — ממשיכים מאותה נקודה:';
@@ -577,6 +578,7 @@ export function createBombController({
     dom.promptText.textContent = currentPrompt.text;
     updateHolderUI();
     renderBoomBoard();
+    renderBadge(Math.round(fuseTotalMs / 1000));
 
     dom.stageCard.className = 'card bomb-stage-card is-exploded';
     dom.emoji.textContent = '💥';

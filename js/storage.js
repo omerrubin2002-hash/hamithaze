@@ -34,7 +34,7 @@ const DEFAULT_STATE = {
     blindCategoryHint: true,
     impostorsKnowEachOther: false,
     timerMinutes: 4,
-    bombSpeed: 'normal', // 'fast' | 'normal' | 'long'
+    bombSeconds: 30, // 5–600, בדיוק כמה שניות עד הפיצוץ
     bombFilter: 'all',
     muted: false,
   },
@@ -112,6 +112,23 @@ function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
+export const BOMB_MIN_SECONDS = 5;
+export const BOMB_MAX_SECONDS = 600;
+
+/** מספר שניות תקין לפצצה, או null אם זה לא מספר. */
+export function clampBombSeconds(value) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n) || String(value ?? '').trim() === '') return null;
+  return Math.min(BOMB_MAX_SECONDS, Math.max(BOMB_MIN_SECONDS, n));
+}
+
+/** גרסאות קודמות שמרו טווח (קצר / רגיל / ארוך) — עובר למספר הקרוב לאמצע הטווח. */
+function migrateBombSetting(settings) {
+  const { bombSpeed, ...rest } = settings;
+  const fromOld = { fast: 15, normal: 30, long: 45 }[bombSpeed];
+  return { ...rest, bombSeconds: clampBombSeconds(rest.bombSeconds) ?? fromOld ?? 30 };
+}
+
 export function loadAppState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -122,7 +139,7 @@ export function loadAppState() {
       players: Array.isArray(parsed.players) ? parsed.players : clone(DEFAULT_PLAYERS),
       settings: {
         ...DEFAULT_STATE.settings,
-        ...(parsed.settings || {}),
+        ...migrateBombSetting(parsed.settings || {}),
         categories:
           Array.isArray(parsed.settings?.categories) && parsed.settings.categories.length > 0
             ? parsed.settings.categories

@@ -333,14 +333,20 @@
 
           <div class="setting-row hidden" id="bombSpeedRow">
             <div class="setting-info">
-              <div class="setting-label">אורך פתיל סודי 💣</div>
-              <div class="setting-sub">הזמן מוגרל באקראי בתוך הטווח — אף אחד לא יודע מתי יתפוצץ!</div>
+              <div class="setting-label">הפצצה מתפוצצת אחרי 💣</div>
+              <div class="setting-sub">בדיוק במספר השניות שנבחר. במהלך המשחק לא רואים כמה נשאר.</div>
             </div>
-            <div class="timer-pills" id="bombSpeedOptions" role="group" aria-label="מהירות פתיל הפצצה">
-              <button type="button" class="pill-btn" data-speed="fast">⚡ קצר</button>
-              <button type="button" class="pill-btn active" data-speed="normal">💣 רגיל</button>
-              <button type="button" class="pill-btn" data-speed="long">⏳ ארוך</button>
+            <div class="timer-pills" id="bombSpeedOptions" role="group" aria-label="שניות עד הפיצוץ">
+              <button type="button" class="pill-btn" data-seconds="15">15 שנ׳</button>
+              <button type="button" class="pill-btn active" data-seconds="30">30 שנ׳</button>
+              <button type="button" class="pill-btn" data-seconds="45">45 שנ׳</button>
+              <button type="button" class="pill-btn" data-seconds="60">60 שנ׳</button>
+              <button type="button" class="pill-btn" id="btnBombCustom" aria-controls="bombCustomRow">✏️ אחר</button>
             </div>
+            <label class="bomb-custom-row hidden" id="bombCustomRow">
+              <input type="text" inputmode="numeric" id="bombCustomInput" maxlength="3" autocomplete="off" aria-label="מספר שניות עד הפיצוץ, 5 עד 600" />
+              <span>שניות (5 עד 600)</span>
+            </label>
           </div>
 
           <div class="setting-row hidden" id="bombFilterRow">
@@ -366,7 +372,7 @@
             </div>
           </div>
           <div id="draft20ThemeSearchWrap" class="d20-theme-search-wrap hidden">
-            <input type="search" id="draft20ThemeSearch" class="d20-theme-search" placeholder="🔍 חפש נושא (קינוחים, NBA, חתונה, צבא, מאדים...)" autocomplete="off" />
+            <input type="search" id="draft20ThemeSearch" class="d20-theme-search" placeholder="🔍 חיפוש נושא" autocomplete="off" />
           </div>
           <div id="draft20ThemeGrid" class="categories-grid d20-theme-grid-scroll hidden" style="margin-bottom:10px;"></div>
 
@@ -513,7 +519,7 @@
               type="text"
               id="questionAnswerInput"
               maxlength="60"
-              placeholder="למשל: 4 / פלאפל / עומר... (או השאר ריק לבעל פה)"
+              placeholder="אפשר גם לענות בעל פה"
               autocomplete="off"
             />
           </div>
@@ -738,7 +744,7 @@
             הטלפון עובר למנחה: מחזיקים לחוץ כדי לראות את המטרה, ונותנים לקבוצה רמז אחד!
           </div>
           <div id="wlClueInputWrap" class="wl-clue-input-wrap hidden">
-            <input type="text" id="wlClueInput" maxlength="40" placeholder="רמז המנחה (אופציונלי — יוצג מעל החוגה)..." autocomplete="off" />
+            <input type="text" id="wlClueInput" maxlength="40" placeholder="רמז המנחה (לא חובה)" autocomplete="off" />
           </div>
           <div id="wlClueBanner" class="wl-clue-banner hidden"></div>
         </div>
@@ -816,7 +822,7 @@
       <section id="screen-bomb" class="screen" aria-label="הפצצה">
         <div class="card bomb-stage-card" id="bombStageCard">
           <div class="bomb-top-meta">
-            <span class="badge badge-subtle" id="bombSpeedBadge">💣 פתיל רגיל</span>
+            <span class="badge badge-subtle" id="bombSpeedBadge">💣 30 שנ׳</span>
             <span class="badge badge-accent" id="bombComboBadge">🔥 העברות: 0</span>
           </div>
 
@@ -1267,8 +1273,8 @@
         <form id="customPairForm" class="custom-form">
           <input type="hidden" id="editPairId" value="" />
           <div class="form-row-2">
-            <input type="text" id="customWordA" placeholder="מילה א׳ (למשל: פלאפל)" maxlength="36" required />
-            <input type="text" id="customWordB" placeholder="מילה ב׳ (למשל: שווארמה)" maxlength="36" required />
+            <input type="text" id="customWordA" placeholder="מילה א׳" maxlength="36" required />
+            <input type="text" id="customWordB" placeholder="מילה ב׳" maxlength="36" required />
           </div>
           <div class="form-actions-row">
             <button type="submit" class="btn btn-primary btn-sm" id="btnSaveCustomPair">+ הוסף זוג מילים</button>
@@ -1343,7 +1349,7 @@
         <h2 id="locsModalTitle">🗺️ מיקומים אפשריים בסיבוב</h2>
         <button type="button" class="icon-btn" data-close-modal="modalLocations" aria-label="סגור">✕</button>
       </div>
-      <p class="modal-hint">המיקום הסודי נמצא איפשהו ברשימה הזו (מתוך הקטגוריות שנבחרו).</p>
+      <p class="modal-hint">המיקום הסודי נמצא איפשהו ברשימה הזו — כולם רואים את אותה רשימה.</p>
       <div id="possibleLocationsGrid" class="locations-pill-grid"></div>
     </div>
   </div>
@@ -1378,7 +1384,7 @@
         </div>
         <div class="howto-block">
           <h3>💣 מצב 5: הפצצה!</h3>
-          <p>מדליקים פתיל סודי שמתקתק בקצב עולה. על המסך מופיעה קטגוריה (למשל <b>״תירוצים לאחר לעבודה״</b>). כל שחקן זורק תשובה, לוחץ על הכפתור ומעביר מהר — מי שהפצצה מתפוצצת אצלו בידיים מפסיד את הסיבוב!</p>
+          <p>בוחרים כמה שניות עד הפיצוץ ומדליקים פתיל שמתקתק בקצב עולה. על המסך מופיעה קטגוריה (למשל <b>״תירוצים לאחר לעבודה״</b>). כל שחקן זורק תשובה, לוחץ על הכפתור ומעביר מהר — מי שהפצצה מתפוצצת אצלו בידיים מפסיד את הסיבוב!</p>
         </div>
         <div class="howto-block">
           <h3>💵 מצב 6: משחק ה-20 דולר ($20 Draft)</h3>

@@ -3110,7 +3110,7 @@ textarea::placeholder {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
-  max-height: 140px;
+  max-height: 70vh;
   overflow-y: auto;
 }
 
@@ -4148,7 +4148,8 @@ textarea::placeholder {
   justify-content: flex-start;
 }
 
-#timerOptions .pill-btn {
+#timerOptions .pill-btn,
+#bombSpeedOptions .pill-btn {
   flex: 1 1 auto;
   min-height: 40px;
 }
@@ -4348,4 +4349,26 @@ button.pg-chip:not(:disabled) {
 
 .credits-list a {
   color: var(--cyan);
+}
+
+.bomb-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.bomb-custom-row input {
+  width: 92px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: rgba(9, 11, 20, 0.78);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+  direction: ltr;
 }
