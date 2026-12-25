@@ -870,7 +870,7 @@ export function createPriceGuessController({
           <form class="pg-turn-form" data-pg-form="${escapeHtml(current.id)}" autocomplete="off">
             <div class="pg-input-wrap">
               <input type="text" inputmode="decimal" class="pg-price-input" id="pgGuessInput"
-                maxlength="9" autocomplete="off" placeholder="הניחוש שלך" aria-label="הניחוש של ${escapeHtml(current.name)} בשקלים" />
+                maxlength="9" autocomplete="off" placeholder="כמה?" aria-label="הניחוש שלך בשקלים" aria-label="הניחוש של ${escapeHtml(current.name)} בשקלים" />
               <span class="pg-nis-unit">₪</span>
             </div>
             <button type="submit" class="btn btn-primary btn-lg">🔒 נעילה והעברה הלאה</button>

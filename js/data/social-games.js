@@ -696,7 +696,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "קרטון חלב 3% תנובה (בפיקוח)",
     "price": 7,
     "note": "מחיר מפוקח ~7.10 ₪",
-    "img": "./assets/pg/milk_carton.jpg"
+    "img": "./assets/pics/milk_carton.jpg"
   },
   {
     "id": "pg_eggs",
@@ -804,7 +804,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "קילו גלידה (מארז הביתה) בגלידרייה",
     "price": 114,
     "note": "סביב 110–118 ₪ לקילו",
-    "img": "./assets/pg/ice_cream_tub.jpg"
+    "img": "./assets/pics/ice_cream_box.jpg"
   },
   {
     "id": "pg_sufganiyah",
@@ -849,7 +849,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "שישיית קוקה קולה 1.5 ליטר בסופר",
     "price": 42,
     "note": "סביב 39–45 ₪ לשישייה",
-    "img": "./assets/d20/coca_cola.jpg"
+    "img": "./assets/pics/coke_bottles.jpg"
   },
   {
     "id": "pg_knafeh",
@@ -1047,7 +1047,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "דו״ח חנייה עירוני בכחול-לבן בלי תשלום",
     "price": 100,
     "note": "100 ₪ (ואדום-לבן 250 ₪)",
-    "img": "./assets/pg/parking_ticket.jpg"
+    "img": "./assets/pics/parking_fine.jpg"
   },
   {
     "id": "pg_driving",
@@ -1110,7 +1110,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "צ׳ק ממוצע לחתונה של חבר קרוב (ליחיד)",
     "price": 500,
     "note": "450–550 ₪ לחבר קרוב",
-    "img": "./assets/pg/wedding_envelope.jpg"
+    "img": "./assets/pics/envelope_wax.jpg"
   },
   {
     "id": "pg_hermon",
@@ -1191,7 +1191,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "שק אוכל גדול לכלב (12 ק״ג)",
     "price": 265,
     "note": "סביב 235–295 ₪",
-    "img": "./assets/d20/dog.jpg"
+    "img": "./assets/pics/dog_food_bags.jpg"
   },
   {
     "id": "pg_ac",
@@ -1290,7 +1290,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "צנצנת קפה נמס טסטרס צ׳ויס 200 גרם",
     "price": 32,
     "note": "סביב 28–36 ₪ ללא מבצע",
-    "img": "./assets/pg/instant_coffee.jpg"
+    "img": "./assets/pics/instant_coffee_jar.jpg"
   },
   {
     "id": "pg_energydrink",
@@ -1299,7 +1299,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "פחית רדבול בפיצוצייה / תחנת דלק",
     "price": 11,
     "note": "סביב 9–12 ₪ בפיצוצייה",
-    "img": "./assets/pg/energy_drink.jpg"
+    "img": "./assets/pics/red_bull_can.jpg"
   },
   {
     "id": "pg_pb",
@@ -1371,7 +1371,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "שואב אבק אלחוטי דייסון V15 בארץ",
     "price": 2790,
     "note": "סביב 2,600–3,000 ₪",
-    "img": "./assets/pg/dyson_vacuum.jpg"
+    "img": "./assets/pics/dyson_cordless.jpg"
   },
   {
     "id": "pg_kindle",
@@ -1380,7 +1380,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "קורא ספרים Kindle Paperwhite",
     "price": 699,
     "note": "סביב 650–780 ₪ ביבוא",
-    "img": "./assets/pg/kindle.jpg"
+    "img": "./assets/pics/kindle_paperwhite.jpg"
   },
   {
     "id": "pg_lego",
@@ -1398,7 +1398,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "זוג כפכפי קרוקס קלאסיים (מבוגר)",
     "price": 229,
     "note": "סביב 219–249 ₪",
-    "img": "./assets/pg/crocs.jpg"
+    "img": "./assets/pics/crocs.jpg"
   },
   {
     "id": "pg_stanley",
@@ -1407,7 +1407,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "כוס תרמית סטנלי מקורית (Stanley 1.2L)",
     "price": 219,
     "note": "סביב 199–239 ₪",
-    "img": "./assets/pg/stanley_cup.jpg"
+    "img": "./assets/pics/stanley_cups.jpg"
   },
   {
     "id": "pg_gopro",
@@ -1443,7 +1443,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "נינג׳ה אייר פרייר (Ninja Air Fryer) כפול",
     "price": 899,
     "note": "סביב 800–990 ₪",
-    "img": "./assets/pg/air_fryer.jpg"
+    "img": "./assets/pics/air_fryer_white.jpg"
   },
   {
     "id": "pg_perfume",
@@ -1452,7 +1452,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "בושם מעצבים 100 מ״ל (דיור / שאנל) בסופר-פארם",
     "price": 549,
     "note": "סביב 499–620 ₪",
-    "img": "./assets/pg/perfume_bottle.jpg"
+    "img": "./assets/pics/perfume_bokeh.jpg"
   },
   {
     "id": "pg_jeans",
@@ -1578,7 +1578,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "משחק באולינג אחד + נעליים (לאדם)",
     "price": 48,
     "note": "סביב 42–55 ₪ למשחק",
-    "img": "./assets/d20/bowling.jpg"
+    "img": "./assets/pics/bowling_lanes.jpg"
   },
   {
     "id": "pg_escape",
@@ -1596,7 +1596,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "לילה זוגי במלון 5★ באילת באוגוסט",
     "price": 2200,
     "note": "סביב 1,800–2,800 ₪ ללילה בשיא הקיץ",
-    "img": "./assets/pg/hotel_resort.jpg"
+    "img": "./assets/pics/hotel_eilat.jpg"
   },
   {
     "id": "pg_flight_eu",
@@ -1623,7 +1623,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "לק ג׳ל ומניקור במכון יופי",
     "price": 130,
     "note": "סביב 110–150 ₪",
-    "img": "./assets/pg/manicure.jpg"
+    "img": "./assets/pics/nail_polish.jpg"
   },
   {
     "id": "pg_massage",
@@ -1641,7 +1641,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "ביקור שגרתי + חיסון לכלב אצל וטרינר",
     "price": 260,
     "note": "סביב 220–300 ₪",
-    "img": "./assets/pg/veterinarian.jpg"
+    "img": "./assets/pics/vet_dog.jpg"
   },
   {
     "id": "pg_flowers",
@@ -1659,7 +1659,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "הזמנת מנעולן לפריצת דלת טרוקה בבית",
     "price": 320,
     "note": "סביב 250–400 ₪ בשעות היום",
-    "img": "./assets/pg/key_locksmith.jpg"
+    "img": "./assets/pics/locksmith_man.jpg"
   },
   {
     "id": "pg_moving",
@@ -1668,7 +1668,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "הובלת דירת 3 חדרים בתוך אותה עיר",
     "price": 2400,
     "note": "סביב 2,000–2,800 ₪ (לפני טיפ)",
-    "img": "./assets/pg/moving_truck.jpg"
+    "img": "./assets/pics/moving_truck2.jpg"
   },
   {
     "id": "pg_padel",
@@ -1695,7 +1695,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "כרטיס למשחק ליגת העל בכדורגל (יציע רגיל)",
     "price": 85,
     "note": "סביב 70–105 ₪",
-    "img": "./assets/d20/basketball_court.jpg"
+    "img": "./assets/pics/football_stadium.jpg"
   },
   {
     "id": "pg_ebike",
@@ -1731,7 +1731,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "שיט קיאקים בצפון (כפר בלום / הגושרים, ליחיד)",
     "price": 115,
     "note": "סביב 105–125 ₪ בקופה",
-    "img": "./assets/d20/kayak.jpg"
+    "img": "./assets/pics/kayak_river.jpg"
   },
   {
     "id": "pg_balloon",

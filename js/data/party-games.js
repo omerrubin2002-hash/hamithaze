@@ -530,7 +530,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏀",
         "name": "מגרש כדורסל / פאדל פרטי בחצר",
         "tag": "ספורט",
-        "img": "./assets/d20/basketball_court.jpg",
+        "img": "./assets/pics/basketball_hall.jpg",
         "wiki": "Basketball_court",
         "bg": "#b45309"
       },
@@ -554,7 +554,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🌴",
         "name": "ערסלים ודק עץ עם עצי דקל",
         "tag": "רגוע",
-        "img": "./assets/d20/hammock.jpg",
+        "img": "./assets/d20/e_reader.jpg",
         "wiki": "Hammock",
         "bg": "#15803d"
       },
@@ -586,7 +586,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🛝",
         "name": "מגלשת מים ענקית ישר לבריכה",
         "tag": "אקסטרים",
-        "img": "./assets/d20/water_slide.jpg",
+        "img": "./assets/pics/pool_water_slide.jpg",
         "wiki": "Water_slide",
         "bg": "#2563eb"
       },
@@ -708,7 +708,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏕️",
         "name": "אוהל גלמפינג מפנק לאורחים",
         "tag": "אירוח",
-        "img": "./assets/d20/tent.jpg",
+        "img": "./assets/pics/camping_tents_b.jpg",
         "bg": "#3f6212"
       },
       {
@@ -729,14 +729,14 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🐱",
         "name": "חתול פלאפי שמשתזף על הדק",
         "tag": "חמוד",
-        "img": "./assets/d20/cat_persian.jpg",
+        "img": "./assets/pics/gray_persian_cat.jpg",
         "bg": "#7c2d12"
       },
       {
         "emoji": "🫧",
         "name": "תותח קצף למסיבות בריכה בקיץ",
         "tag": "מסיבה",
-        "img": "./assets/d20/foam_party.jpg",
+        "img": "./assets/pics/foam_night.jpg",
         "bg": "#2563eb"
       },
       {
@@ -888,7 +888,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🥤",
         "name": "קולה קרה עם קרח ולימון",
         "tag": "שתייה",
-        "img": "./assets/d20/coca_cola.jpg",
+        "img": "./assets/pics/coke_bottles.jpg",
         "wiki": "Coca-Cola",
         "bg": "#991b1b"
       },
@@ -977,7 +977,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🐟",
         "name": "פילה סלמון צלוי על הפלנצ׳ה",
         "tag": "בריא",
-        "img": "./assets/d20/grilled_salmon.jpg",
+        "img": "./assets/pics/salmon_fillet.jpg",
         "bg": "#be123c"
       },
       {
@@ -1287,7 +1287,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🇮🇱",
         "name": "יוסי בניון",
         "tag": "אגדה ישראלית",
-        "img": "./assets/d20/benayoun.jpg",
+        "img": "./assets/pics/yossi_benayoun.jpg",
         "bg": "#0369a1"
       },
       {
@@ -1343,7 +1343,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "👑",
         "name": "כרים בנזמה",
         "tag": "קלאץ׳",
-        "img": "./assets/d20/benzema.jpg",
+        "img": "./assets/pics/karim_benzema.jpg",
         "bg": "#1e3a8a"
       },
       {
@@ -1364,7 +1364,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
         "name": "וויין רוני",
         "tag": "לוחם",
-        "img": "./assets/d20/rooney.jpg",
+        "img": "./assets/pics/wayne_rooney.jpg",
         "bg": "#7f1d1d"
       },
       {
@@ -1813,7 +1813,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "⛺",
         "name": "לילה באוהל בגינה",
         "tag": "חסכוני 😂",
-        "img": "./assets/d20/tent.jpg",
+        "img": "./assets/pics/camping_tents_b.jpg",
         "wiki": "Tent",
         "bg": "#475569"
       },
@@ -1849,7 +1849,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🌺",
         "name": "וילה פרטית בבאלי",
         "tag": "אקזוטי",
-        "img": "./assets/d20/bali.jpg",
+        "img": "./assets/pics/bali_sunset.jpg",
         "bg": "#047857"
       },
       {
@@ -2221,7 +2221,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "💧",
         "name": "מסנן מים נייד (מנקה כל מים)",
         "tag": "חיים!",
-        "img": "./assets/d20/water_filter.jpg",
+        "img": "./assets/pics/water_filter_unit.jpg",
         "bg": "#0284c7"
       },
       {
@@ -2298,7 +2298,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏕️",
         "name": "מחנה אוהלים מוסתר ביער",
         "tag": "מסתור",
-        "img": "./assets/d20/tent.jpg",
+        "img": "./assets/pics/camping_tents_b.jpg",
         "bg": "#15803d"
       }
     ]
@@ -2425,7 +2425,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🎳",
         "name": "מסלול באולינג פרטי בקומת מרתף",
         "tag": "מיליארדר",
-        "img": "./assets/d20/bowling.jpg",
+        "img": "./assets/pics/bowling_lanes.jpg",
         "bg": "#1d4ed8"
       },
       {
@@ -2523,7 +2523,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🐱",
         "name": "חתול ביתי מתפנק על הספה",
         "tag": "חמוד",
-        "img": "./assets/d20/cat_persian.jpg",
+        "img": "./assets/pics/gray_persian_cat.jpg",
         "bg": "#92400e"
       },
       {
@@ -2572,7 +2572,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏀",
         "name": "חצי מגרש כדורסל בחצר",
         "tag": "ספורט",
-        "img": "./assets/d20/basketball_court.jpg",
+        "img": "./assets/pics/basketball_hall.jpg",
         "bg": "#b45309"
       },
       {
@@ -2740,7 +2740,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🕹️",
         "name": "קונסולת Steam Deck ניידת",
         "tag": "גיימינג בכל מקום",
-        "img": "./assets/d20/steam_deck.jpg",
+        "img": '',
         "bg": "#4c1d95"
       },
       {
@@ -2859,7 +2859,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "📖",
         "name": "קורא ספרים Kindle מואר",
         "tag": "צ׳יל",
-        "img": "./assets/pg/kindle.jpg",
+        "img": "./assets/pics/kindle_paperwhite.jpg",
         "bg": "#475569"
       },
       {
@@ -2901,7 +2901,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "⚡",
         "name": "מקרר מפוצץ משקאות אנרגיה",
         "tag": "לילה לבן",
-        "img": "./assets/pg/energy_drink.jpg",
+        "img": "./assets/pics/red_bull_can.jpg",
         "bg": "#047857"
       }
     ]
@@ -3027,7 +3027,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🚘",
         "name": "לימוזינה מפוארת לכניסה VIP",
         "tag": "שואו",
-        "img": "./assets/d20/limousine.jpg",
+        "img": "./assets/pics/limousine_white.jpg",
         "bg": "#1e293b"
       },
       {
@@ -3062,7 +3062,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🫧",
         "name": "מסיבת קצף ומתנפחים בבריכה",
         "tag": "קיץ",
-        "img": "./assets/d20/foam_party.jpg",
+        "img": "./assets/pics/foam_night.jpg",
         "bg": "#0284c7"
       },
       {
@@ -3181,7 +3181,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🎳",
         "name": "השכרת אולם באולינג פרטי ללילה",
         "tag": "פעילות",
-        "img": "./assets/d20/bowling.jpg",
+        "img": "./assets/pics/bowling_lanes.jpg",
         "bg": "#1d4ed8"
       },
       {
@@ -3355,7 +3355,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🧊",
         "name": "צידנית ענקית מפוצצת קרח ושתייה",
         "tag": "מציל חיים",
-        "img": "./assets/d20/cooler_box.jpg",
+        "img": "./assets/d20/arak_drink.jpg",
         "bg": "#0284c7"
       },
       {
@@ -3390,7 +3390,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🥤",
         "name": "שישיות קוקה קולה קפואה",
         "tag": "שתייה",
-        "img": "./assets/d20/coca_cola.jpg",
+        "img": "./assets/pics/coke_bottles.jpg",
         "bg": "#991b1b"
       },
       {
@@ -3418,7 +3418,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🐟",
         "name": "פילה סלמון ודניס על האש",
         "tag": "דגים",
-        "img": "./assets/d20/grilled_salmon.jpg",
+        "img": "./assets/pics/salmon_fillet.jpg",
         "bg": "#0369a1"
       },
       {
@@ -3467,7 +3467,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🌴",
         "name": "ערסלים קשורים בין העצים",
         "tag": "שנ״צ",
-        "img": "./assets/d20/hammock.jpg",
+        "img": "./assets/d20/e_reader.jpg",
         "bg": "#15803d"
       },
       {
@@ -3620,7 +3620,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "💎",
         "name": "יצירת יהלומים וזהב מהאוויר",
         "tag": "עשיר",
-        "img": "./assets/d20/diamond.jpg",
+        "img": "./assets/pics/round_diamond.jpg",
         "bg": "#1d4ed8"
       },
       {
@@ -3753,7 +3753,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🗣️",
         "name": "זיהוי 100% מתי מישהו משקר",
         "tag": "גלאי אמת",
-        "img": "./assets/d20/gavel.jpg",
+        "img": "./assets/pics/judge_gavel.jpg",
         "bg": "#475569"
       },
       {
@@ -3881,7 +3881,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "📚",
         "name": "ספרייה דיגיטלית אינסופית",
         "tag": "תרבות",
-        "img": "./assets/d20/e_reader.jpg",
+        "img": "./assets/pics/kindle_paperwhite.jpg",
         "wiki": "E-reader",
         "bg": "#4c1d95"
       },
@@ -3920,7 +3920,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🛶",
         "name": "קיאק זוגי לחקור מפרצים",
         "tag": "הרפתקה",
-        "img": "./assets/d20/kayak.jpg",
+        "img": "./assets/pics/kayak_river.jpg",
         "bg": "#0369a1"
       },
       {
@@ -3969,7 +3969,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🐟",
         "name": "רשת דיג וסירה קטנה",
         "tag": "אוכל טרי",
-        "img": "./assets/d20/spear_fishing.jpg",
+        "img": "./assets/pics/fishing_net_boat.jpg",
         "bg": "#0f766e"
       },
       {
@@ -3983,7 +3983,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "💧",
         "name": "מסנן מים אישי לכל נחל",
         "tag": "בטיחות",
-        "img": "./assets/d20/water_filter.jpg",
+        "img": "./assets/pics/water_filter_unit.jpg",
         "bg": "#0284c7"
       },
       {
@@ -3997,7 +3997,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🌴",
         "name": "ערסל זוגי בין שני דקלים",
         "tag": "סטלבט",
-        "img": "./assets/d20/hammock.jpg",
+        "img": "./assets/d20/e_reader.jpg",
         "bg": "#15803d"
       },
       {
@@ -4088,14 +4088,14 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🐱",
         "name": "חתול חמוד שצד עכברים באי",
         "tag": "חבר",
-        "img": "./assets/d20/cat_persian.jpg",
+        "img": "./assets/pics/gray_persian_cat.jpg",
         "bg": "#92400e"
       },
       {
         "emoji": "⛺",
         "name": "אוהל עמיד לגשם ורוחות",
         "tag": "מחסה",
-        "img": "./assets/d20/tent.jpg",
+        "img": "./assets/pics/camping_tents_b.jpg",
         "bg": "#475569"
       },
       {
@@ -4173,7 +4173,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "⚖️",
         "name": "עורך דין פלילי מספר 1",
         "tag": "גיבוי",
-        "img": "./assets/d20/gavel.jpg",
+        "img": "./assets/pics/judge_gavel.jpg",
         "wiki": "Gavel",
         "bg": "#78350f"
       },
@@ -4374,7 +4374,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "💎",
         "name": "מומחה להערכת יהלומים וזהב",
         "tag": "כסף גדול",
-        "img": "./assets/d20/diamond.jpg",
+        "img": "./assets/pics/round_diamond.jpg",
         "bg": "#0284c7"
       },
       {
@@ -4395,7 +4395,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🚘",
         "name": "לימוזינה שיוצאים בה כמו דיפלומטים",
         "tag": "קלאס",
-        "img": "./assets/d20/limousine.jpg",
+        "img": "./assets/pics/limousine_white.jpg",
         "bg": "#1e293b"
       },
       {

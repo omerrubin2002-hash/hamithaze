@@ -443,7 +443,10 @@ function switchScreen(name) {
   };
   el.topbarSubtitle.textContent = subtitles[name] || '10 משחקי מסיבה בעברית';
 
-  if (name === 'lobby') renderResumeCard();
+  if (name === 'lobby') {
+    renderResumeCard();
+    forgetInviteCode();
+  }
   if (GAME_SCREENS.has(name)) saveActiveGame();
   else rememberScreen(name);
   nav.sync();
@@ -2396,8 +2399,7 @@ function bindEvents() {
     try {
       guestPhaseKey = '';
       await roomMgr.joinRoom(code, name);
-      // הקוד כבר שמור; מנקים אותו מהכתובת כדי שרענון אחרי יציאה לא יחזיר למסך ההצטרפות
-      window.history.replaceState(window.history.state, '', window.location.pathname);
+      forgetInviteCode();
       showGuestLive();
       renderGuestState(roomMgr.lastState || { phase: 'lobby', roster: [] });
       feedback.winCivilians();
@@ -3722,6 +3724,32 @@ const partyCtrls = {
   priceguess: priceGuessCtrl,
 };
 
+/**
+ * קוד חדר מקישור הזמנה. עובר מיד מהכתובת לזיכרון הלשונית, כדי שרענון או חזור
+ * אחרי שיצאו מהחדר לא יקפיצו שוב את מסך ההצטרפות.
+ */
+const INVITE_KEY = 'hamithaze_invite_code';
+function takeInviteCode() {
+  const clean = (v) => (v || '').replace(/\D/g, '').slice(0, 4);
+  const fromUrl = clean(new URLSearchParams(window.location.search).get('room'));
+  try {
+    if (!fromUrl) return clean(sessionStorage.getItem(INVITE_KEY));
+    sessionStorage.setItem(INVITE_KEY, fromUrl);
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+  } catch {
+    // בלי אחסון: הקוד נשאר בכתובת
+  }
+  return fromUrl;
+}
+
+function forgetInviteCode() {
+  try {
+    sessionStorage.removeItem(INVITE_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 function init() {
   bindEvents();
   renderCredits();
@@ -3755,7 +3783,7 @@ function init() {
   }
   renderSetup();
 
-  const urlRoomCode = (new URLSearchParams(window.location.search).get('room') || '').replace(/\D/g, '').slice(0, 4);
+  const urlRoomCode = takeInviteCode();
   const savedGuest = roomMgr.getSavedGuestRoom();
   if (savedGuest && (!urlRoomCode || urlRoomCode === savedGuest.code) && !roomMgr.isHost()) {
     roomMgr.resumeGuestRoom();
