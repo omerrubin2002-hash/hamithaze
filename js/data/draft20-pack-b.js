@@ -206,7 +206,7 @@ export const DRAFT20_PACK_B = [
       { emoji: '🚁', name: 'מנחת מסוקים פרטי על החרטום', tag: 'מיליארדר', img: './assets/d20/helicopter.jpg', bg: '#1e3a8a' },
       { emoji: '🚤', name: 'זוג אופנועי ים (ג׳ט סקי) בגראז׳ האחורי', tag: 'אקשן!', img: './assets/d20/jetski.jpg', bg: '#1d4ed8' },
       { emoji: '🚤', name: 'סירת מרוץ מהירה (טנדר) לירידה לחוף', tag: 'סטייל', img: './assets/d20/speedboat.jpg', bg: '#0e7490' },
-      { emoji: '🌊', name: 'מגלשת מים מתנפחת ענקית מהסיפון העליון', tag: 'טירוף!', img: './assets/pics/pool_water_slide.jpg', bg: '#0284c7' },
+      { emoji: '🌊', name: 'מגלשת מים מתנפחת ענקית מהסיפון העליון', tag: 'טירוף!', img: './assets/d20/water_slide.jpg', bg: '#0284c7' },
       { emoji: '🤿', name: 'ציוד צלילה מקצועי עם מדריך פרטי', tag: 'מעמקים', img: './assets/d20/scuba_diving.jpg', bg: '#155e75' },
       { emoji: '🚢', name: 'צוללת מיני פרטית לחקר קרקעית הים', tag: 'ג׳יימס בונד', img: './assets/d20/submarine.jpg', bg: '#1e293b' },
       { emoji: '🏄', name: 'גלשנים וסאפים לכל האורחים על הסיפון', tag: 'גלים', img: './assets/d20/surfboard.jpg', bg: '#0369a1' },

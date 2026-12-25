@@ -849,7 +849,7 @@ export const PRICE_GUESS_ITEMS = [
     "name": "שישיית קוקה קולה 1.5 ליטר בסופר",
     "price": 42,
     "note": "סביב 39–45 ₪ לשישייה",
-    "img": "./assets/pics/coke_bottles.jpg"
+    "img": "./assets/d20/coca_cola.jpg"
   },
   {
     "id": "pg_knafeh",

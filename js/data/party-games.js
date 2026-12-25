@@ -530,7 +530,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏀",
         "name": "מגרש כדורסל / פאדל פרטי בחצר",
         "tag": "ספורט",
-        "img": "./assets/pics/basketball_hall.jpg",
+        "img": "./assets/d20/basketball_court.jpg",
         "wiki": "Basketball_court",
         "bg": "#b45309"
       },
@@ -708,7 +708,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏕️",
         "name": "אוהל גלמפינג מפנק לאורחים",
         "tag": "אירוח",
-        "img": "./assets/pics/camping_tents_b.jpg",
+        "img": "./assets/d20/tent.jpg",
         "bg": "#3f6212"
       },
       {
@@ -888,7 +888,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🥤",
         "name": "קולה קרה עם קרח ולימון",
         "tag": "שתייה",
-        "img": "./assets/pics/coke_bottles.jpg",
+        "img": "./assets/d20/coca_cola.jpg",
         "wiki": "Coca-Cola",
         "bg": "#991b1b"
       },
@@ -2572,7 +2572,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🏀",
         "name": "חצי מגרש כדורסל בחצר",
         "tag": "ספורט",
-        "img": "./assets/pics/basketball_hall.jpg",
+        "img": "./assets/d20/basketball_court.jpg",
         "bg": "#b45309"
       },
       {
@@ -2740,7 +2740,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🕹️",
         "name": "קונסולת Steam Deck ניידת",
         "tag": "גיימינג בכל מקום",
-        "img": '',
+        "img": './assets/d20/steam_deck.jpg',
         "bg": "#4c1d95"
       },
       {
@@ -3390,7 +3390,7 @@ const CORE_DRAFT20_THEMES = [
         "emoji": "🥤",
         "name": "שישיות קוקה קולה קפואה",
         "tag": "שתייה",
-        "img": "./assets/pics/coke_bottles.jpg",
+        "img": "./assets/d20/coca_cola.jpg",
         "bg": "#991b1b"
       },
       {

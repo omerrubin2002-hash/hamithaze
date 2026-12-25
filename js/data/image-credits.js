@@ -22,13 +22,6 @@ export const IMAGE_CREDITS = [
     "source": "https://commons.wikimedia.org/wiki/File:Beach_in_Bali_-_50_Shades_Of_Sky_(101053801).jpg"
   },
   {
-    "file": "basketball_hall.jpg",
-    "title": "KIS Court.jpg",
-    "author": "Editor2395",
-    "license": "CC BY-SA 4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:KIS_Court.jpg"
-  },
-  {
     "file": "beach_umbrellas_b.jpg",
     "title": "PerdidoKeyMorningUmbrellas.JPG",
     "author": "Infrogmation of New Orleans",
@@ -69,13 +62,6 @@ export const IMAGE_CREDITS = [
     "author": "Albina Çekrezi",
     "license": "CC0",
     "source": "https://commons.wikimedia.org/wiki/File:Cheese_from_village.jpg"
-  },
-  {
-    "file": "coke_bottles.jpg",
-    "title": "Coca-cola plastic bottles at COSCUP 20140719.jpg",
-    "author": "COSCUP",
-    "license": "CC BY-SA 2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Coca-cola_plastic_bottles_at_COSCUP_20140719.jpg"
   },
   {
     "file": "crocs.jpg",

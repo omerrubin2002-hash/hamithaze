@@ -7,14 +7,12 @@
 | air_fryer_white.jpg | [Air Fryer 5458.jpg](https://commons.wikimedia.org/wiki/File:Air_Fryer_5458.jpg) | Ashley Pomeroy | CC BY 4.0 |
 | arak_glass.jpg | [Lebanese arak.jpg](https://commons.wikimedia.org/wiki/File:Lebanese_arak.jpg) | Bapak Alex | CC BY 4.0 |
 | bali_sunset.jpg | [Beach in Bali - 50 Shades Of Sky (101053801).jpg](https://commons.wikimedia.org/wiki/File:Beach_in_Bali_-_50_Shades_Of_Sky_%28101053801%29.jpg) | Rahul Sukh | CC BY-SA 3.0 |
-| basketball_hall.jpg | [KIS Court.jpg](https://commons.wikimedia.org/wiki/File:KIS_Court.jpg) | Editor2395 | CC BY-SA 4.0 |
 | beach_umbrellas_b.jpg | [PerdidoKeyMorningUmbrellas.JPG](https://commons.wikimedia.org/wiki/File:PerdidoKeyMorningUmbrellas.JPG) | Infrogmation of New Orleans | CC BY-SA 2.0 |
 | black_hoodie.jpg | [Sudadera urban.jpg](https://commons.wikimedia.org/wiki/File:Sudadera_urban.jpg) | Davidcanogomez | CC BY-SA 3.0 |
 | bowling_lanes.jpg | [Bridge Bowl, Murray Bridge 20241029-100514.jpg](https://commons.wikimedia.org/wiki/File:Bridge_Bowl,_Murray_Bridge_20241029-100514.jpg) | RegionVisitor90 | CC0 |
 | camping_tents_b.jpg | [Occupy Pittsburgh and BNY Mellon Client Service.jpg](https://commons.wikimedia.org/wiki/File:Occupy_Pittsburgh_and_BNY_Mellon_Client_Service.jpg) | daveynin from United States | CC BY 2.0 |
 | championship_ring.jpg | [Cleveland Cavaliers Championship Ring (31741011311).jpg](https://commons.wikimedia.org/wiki/File:Cleveland_Cavaliers_Championship_Ring_%2831741011311%29.jpg) | Erik Drost | CC BY 2.0 |
 | cheese_wine.jpg | [Cheese from village.jpg](https://commons.wikimedia.org/wiki/File:Cheese_from_village.jpg) | Albina Çekrezi | CC0 |
-| coke_bottles.jpg | [Coca-cola plastic bottles at COSCUP 20140719.jpg](https://commons.wikimedia.org/wiki/File:Coca-cola_plastic_bottles_at_COSCUP_20140719.jpg) | COSCUP | CC BY-SA 2.0 |
 | crocs.jpg | [Dawgs footwear 03.jpg](https://commons.wikimedia.org/wiki/File:Dawgs_footwear_03.jpg) | Danidamiobi | CC BY-SA 4.0 |
 | dog_food_bags.jpg | [Bags of Beneful and Pedigree dog food on shelves 2006.jpg](https://commons.wikimedia.org/wiki/File:Bags_of_Beneful_and_Pedigree_dog_food_on_shelves_2006.jpg) | Jason Meredith | CC BY 2.0 |
 | dyson_cordless.jpg | [Dyson V8 handstick vacuum.jpg](https://commons.wikimedia.org/wiki/File:Dyson_V8_handstick_vacuum.jpg) | "Your Best Digs" | CC BY 2.0 |
